@@ -33,6 +33,40 @@
      "reports": 171
     }
    }
+  },
+  {
+   "id": "2026081109",
+   "label": "Aug 11 2026 \u2014 Ohio Valley / eastern KY derecho",
+   "cycle": "2026-08-11T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "note": "Morning MCS, then an afternoon line across Indiana and Ohio into Kentucky that SPC classified as a derecho; damaging wind across eastern Kentucky that evening.",
+   "product": "prob_wind",
+   "from": "2026-08-11T13:00:00.000Z",
+   "to": "2026-08-12T13:00:00.000Z",
+   "created": "2026-12-11T17:52Z",
+   "scores": {
+    "tor": {
+     "vs_spc": -0.099829560376822,
+     "skill": 0.0465597196302342,
+     "reports": 24
+    },
+    "hail": {
+     "vs_spc": 0.025746301325900056,
+     "skill": 0.116506207298128,
+     "reports": 69
+    },
+    "wind": {
+     "vs_spc": -0.6726087996807215,
+     "skill": 0.03644393347290242,
+     "reports": 551
+    },
+    "any": {
+     "vs_spc": -0.6225712353240886,
+     "skill": 0.06807904737238224,
+     "reports": 644
+    }
+   }
   }
  ]
 }
