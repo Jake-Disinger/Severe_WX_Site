@@ -1,0 +1,38 @@
+{
+ "cases": [
+  {
+   "id": "2026081309",
+   "label": "Aug 13 2026 \u2014 Flash flood emergency, Knott Co. KY",
+   "cycle": "2026-08-13T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "note": "Thursday-night Flash Flood Emergency for Knott County after 1.5-3.25 in. fell in a few hours on ground saturated by the week's storms. Flash flood test case: check the Flash Flood sheet and the flash flood score products.",
+   "product": "prob_ff",
+   "from": "2026-08-13T13:00:00.000Z",
+   "to": "2026-08-14T13:00:00.000Z",
+   "created": "2026-12-11T17:35Z",
+   "scores": {
+    "tor": {
+     "vs_spc": 0.9615384615384616,
+     "skill": null,
+     "reports": 2
+    },
+    "hail": {
+     "vs_spc": 0.10977496268501585,
+     "skill": -0.008790641704022883,
+     "reports": 11
+    },
+    "wind": {
+     "vs_spc": -0.2223122275435785,
+     "skill": 0.0035049099199209177,
+     "reports": 158
+    },
+    "any": {
+     "vs_spc": -0.3886511088118565,
+     "skill": 0.009451352103175159,
+     "reports": 171
+    }
+   }
+  }
+ ]
+}
