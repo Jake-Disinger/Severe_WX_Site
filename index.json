@@ -305,6 +305,40 @@
      "reports": 602
     }
    }
+  },
+  {
+   "id": "2024031409",
+   "label": "Mar 14 2024 \u2014 Indiana/Ohio EF3s, Plains hail",
+   "cycle": "2024-03-14T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "note": "Winchester IN and Indian Lake OH EF3 tornadoes; very large hail in Kansas and Missouri.",
+   "product": "",
+   "from": "2024-03-14T13:00:00.000Z",
+   "to": "2024-03-15T13:00:00.000Z",
+   "created": "2026-12-11T20:16Z",
+   "scores": {
+    "tor": {
+     "vs_spc": -0.3935097997876891,
+     "skill": 0.07125520523697315,
+     "reports": 37
+    },
+    "hail": {
+     "vs_spc": -0.8044360257903209,
+     "skill": 0.047968205393690955,
+     "reports": 241
+    },
+    "wind": {
+     "vs_spc": -0.6051188494444375,
+     "skill": 0.011167728821845357,
+     "reports": 172
+    },
+    "any": {
+     "vs_spc": -1.0593532255647915,
+     "skill": 0.05195193519336605,
+     "reports": 450
+    }
+   }
   }
  ]
 }
