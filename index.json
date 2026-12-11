@@ -135,6 +135,40 @@
      "reports": 180
     }
    }
+  },
+  {
+   "id": "2026061709",
+   "label": "Jun 17 2026 \u2014 Ohio Valley night MCS",
+   "cycle": "2026-06-17T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "note": "Overnight MCS across the Ohio Valley (June 17-18) with wind damage, tornadoes and flooding. Mostly a wind case.",
+   "product": "",
+   "from": "2026-06-17T13:00:00.000Z",
+   "to": "2026-06-18T13:00:00.000Z",
+   "created": "2026-12-11T18:48Z",
+   "scores": {
+    "tor": {
+     "vs_spc": -0.43130198146948295,
+     "skill": 0.060774525651926314,
+     "reports": 47
+    },
+    "hail": {
+     "vs_spc": -0.8999694502509101,
+     "skill": 0.28620905412592024,
+     "reports": 24
+    },
+    "wind": {
+     "vs_spc": -1.0603510996635763,
+     "skill": 0.03273649744379026,
+     "reports": 247
+    },
+    "any": {
+     "vs_spc": -1.4307148185045602,
+     "skill": 0.12923903727153818,
+     "reports": 318
+    }
+   }
   }
  ]
 }
