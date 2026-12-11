@@ -101,6 +101,40 @@
      "reports": 339
     }
    }
+  },
+  {
+   "id": "2026062709",
+   "label": "Jun 27 2026 \u2014 Flash flood emergency, Jackson Co. KY",
+   "cycle": "2026-06-27T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "note": "Repeated rounds on saturated ground; JKL Flash Flood Emergency for McKee, Sandgap and Clover Bottom, with deadly flooding in Jackson and Madison counties. Flash flood test case.",
+   "product": "prob_ff",
+   "from": "2026-06-27T13:00:00.000Z",
+   "to": "2026-06-28T13:00:00.000Z",
+   "created": "2026-12-11T18:28Z",
+   "scores": {
+    "tor": {
+     "vs_spc": -0.02640412841269346,
+     "skill": -0.00018929988053817404,
+     "reports": 6
+    },
+    "hail": {
+     "vs_spc": 0.5540783974796699,
+     "skill": 0.005558998128548875,
+     "reports": 33
+    },
+    "wind": {
+     "vs_spc": -0.5169422088739117,
+     "skill": 0.011211205186188122,
+     "reports": 141
+    },
+    "any": {
+     "vs_spc": -0.5897202123707701,
+     "skill": 0.02952624924874636,
+     "reports": 180
+    }
+   }
   }
  ]
 }
