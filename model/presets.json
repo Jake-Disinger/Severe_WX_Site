@@ -1,0 +1,63 @@
+{
+ "_help": "Notable past events shown in the Contour Model tab's Run menu. Add or remove entries and upload this file: the 'Run preset cases' Action runs any event not already saved. date = the 12Z-12Z day (YYYYMMDD); the 09Z RAP run, hours 4-27, matches SPC's 1300Z Day 1. Optional 'product' picks the map product the case opens with (e.g. prob_ff, prob_wind).",
+ "events": [
+  {
+   "date": "20260813",
+   "label": "Aug 13 2026 — Flash flood emergency, Knott Co. KY",
+   "product": "prob_ff",
+   "note": "Thursday-night Flash Flood Emergency for Knott County after 1.5-3.25 in. fell in a few hours on ground saturated by the week's storms. Flash flood test case: check the Flash Flood sheet and the flash flood score products."
+  },
+  {
+   "date": "20260811",
+   "label": "Aug 11 2026 — Ohio Valley / eastern KY derecho",
+   "product": "prob_wind",
+   "note": "Morning MCS, then an afternoon line across Indiana and Ohio into Kentucky that SPC classified as a derecho; damaging wind across eastern Kentucky that evening."
+  },
+  {
+   "date": "20260721",
+   "label": "Jul 21 2026 — Kentucky summer tornadoes",
+   "note": "Line and embedded rotation ahead of a cold front across southern Indiana and Kentucky; tornadoes including northern Kentucky."
+  },
+  {
+   "date": "20260627",
+   "label": "Jun 27 2026 — Flash flood emergency, Jackson Co. KY",
+   "product": "prob_ff",
+   "note": "Repeated rounds on saturated ground; JKL Flash Flood Emergency for McKee, Sandgap and Clover Bottom, with deadly flooding in Jackson and Madison counties. Flash flood test case."
+  },
+  {
+   "date": "20260617",
+   "label": "Jun 17 2026 — Ohio Valley night MCS",
+   "note": "Overnight MCS across the Ohio Valley (June 17-18) with wind damage, tornadoes and flooding. Mostly a wind case."
+  },
+  {
+   "date": "20260427",
+   "label": "Apr 27 2026 — Ohio Valley rounds",
+   "note": "Multiple rounds across Indiana and Kentucky with wind, hail, flooding and several tornadoes, including a line near midnight in west Kentucky."
+  },
+  {
+   "date": "20260315",
+   "label": "Mar 15 2026 — Ohio Valley wind/tornadoes",
+   "note": "Strong low through the lower Great Lakes; evening-overnight storms in central Kentucky and southern Indiana with damaging wind and tornadoes."
+  },
+  {
+   "date": "20250516",
+   "label": "May 16 2025 — St. Louis & London KY EF4",
+   "note": "Outbreak with the St. Louis EF3, the Marion IL EF4 and the Somerset-London KY EF4 (JKL) late that night."
+  },
+  {
+   "date": "20250402",
+   "label": "Apr 2 2025 — Mid-South / Ohio Valley high risk",
+   "note": "SPC high risk; tornado outbreak from Arkansas through the Ohio Valley, plus the start of historic flooding."
+  },
+  {
+   "date": "20240314",
+   "label": "Mar 14 2024 — Indiana/Ohio EF3s, Plains hail",
+   "note": "Winchester IN and Indian Lake OH EF3 tornadoes; very large hail in Kansas and Missouri."
+  },
+  {
+   "date": "20211210",
+   "label": "Dec 10 2021 — Quad-State / Mayfield KY",
+   "note": "Cold-season outbreak with the long-track Mayfield KY EF4. Also tests the older RAP archive."
+  }
+ ]
+}

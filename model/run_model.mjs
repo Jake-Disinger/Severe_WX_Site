@@ -30,6 +30,7 @@ const PARAMS = [
     ["dcp", "Derecho composite", "", 10], ["mbcp", "Microburst composite", "", 1], ["lhp", "Large hail parameter", "", 10], ["fzl", "Freezing level", "ft AGL", 0.1]
 ];
 const HZ = ["tor", "hail", "wind"];
+const HAS_FF = !!(cfg.hazards && cfg.hazards.ff);
 
 function runHour(pool, fh) {
     const bytes = fs.readFileSync(path.join(wd, `f${String(fh).padStart(2, "0")}.prof.bin`));
@@ -153,6 +154,12 @@ async function main() {
         const any = new Float32Array(npts);
         for (let i = 0; i < npts; i++) any[i] = 1 - HZ.reduce((s, h) => s * (1 - prob[fh][h][i]), 1);
         prob[fh].any = any;
+        if (HAS_FF) {                                                // flash flood checklist score (not part of "any severe")
+            const pc = results[fh].cond_ff, p = new Float32Array(npts);
+            for (let i = 0; i < npts; i++) p[i] = cov[i] * (isFinite(pc[i]) ? pc[i] : 0);
+            prob[fh].ff = gauss(p, cfg.smooth_km);
+            results[fh].cond_ff = gauss(pc, cfg.smooth_km);
+        }
     });
     fs.mkdirSync(outDir, { recursive: true });
     const grid = { nlat, nlon, lat0, lon0, res };
@@ -163,6 +170,7 @@ async function main() {
             fs.mkdirSync(d, { recursive: true });
             ["any", ...HZ].forEach(h => writeU8(path.join(d, `prob_${h}.u8`), prob[fh][h]));
             HZ.forEach(h => writeU8(path.join(d, `cond_${h}.u8`), results[fh][`cond_${h}`]));
+            if (HAS_FF) { writeU8(path.join(d, "prob_ff.u8"), prob[fh].ff); writeU8(path.join(d, "cond_ff.u8"), results[fh].cond_ff); }
             writeU8(path.join(d, "storm.u8"), prob[fh].storm);
             writeI16(path.join(d, "refc.i16"), refc[fh], 1);
             PARAMS.forEach(([n, , , sc]) => writeI16(path.join(d, `${n}.i16`), results[fh][n], sc));
@@ -181,11 +189,12 @@ async function main() {
             const a = agg(fhs, "tor"), b = agg(fhs, "hail"), c = agg(fhs, "wind"), any = new Float32Array(npts);
             for (let i = 0; i < npts; i++) any[i] = 1 - (1 - a[i]) * (1 - b[i]) * (1 - c[i]);
             writeU8(path.join(d, "prob_any.u8"), any);
+            if (HAS_FF) { const m = new Float32Array(npts); fhs.forEach(fh => { const p = prob[fh].ff; for (let i = 0; i < npts; i++) if (p[i] > m[i]) m[i] = p[i]; }); writeU8(path.join(d, "prob_ff.u8"), m); }   // worst hour
             return { id: `p${k}`, from: new Date(cycle.getTime() + fhs[0] * 3600e3).toISOString(), to: new Date(cycle.getTime() + (fhs[fhs.length - 1] + 1) * 3600e3).toISOString() };
         });
         fs.writeFileSync(path.join(outDir, "meta.json"), JSON.stringify({
             model: "RAP", cycle: cycle.toISOString(), generated: new Date().toISOString(), domain: cfg.domain.name, grid, hours, periods: pmeta,
-            case: mode === "case", noRefc,
+            case: mode === "case", noRefc, ff: HAS_FF,
             params: PARAMS.map(([name, label, units, scale]) => ({ name, label, units, scale })),
             config: { storm: cfg.storm, aggregate: cfg.aggregate, smooth_km: cfg.smooth_km }
         }));

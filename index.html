@@ -430,6 +430,8 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 .cm-case { margin-bottom:8px; } .cm-case td.good { color:#1d6b35; font-weight:700; } .cm-case td.bad { color:#b3261e; font-weight:700; }
 .cm-case .snd-kv td { text-align:right; padding-left:6px; }
 .snd-case-banner { background:#fff4d6; border:1px solid #ecd27a; color:#6b5300; font-weight:700; border-radius:4px; padding:4px 8px; margin:6px 0; font-size:12.5px; }
+
+#cmMapImg:not([src]) { visibility: hidden; }
 </style>
 </head>
 <body class="severe-mode">
@@ -658,7 +660,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
             <div class="pp-note"><b>How it works:</b> every grid point gets a RAP profile and the office mesoanalysis checklist (same code as the Soundings tab).
               The share of favorable checklist items per hazard becomes a <i>conditional</i> probability (if storms form), which is multiplied by a storm-coverage
               factor from RAP composite reflectivity and smoothed. Weights and curves live in <code>model/config.json</code>; the Scorecard tracks how well they work.</div>
-            <div class="pp-note"><b>Past cases:</b> GitHub → Actions → <i>Run a past case</i> → Run workflow (date, RAP cycle). The case appears in the Run menu when it finishes, with that day's storm reports and SPC's 1300Z outlook.</div>
+            <div class="pp-note"><b>Past cases:</b> pick a <i>Notable event</i> in the Run menu to see how the model handled it, with that day's storm reports and SPC's 1300Z outlook. Events are listed in <code>model/presets.json</code>; adding one there runs it automatically. Any other date: GitHub → Actions → <i>Run a past case</i>.</div>
           </div>
         </div>
       </div>
@@ -5266,12 +5268,14 @@ const CMV = (() => {
         const L = [["Probability (with RAP storm coverage)", [["prob_any", "Any severe"], ["prob_tor", "Tornado"], ["prob_hail", "Hail"], ["prob_wind", "Wind"]]],
             ["Conditional probability (if storms form)", [["cond_tor", "Tornado"], ["cond_hail", "Hail"], ["cond_wind", "Wind"]]],
             ["Storms", [["storm", "Storm coverage (RAP)"], ["refc", "RAP composite reflectivity"]]]];
+        if (S.meta && S.meta.ff) L.splice(2, 0, ["Flash flood (Flash Flood sheet score, not a probability)", [["prob_ff", "Flash flood score × storm coverage"], ["cond_ff", "Flash flood score (if storms form)"]]]);
         if (S.meta && S.meta.case) L.push(["SPC 1300Z Day 1 outlook (this case)", [["spc_torn", "Tornado"], ["spc_hail", "Hail"], ["spc_wind", "Wind"]]]);
         if (S.meta) L.push(["Parameters", S.meta.params.map(p => [p.name, p.label])]);
         return L;
     }
     function scaleFor(name) {
         if (name === "prob_tor" || name === "cond_tor") return PROB_TOR;
+        if (name === "prob_ff" || name === "cond_ff") return { th: [20, 35, 50, 65, 80], col: ["#c7e9c0", "#74c476", "#31a354", "#006d2c", "#00441b"] };
         if (name.startsWith("prob_") || name.startsWith("cond_")) return PROB;
         if (name === "storm") return { th: [10, 25, 50, 75, 90], col: ["#d6e9f8", "#9ecae1", "#4292c6", "#2171b5", "#08306b"] };
         if (name === "refc") return REFC;
@@ -5288,23 +5292,28 @@ const CMV = (() => {
         S.meta = await r.json();
         cache.clear();
         S.reports = null; S.caseScore = null;
-        fetch(`${BASE}reports.json?t=${Math.floor(Date.now() / 300000)}`, { cache: "no-store" }).then(x => x.ok ? x.json() : null).then(j => { S.reports = j; if (S.field) draw(S.field.F, S.field.name); }).catch(() => {});
+        fetch(`${BASE}reports.json?t=${Math.floor(Date.now() / 300000)}`, { cache: "no-store" }).then(x => x.ok ? x.json() : null).then(j => { S.reports = j; if (S.field) draw(S.field.F, S.field.name); caseBox(); }).catch(() => {});
         if (S.meta.case) fetch(`${BASE}score.json`).then(x => x.ok ? x.json() : null).then(j => { S.caseScore = j; caseBox(); }).catch(() => {});
     }
     async function loadCases() {
         try { const r = await fetch(`data/cases/index.json?t=${Math.floor(Date.now() / 300000)}`, { cache: "no-store" }); S.cases = r.ok ? (await r.json()).cases || [] : []; }
         catch (e) { S.cases = []; }
         const sel = $("cmRun");
-        sel.innerHTML = `<option value="latest">Latest RAP run</option>` + (S.cases.length ? `<optgroup label="Past cases">${S.cases.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join("")}</optgroup>` : "");
+        const opts = (L) => L.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join("");
+        const pre = S.cases.filter(c => c.preset).sort((a, b) => b.cycle.localeCompare(a.cycle)), oth = S.cases.filter(c => !c.preset);
+        sel.innerHTML = `<option value="latest">Latest RAP run</option>` + (pre.length ? `<optgroup label="Notable events">${opts(pre)}</optgroup>` : "") + (oth.length ? `<optgroup label="Other past cases">${opts(oth)}</optgroup>` : "");
         sel.value = S.run;
     }
     function caseBox() {
         const b = $("cmCase");
         if (!S.meta || !S.meta.case) { b.innerHTML = ""; return; }
+        const ce = (S.cases || []).find(c => c.id === S.run), ffr = ((S.reports && S.reports.reports) || []).filter(r => r.type === "ff");
+        const note = (ce && ce.note ? `<div class="cmeta"><b>${escapeHtml(ce.label)}</b> — ${escapeHtml(ce.note)}</div>` : "") +
+            (ffr.length ? `<div class="cmeta">◆ Flash flood reports (IEM LSRs, 12Z–12Z): <b>${ffr.length}</b>${ffr.some(r => r.wfo === "JKL") ? ` · JKL: <b>${ffr.filter(r => r.wfo === "JKL").length}</b>` : ""}. Compare with the <i>Flash flood score</i> products (Product menu).</div>` : "");
         const sc = S.caseScore, pct = (x) => isNum(x) ? `${(x * 100).toFixed(0)}%` : "—";
-        if (!sc || sc.status !== "ok") { b.innerHTML = `<div class="cmeta">Case scores: ${escapeHtml(sc ? sc.status : "not available")}</div>`; return; }
+        if (!sc || sc.status !== "ok") { b.innerHTML = note + `<div class="cmeta">Case scores: ${escapeHtml(sc ? sc.status : "not available")}</div>`; return; }
         const nm = { any: "Any severe", tor: "Tornado", hail: "Hail", wind: "Wind" };
-        b.innerHTML = `<h4>Case verification (${escapeHtml(sc.day)}, 12Z–12Z)</h4><table class="snd-kv"><tr><th></th><th>Reports</th><th>Model / SPC / PP max</th><th>vs SPC</th></tr>` +
+        b.innerHTML = note + `<h4>Case verification (${escapeHtml(sc.day)}, 12Z–12Z)</h4><table class="snd-kv"><tr><th></th><th>Reports</th><th>Model / SPC / PP max</th><th>vs SPC</th></tr>` +
             ["any", "tor", "hail", "wind"].map(h => { const x = sc.hazards[h]; if (!x) return ""; const v = x.bss_model_vs_spc;
                 return `<tr><th>${nm[h]}</th><td>${x.reports}</td><td>${pct(x.model.max)} / ${x.spc ? pct(x.spc.max) : "—"} / ${pct(x.pp_max)}</td><td class="${isNum(v) ? (v > 0 ? "good" : "bad") : ""}">${pct(v)}</td></tr>`; }).join("") +
             `</table><div class="cmeta">“vs SPC” = Brier skill of the model's whole-period probabilities against SPC's 1300Z Day 1 (positive = model better).</div>`;
@@ -5316,9 +5325,12 @@ const CMV = (() => {
         if (cache.has(k)) return cache.get(k);
         const p = (async () => {
             const u8 = /^(prob_|cond_|storm)/.test(name);
-            const r = await fetch(`${BASE}${time}/${name}.${u8 ? "u8" : "i16"}?c=${encodeURIComponent(S.meta.cycle)}`);
+            const gz = S.meta.gz ? ".gz" : "";
+            const r = await fetch(`${BASE}${time}/${name}.${u8 ? "u8" : "i16"}${gz}?c=${encodeURIComponent(S.meta.cycle)}`);
             if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
-            const buf = await r.arrayBuffer();
+            let buf = await r.arrayBuffer();
+            const hd = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+            if (hd[0] === 0x1f && hd[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
             const g = S.meta.grid, n = g.nlat * g.nlon, out = new Float32Array(n);
             if (u8) { const a = new Uint8Array(buf); for (let i = 0; i < n; i++) out[i] = a[i] === 255 ? NaN : a[i]; }
             else {
@@ -5359,7 +5371,7 @@ const CMV = (() => {
             try { await loadMeta(); }
             catch (e) {
                 if (S.run !== "latest") { box.innerHTML = `<b>Couldn't load case ${escapeHtml(S.run)}.</b> It may still be publishing — try again in a few minutes.`; return; }
-                box.innerHTML = `<b>No contour-model output found yet.</b> It is produced by the repo's <code>Contour model + deploy</code> GitHub Action (hourly) and published with the site. If the Action has run, check that Settings → Pages → Source is set to “GitHub Actions”.`;
+                box.innerHTML = `<b>No contour-model output found yet.</b> It is produced by the repo's <code>Contour model + deploy</code> GitHub Action (hourly) and published with the site. If the Action has run, check that Settings → Pages → Source is set to “GitHub Actions”.` + ((S.cases || []).length ? ` Saved past cases are still available in the <b>Run</b> menu.` : "");
                 $("cmTitle").textContent = "Contour model";
                 return;
             }
@@ -5424,7 +5436,7 @@ const CMV = (() => {
         const v = new Date(h.valid).getTime();
         return [v - 3600e3, v + 3600e3];
     }
-    const REP_COL = { tor: "#d00000", hail: "#00a000", wind: "#1a5cff" };
+    const REP_COL = { tor: "#d00000", hail: "#00a000", wind: "#1a5cff", ff: "#00838f" };
     function drawReports(c) {
         const rp = S.reports && S.reports.reports;
         $("cmRepNote").textContent = "";
@@ -5437,11 +5449,12 @@ const CMV = (() => {
             c.fillStyle = REP_COL[r.type]; c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.beginPath();
             if (r.type === "tor") { c.moveTo(x, y - 7); c.lineTo(x + 6, y + 5); c.lineTo(x - 6, y + 5); c.closePath(); }
             else if (r.type === "hail") c.arc(x, y, 5, 0, 7);
+            else if (r.type === "ff") { c.moveTo(x, y - 6.5); c.lineTo(x + 5.5, y); c.lineTo(x, y + 6.5); c.lineTo(x - 5.5, y); c.closePath(); }
             else c.rect(x - 4.5, y - 4.5, 9, 9);
             c.fill(); c.stroke();
         });
         const n = (t) => shown.filter(r => r.type === t).length;
-        $("cmRepNote").innerHTML = `Storm reports ${w ? `within ±1 h / period` : "for the day"}: <b style="color:${REP_COL.tor}">▲ ${n("tor")} tornado</b> · <b style="color:${REP_COL.hail}">● ${n("hail")} hail</b> · <b style="color:${REP_COL.wind}">■ ${n("wind")} wind</b> (SPC filtered, day ${escapeHtml(S.reports.day || "")})`;
+        $("cmRepNote").innerHTML = `Storm reports ${w ? `within ±1 h / period` : "for the day"}: <b style="color:${REP_COL.tor}">▲ ${n("tor")} tornado</b> · <b style="color:${REP_COL.hail}">● ${n("hail")} hail</b> · <b style="color:${REP_COL.wind}">■ ${n("wind")} wind</b>${rp.some(r => r.type === "ff") ? ` · <b style="color:${REP_COL.ff}">◆ ${n("ff")} flash flood</b>` : ""} (SPC filtered${rp.some(r => r.type === "ff") ? " + IEM flash flood LSRs" : ""}, day ${escapeHtml(S.reports.day || "")})`;
     }
     async function drawSpc(name) {
         const cv = $("cmCv"); cv.width = MW; cv.height = MH;
@@ -5514,7 +5527,7 @@ const CMV = (() => {
         S.pick = { lat, lon };
         if (S.field && S.field.F) draw(S.field.F, S.field.name);
         const k = i * g.nlon + j, t = S.time.startsWith("p") ? null : S.time;
-        const want = ["prob_any", "prob_tor", "prob_hail", "prob_wind", "cond_tor", "cond_hail", "cond_wind", "storm"];
+        const want = ["prob_any", "prob_tor", "prob_hail", "prob_wind", "cond_tor", "cond_hail", "cond_wind", "storm"].concat(S.meta.ff ? ["prob_ff", "cond_ff"] : []);
         const pars = ["mlcape", "mucape", "mlcin", "mllcl", "esrh", "ebwd", "stpe", "scp", "ship", "dcape", "lr75", "pw", "dcp", "lhp"];
         const v = {};
         await Promise.all((t ? want.concat(pars) : want.filter(n => n.startsWith("prob_"))).map(async n => { try { v[n] = (await loadField(S.time, n))[k]; } catch (e) { v[n] = NaN; } }));
@@ -5522,6 +5535,7 @@ const CMV = (() => {
         const pl = (n) => S.meta.params.find(p => p.name === n);
         $("cmReadout").innerHTML = `<div class="cm-ro"><b>${lat.toFixed(2)}, ${lon.toFixed(2)}</b> · ${escapeHtml(timeLabel(S.time))}
             <table class="snd-kv"><tr><th>Any severe / Tor / Hail / Wind</th><td>${f(v.prob_any)}% / ${f(v.prob_tor)}% / ${f(v.prob_hail)}% / ${f(v.prob_wind)}%</td></tr>
+            ${S.meta.ff ? `<tr><th>Flash flood score${t ? " × coverage / if storms form" : ""}</th><td>${f(v.prob_ff)}%${t ? ` / ${f(v.cond_ff)}%` : ""}</td></tr>` : ""}
             ${t ? `<tr><th>If storms form: Tor / Hail / Wind</th><td>${f(v.cond_tor)}% / ${f(v.cond_hail)}% / ${f(v.cond_wind)}%</td></tr><tr><th>Storm coverage</th><td>${f(v.storm)}%</td></tr>
             ${pars.map(n => `<tr><th>${pl(n) ? pl(n).label : n}</th><td>${f(v[n], ["stpe", "scp", "ship", "dcp", "lhp", "lr75", "pw"].includes(n) ? (n === "pw" ? 2 : 1) : 0)} ${pl(n) ? pl(n).units : ""}</td></tr>`).join("")}` : ""}</table>
             <button id="cmOpenSnd" class="btn-primary" title="Open the Soundings tab here (uses the model selected there) — with the Meso checklist">Open sounding + checklist here</button></div>`;
@@ -5635,7 +5649,7 @@ const CMV = (() => {
             $("cmViewSeg").appendChild(b);
         });
         $("cmProduct").onchange = (e) => { S.product = e.target.value; save(); render(); };
-        $("cmRun").onchange = (e) => { S.run = e.target.value; S.meta = null; render(); };
+        $("cmRun").onchange = (e) => { S.run = e.target.value; S.meta = null; const ce = (S.cases || []).find(c => c.id === S.run); if (ce && ce.product) S.product = ce.product; render(); };
         $("cmReports").checked = S.showReports !== false;
         $("cmReports").onchange = (e) => { S.showReports = e.target.checked; save(); if (S.field && S.field.F) draw(S.field.F, S.field.name); else render(); };
         $("cmTime").onchange = (e) => { S.time = e.target.value; render(); };

@@ -24,6 +24,16 @@ function curve(pts, x) {
     return pts[pts.length - 1][1];
 }
 function hazardScore(sec, hz) {
+    if (hz.combine === "mean") {                                  // weighted mean over groups (flash flood: efficiency AND slow motion)
+        let sw = 0, sum = 0;
+        hz.groups.forEach(([gname, w]) => {
+            const g = sec.groups.find(([n]) => n === gname);
+            const rows = g ? g[1].filter(r => r && !r.manual && r.level >= 0 && !hz.exclude.includes(r.key)) : [];
+            if (!rows.length) return;
+            sum += w * rows.reduce((s, r) => s + (r.level >= 3 ? 1 : r.level === 2 ? 0.85 : r.level === 1 ? 0.4 : 0), 0) / rows.length; sw += w;
+        });
+        return sw ? sum / sw : 0;
+    }
     let best = 0;
     hz.groups.forEach(([gname, w]) => {
         const g = sec.groups.find(([n]) => n === gname);
@@ -41,7 +51,7 @@ parentPort.on("message", ({ buf, npts, start, end, month, lat0, lon0, res, nlon 
     const F = new Float32Array(buf);
     const get = (name, p) => F[ix[name] * npts + p];
     const out = Object.fromEntries(params.map(k => [k, new Float32Array(end - start).fill(NaN)]));
-    ["score_tor", "score_hail", "score_wind", "cond_tor", "cond_hail", "cond_wind", "ov_tor", "ov_hail", "ov_wind"].forEach(k => out[k] = new Float32Array(end - start).fill(0));
+    ["score_tor", "score_hail", "score_wind", "cond_tor", "cond_hail", "cond_wind", "ov_tor", "ov_hail", "ov_wind", "score_ff", "cond_ff"].forEach(k => out[k] = new Float32Array(end - start).fill(0));
     for (let p = start; p < end; p++) {
         const k = p - start;
         try {
@@ -68,6 +78,7 @@ parentPort.on("message", ({ buf, npts, start, end, month, lat0, lon0, res, nlon 
                 pc *= isNum(ramp) ? Math.max(0, Math.min(1, ramp)) : 0;          // weak instability → little or no severe
                 out[`score_${h}`][k] = sc; out[`cond_${h}`][k] = pc; out[`ov_${h}`][k] = ov[h] ? Math.max(0, ov[h][1]) : 0;
             });
+            if (cfg.hazards.ff && sec("ff")) { const sc = hazardScore(sec("ff"), cfg.hazards.ff); out.score_ff[k] = sc; out.cond_ff[k] = curve(cfg.hazards.ff.curve, sc); }
         } catch (e) { /* leave missing */ }
     }
     parentPort.postMessage({ start, end, out }, Object.values(out).map(a => a.buffer));

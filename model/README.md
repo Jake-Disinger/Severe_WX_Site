@@ -36,3 +36,16 @@ Everything adjustable is in `config.json`: domain/resolution, hazard groups and 
 
 ## Cost
 About 10–15 minutes of runner time per hour (19 forecast hours × ~35,000 points). Free and unlimited for a **public** repo. A private repo would exceed the free monthly minutes, so use a coarser `res` (0.25° is ~4× cheaper) or fewer `fhours`.
+
+## Notable events (presets) and flash flooding
+
+- `model/presets.json` lists notable past events. When that file changes, the **Run preset cases** Action
+  (`.github/workflows/presets.yml`) runs every event that isn't saved yet, one at a time, and republishes the
+  site. They appear under **Notable events** in the Contour Model tab's Run menu. Optional `product` sets the
+  map product a case opens with (e.g. `prob_ff`, `prob_wind`).
+- Saved cases are gzip-compressed (`meta.gz`) so many fit under GitHub Pages' 1 GB limit; the page unpacks them.
+- **Flash flood score** (`hazards.ff` in config.json): weighted mean of the share of favorable items in the
+  Flash Flood sheet's Section 1 (precipitation efficiency, 60%) and Section 2 (storm motion, 40%). Section 3
+  needs AWIPS/local data and is left out. It is a checklist score, not a calibrated probability, and it is not
+  part of "any severe". Products: score × RAP storm coverage, and the score "if storms form".
+- Flash flood Local Storm Reports come from the IEM archive (`reports.py`) and are drawn as ◆ on the map.
