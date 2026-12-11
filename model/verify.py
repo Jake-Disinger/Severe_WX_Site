@@ -3,6 +3,7 @@ SPC's 1300Z Day-1 outlook against "practically perfect" (PP) fields built from S
 
   python model/verify.py --days 3            # re-score the last 3 convective days
   python model/verify.py --date 20261210     # one day
+  python model/verify.py --case _cases/2024052009   # score a past-case run (writes score.json, reports.json, spc_*.geojson there)
 
 PP method (Hitchens et al. 2013, as used by SPC/NIU): reports placed on an ~80-km grid, then a
 Gaussian kernel (sigma = 120 km) → probability of a report within ~25 mi. NIU's "modified" PP
@@ -93,7 +94,7 @@ def point_in_ring(x, y, ring):
     return inside
 
 
-def spc_outlook(day, kind, lat, lon, local=None):
+def spc_outlook(day, kind, lat, lon, local=None, keep=None):
     url = OUTLOOK_URL.format(yyyy=day.strftime("%Y"), ymd=day.strftime("%Y%m%d"), kind=kind)
     try:
         if local:
@@ -105,6 +106,8 @@ def spc_outlook(day, kind, lat, lon, local=None):
             gj = r.json()
     except (OSError, ValueError, requests.RequestException):
         return None
+    if keep:                                   # past cases keep SPC's polygons for the map
+        json.dump(gj, open(os.path.join(keep, f"spc_{kind}.geojson"), "w"), separators=(",", ":"))
     out = np.zeros((len(lat), len(lon)))
     for f in gj.get("features", []):
         props = f.get("properties", {}) or {}
@@ -144,13 +147,13 @@ def metrics(f, pp):
     return {"bs": bs, "max": float(f.max()), "mean": float(f.mean()), "rel": rel}
 
 
-def score_day(day, root, local=None):
+def score_day(day, root, local=None, fdir=None, fname="{h}.u8", grid=None, keep=None):
     ymd = day.strftime("%Y%m%d")
-    fdir = os.path.join(root, "forecasts", ymd)
-    if not os.path.exists(os.path.join(fdir, "meta.json")):
-        return {"day": ymd, "status": "no model forecast"}
-    fm = json.load(open(os.path.join(fdir, "meta.json")))
-    grid = fm["grid"]
+    fdir = fdir or os.path.join(root, "forecasts", ymd)
+    if grid is None:
+        if not os.path.exists(os.path.join(fdir, "meta.json")):
+            return {"day": ymd, "status": "no model forecast"}
+        grid = json.load(open(os.path.join(fdir, "meta.json")))["grid"]
     ii, jj, lat, lon = coarse_grid(grid)
     out = {"day": ymd, "status": "ok", "grid": {"lat": lat.round(3).tolist(), "lon": lon.round(3).tolist()}, "hazards": {}, "maps": {}}
     pps, fcs, spcs = {}, {}, {}
@@ -158,11 +161,11 @@ def score_day(day, root, local=None):
         pts = reports(day, KIND[h], local)
         if pts is None:
             return {"day": ymd, "status": "reports not available yet"}
-        raw = np.fromfile(os.path.join(fdir, f"{h}.u8"), np.uint8).reshape(grid["nlat"], grid["nlon"]).astype(float)
+        raw = np.fromfile(os.path.join(fdir, fname.format(h=h)), np.uint8).reshape(grid["nlat"], grid["nlon"]).astype(float)
         raw[raw == 255] = 0
         fc = raw[np.ix_(ii, jj)] / 100.0
         pp = practically_perfect(pts, lat, lon)
-        spc = spc_outlook(day, KIND[h], lat, lon, local)
+        spc = spc_outlook(day, KIND[h], lat, lon, local, keep)
         pps[h], fcs[h], spcs[h] = pp, fc, spc
         zero = float(np.mean(pp ** 2))
         m, s = metrics(fc, pp), metrics(spc, pp)
@@ -185,13 +188,39 @@ def score_day(day, root, local=None):
     return out
 
 
+def score_case(cdir, local=None):
+    """Score a past-case run (hourly-format output) over its whole period."""
+    import datetime as _dt
+    meta = json.load(open(os.path.join(cdir, "meta.json")))
+    whole = meta["periods"][-1]
+    start = _dt.datetime.fromisoformat(whole["from"].replace("Z", "+00:00"))
+    day = (start - _dt.timedelta(hours=12)).date() if start.hour < 12 else start.date()
+    res = score_day(day, None, local, fdir=os.path.join(cdir, whole["id"]), fname="prob_{h}.u8", grid=meta["grid"], keep=cdir)
+    res.pop("maps", None)
+    res["period"] = whole
+    json.dump(res, open(os.path.join(cdir, "score.json"), "w"), separators=(",", ":"))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import reports as rp
+        data = rp.collect(day)
+        if data:
+            json.dump(data, open(os.path.join(cdir, "reports.json"), "w"), separators=(",", ":"))
+    except Exception as e:                      # the overlay is optional
+        print("reports overlay skipped:", e)
+    print(cdir, res["status"], {h: round(v["bss_model_vs_spc"], 2) if v.get("bss_model_vs_spc") is not None else None for h, v in res.get("hazards", {}).items()})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="data/scorecard")
     ap.add_argument("--date")
     ap.add_argument("--days", type=int, default=3)
     ap.add_argument("--local", help="read reports/outlooks from this folder (testing)")
+    ap.add_argument("--case", help="score a past-case output folder")
     a = ap.parse_args()
+    if a.case:
+        score_case(a.case, a.local)
+        return
     today = dt.datetime.now(dt.timezone.utc).date()
     days = [dt.datetime.strptime(a.date, "%Y%m%d").date()] if a.date else [today - dt.timedelta(days=k) for k in range(1, a.days + 1)]
     os.makedirs(os.path.join(a.root, "days"), exist_ok=True)

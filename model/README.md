@@ -8,13 +8,25 @@ The **Contour Model** tab on the dashboard is the office *Mesoanalysis Parameter
 3. `run_model.mjs` — at every grid point, runs the dashboard's own sounding code (`lib/snd_core.js`) and checklist (`lib/checklist.js`), so map values match the Soundings tab:
    * **Conditional probability** (if storms form): for each hazard, the share of favorable checklist items in each sheet group (Tornado: Mesocyclonic, QLCS; Hail: Critical thresholds; Wind: Wet/Dry microburst, QLCS) → mapped through the hazard's `curve`. When the spreadsheet's overall-threat formula fires, the `floor` applies.
    * **Storm coverage**: share of grid boxes within `radius_km` where RAP composite reflectivity ≥ `refc_dbz` (±`window_h` hours).
-   * **Probability** = conditional × coverage, smoothed (`smooth_km`). Any severe = 1 − (1−tor)(1−hail)(1−wind). Periods combine hours as 1 − Π(1−p)^`beta`.
+   * Conditional probabilities ramp in with instability: 0 at MUCAPE `min_mucape`, full strength at `cape_full`.
+   * **Probability** = conditional × coverage, smoothed (`smooth_km`). Any severe = 1 − (1−tor)(1−hail)(1−wind). A period of N hours combines as 1 − Π(1−p)^(`independent_hours`/N), i.e. it counts as about 3 independent hours however long it is.
 4. The site plus `data/contour/latest/` is published to GitHub Pages.
 
 Once a day, after the RAP 09Z extended run posts, the same job saves a **Day-1 forecast** (valid 13Z–12Z, like SPC's 1300Z Day 1) to `data/scorecard/forecasts/YYYYMMDD/` and commits it.
 
 ## Scorecard (daily 15:20Z, `.github/workflows/scorecard.yml`)
 `verify.py` builds practically-perfect fields from SPC's filtered storm reports (80-km grid, Gaussian σ = 120 km; Hitchens et al. 2013) and computes Brier scores, Brier skill and reliability for the model **and** SPC's 1300Z Day-1 outlook on the same grid. It re-scores the last 3 days so late reports are picked up. Results: `data/scorecard/scores.json` and `days/YYYYMMDD.json`.
+
+## Past cases (`.github/workflows/case.yml`)
+Actions → **Run a past case** → Run workflow, with a date and RAP cycle (default 09Z, hours 4–27 = 13Z–12Z like SPC's 1300Z Day 1).
+`run_case.sh` pulls the archived RAP (AWS if still there, otherwise NCEI: about a year online plus NCEI's historical collection),
+runs the model, scores it against that day's SPC reports and 1300Z outlook, and saves it on the **`cases`** branch (kept off `main` so the
+main branch stays small). The site is redeployed and the case appears in the Contour Model tab's **Run** menu with reports plotted.
+Delete a case by removing its folder (and its entry in `index.json`) on the `cases` branch.
+
+## Where the steps live
+The workflows only call `model/run_hourly.sh`, `run_daily.sh`, `assemble_site.sh` and `run_case.sh`, so changes to what
+they do are normal file uploads — no more editing hidden `.github` files.
 
 ## Tuning
 Everything adjustable is in `config.json`: domain/resolution, hazard groups and weights, probability curves, floors, storm-coverage settings, smoothing. Change a curve, let the scorecard run for a few weeks, compare.

@@ -1,6 +1,7 @@
 // Contour model driver.
 //   node model/run_model.mjs --config model/config.json --work work --mode hourly --out _site/data/contour/latest
 //   node model/run_model.mjs --config model/config.json --work work --mode daily  --out data/scorecard/forecasts
+//   node model/run_model.mjs --config model/config.json --work work --mode case   --out _cases/2024052009
 // Reads the profiles written by build_profiles.py, runs the checklist at every grid point
 // (worker threads), applies the storm-coverage factor, smooths, and writes compact binary fields.
 import { Worker } from "node:worker_threads";
@@ -13,6 +14,7 @@ const cfg = JSON.parse(fs.readFileSync(arg("config", "model/config.json"), "utf8
 const mode = arg("mode", "hourly");
 const wd = path.join(arg("work", "work"), mode);
 const outDir = arg("out", mode === "hourly" ? "_site/data/contour/latest" : "data/scorecard/forecasts");
+const writer = mode === "daily" ? "daily" : "hourly";             // a past case is written like a live run
 const meta = JSON.parse(fs.readFileSync(path.join(wd, "profiles.json"), "utf8"));
 const { nlat, nlon, lat0, lon0, res } = meta;
 const npts = nlat * nlon;
@@ -56,6 +58,9 @@ function runHour(pool, fh) {
         });
     });
 }
+
+// period combination: any period counts as about `independent_hours` independent hours
+const beta = (n) => Math.min(1, (cfg.aggregate.independent_hours || 3) / Math.max(1, n));
 
 // ---------- grid helpers ----------
 const midLat = lat0 + (nlat - 1) * res / 2;
@@ -133,8 +138,11 @@ async function main() {
         refc[fh] = all.slice(meta.names.indexOf("refc") * npts, (meta.names.indexOf("refc") + 1) * npts);
     });
     const prob = {};
+    // archived files without composite reflectivity → conditional probabilities only
+    const noRefc = meta.fhours.every(fh => !refc[fh].some(v => isFinite(v)));
+    if (noRefc) console.warn("No REFC in these files: probabilities are conditional (storm coverage assumed 1)");
     meta.fhours.forEach(fh => {
-        const cov = stormCoverage(refc, fh);
+        const cov = noRefc ? new Float32Array(npts).fill(1) : stormCoverage(refc, fh);
         prob[fh] = { storm: cov };
         HZ.forEach(h => {
             const pc = results[fh][`cond_${h}`], p = new Float32Array(npts);
@@ -148,7 +156,7 @@ async function main() {
     });
     fs.mkdirSync(outDir, { recursive: true });
     const grid = { nlat, nlon, lat0, lon0, res };
-    if (mode === "hourly") {
+    if (writer === "hourly") {
         const hours = [];
         meta.fhours.forEach(fh => {
             const d = path.join(outDir, `f${String(fh).padStart(2, "0")}`);
@@ -161,7 +169,7 @@ async function main() {
             hours.push({ fh, valid: new Date(cycle.getTime() + fh * 3600e3).toISOString() });
         });
         // 4-hour and whole-run windows for the map's "period" view
-        const agg = (fhs, h) => { const a = new Float32Array(npts).fill(1); fhs.forEach(fh => { const p = prob[fh][h]; for (let i = 0; i < npts; i++) a[i] *= Math.pow(1 - p[i], cfg.aggregate.beta); }); return a.map(x => 1 - x); };
+        const agg = (fhs, h) => { const a = new Float32Array(npts).fill(1), be = beta(fhs.length); fhs.forEach(fh => { const p = prob[fh][h]; for (let i = 0; i < npts; i++) a[i] *= Math.pow(1 - p[i], be); }); return a.map(x => 1 - x); };
         const periods = [];
         const fh = meta.fhours;
         for (let s = 0; s + 3 < fh.length; s += 4) periods.push(fh.slice(s, s + 4));
@@ -177,6 +185,7 @@ async function main() {
         });
         fs.writeFileSync(path.join(outDir, "meta.json"), JSON.stringify({
             model: "RAP", cycle: cycle.toISOString(), generated: new Date().toISOString(), domain: cfg.domain.name, grid, hours, periods: pmeta,
+            case: mode === "case", noRefc,
             params: PARAMS.map(([name, label, units, scale]) => ({ name, label, units, scale })),
             config: { storm: cfg.storm, aggregate: cfg.aggregate, smooth_km: cfg.smooth_km }
         }));
@@ -188,7 +197,8 @@ async function main() {
         const agg = {};
         ["tor", "hail", "wind"].forEach(h => {
             const a = new Float32Array(npts).fill(1);
-            meta.fhours.forEach(fh => { const p = prob[fh][h]; for (let i = 0; i < npts; i++) a[i] *= Math.pow(1 - p[i], cfg.aggregate.beta); });
+            const be = beta(meta.fhours.length);
+            meta.fhours.forEach(fh => { const p = prob[fh][h]; for (let i = 0; i < npts; i++) a[i] *= Math.pow(1 - p[i], be); });
             agg[h] = a.map(x => 1 - x);
             writeU8(path.join(d, `${h}.u8`), agg[h]);
         });

@@ -3,6 +3,10 @@ and HTTP byte ranges (only ~15% of each file is transferred).
 
   python model/rap_fetch.py --config model/config.json --work work --mode hourly
   python model/rap_fetch.py --config model/config.json --work work --mode daily --date 20261211
+  python model/rap_fetch.py --config model/config.json --work work --mode case --cycle 2024052009 --fhours 4-27
+
+Past cycles come from NOAA's AWS bucket when it still has them, otherwise from NCEI's archive
+(about a year online, older runs in NCEI's "historical" collection).
 
 Writes work/<mode>/fXX.grib2 and work/<mode>/run.json.
 """
@@ -72,6 +76,39 @@ def fetch_ranges(url, rngs, dest):
     return sum(len(p) for p in parts)
 
 
+NCEI = ["https://www.ncei.noaa.gov/thredds/fileServer/model-rap130/{ym}/{ymd}/rap_130_{ymd}_{hh}00_{fff}.grb2",
+        "https://www.ncei.noaa.gov/thredds/fileServer/model-rap130-old/{ym}/{ymd}/rap_130_{ymd}_{hh}00_{fff}.grb2"]
+
+
+def ncei_url(cyc, fh):
+    """First NCEI archive URL that exists for this cycle/hour (full-file download; NCEI has no .idx)."""
+    for t in NCEI:
+        u = t.format(ym=cyc.strftime("%Y%m"), ymd=cyc.strftime("%Y%m%d"), hh=cyc.strftime("%H"), fff=f"{fh:03d}")
+        try:
+            r = S.head(u, timeout=30, allow_redirects=True)
+            if r.status_code == 200:
+                return u
+        except requests.RequestException:
+            pass
+    return None
+
+
+def fetch_full(url, dest):
+    for attempt in range(4):
+        try:
+            with S.get(url, timeout=300, stream=True) as r:
+                if r.status_code == 200:
+                    n = 0
+                    with open(dest, "wb") as f:
+                        for chunk in r.iter_content(1 << 20):
+                            f.write(chunk); n += len(chunk)
+                    return n
+        except requests.RequestException:
+            pass
+        time.sleep(3 * (attempt + 1))
+    raise RuntimeError(f"download failed: {url}")
+
+
 def find_cycle(cfg, need_fh, now, cycles=None):
     """Most recent cycle whose last needed forecast hour is posted (AWS first, then NOMADS)."""
     src = cfg["source"]
@@ -87,7 +124,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="model/config.json")
     ap.add_argument("--work", default="work")
-    ap.add_argument("--mode", choices=["hourly", "daily"], default="hourly")
+    ap.add_argument("--mode", choices=["hourly", "daily", "case"], default="hourly")
+    ap.add_argument("--cycle", help="case mode: RAP cycle YYYYMMDDHH")
+    ap.add_argument("--fhours", help="case mode: forecast hours, e.g. 4-27 or 0,1,2")
     ap.add_argument("--date", help="daily mode: YYYYMMDD of the 09Z cycle (default today UTC)")
     ap.add_argument("--base", help="override data source (testing)")
     a = ap.parse_args()
@@ -95,7 +134,18 @@ def main():
     if a.base:
         cfg["source"]["aws"] = cfg["source"]["nomads"] = a.base
     now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
-    if a.mode == "hourly":
+    if a.mode == "case":
+        cyc = dt.datetime.strptime(a.cycle, "%Y%m%d%H")
+        if "-" in (a.fhours or ""):
+            f0, f1 = (int(x) for x in a.fhours.split("-")); fhs = list(range(f0, f1 + 1))
+        else:
+            fhs = [int(x) for x in (a.fhours or "0").split(",")]
+        base = None
+        for b in (cfg["source"]["aws"], cfg["source"]["nomads"]):
+            if get_idx(url_for(b, cfg["source"]["file"], cyc, fhs[0])):
+                base = b; break
+        base = base or "NCEI"
+    elif a.mode == "hourly":
         fhs = cfg["hourly"]["fhours"]
         cyc, base = find_cycle(cfg, max(fhs), now)
     else:
@@ -111,12 +161,20 @@ def main():
     total = 0
     got = []
     for fh in fhs:
-        url = url_for(base, cfg["source"]["file"], cyc, fh)
-        rows = get_idx(url)
-        if not rows:
-            print(f"  f{fh:02d}: no inventory, skipping", file=sys.stderr)
-            continue
-        n = fetch_ranges(url, ranges_for(rows), os.path.join(out, f"f{fh:02d}.grib2"))
+        dest = os.path.join(out, f"f{fh:02d}.grib2")
+        if base == "NCEI":
+            u = ncei_url(cyc, fh)
+            if not u:
+                print(f"  f{fh:02d}: not in the NCEI archive, skipping", file=sys.stderr)
+                continue
+            n = fetch_full(u, dest)
+        else:
+            url = url_for(base, cfg["source"]["file"], cyc, fh)
+            rows = get_idx(url)
+            if not rows:
+                print(f"  f{fh:02d}: no inventory, skipping", file=sys.stderr)
+                continue
+            n = fetch_ranges(url, ranges_for(rows), dest)
         total += n
         got.append(fh)
         print(f"  f{fh:02d}: {n / 1e6:.1f} MB")

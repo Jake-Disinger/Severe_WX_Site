@@ -425,6 +425,11 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 .cm-mini-map img { display:block; width:100%; aspect-ratio: 420 / 280; }
 .cm-mini-map canvas { position:absolute; inset:0; width:100%; height:100%; }
 .cm-sc-tbl tr.sc-row { cursor:pointer; } .cm-sc-tbl tr.sc-row:hover td { background:#f1f5ff; } .cm-sc-tbl tr.sel td { background:#e8efff; }
+
+.cm-case h4 { margin:0 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); }
+.cm-case { margin-bottom:8px; } .cm-case td.good { color:#1d6b35; font-weight:700; } .cm-case td.bad { color:#b3261e; font-weight:700; }
+.cm-case .snd-kv td { text-align:right; padding-left:6px; }
+.snd-case-banner { background:#fff4d6; border:1px solid #ecd27a; color:#6b5300; font-weight:700; border-radius:4px; padding:4px 8px; margin:6px 0; font-size:12.5px; }
 </style>
 </head>
 <body class="severe-mode">
@@ -584,9 +589,10 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
             <span class="lab">Model</span><select id="sndModel"></select><button id="sndLoadModel">Load point</button>
             <span class="lab">RAOB</span><select id="sndRaob"></select><button id="sndLoadRaob">Load</button>
             <span class="lab">VAD</span><select id="sndRadar"></select><button id="sndLoadVad">Load</button>
-            <span class="lab">Obs time</span><input type="datetime-local" id="sndObsTime" title="UTC. Applies to RAOB and VAD; leave blank for the latest"><button id="sndObsNow" title="Clear = latest">Latest</button>
+            <span class="lab">Case time</span><input type="datetime-local" id="sndObsTime" title="UTC. Set a past date/time to look at a past case — applies to RAOB, VAD and model soundings. Blank = live."><button id="sndObsNow" title="Back to live data">Live</button>
           </div>
-          <div class="pp-note">Obs time is UTC and applies to RAOB and VAD; blank = latest. RAOB tries the exact hour first (specials), then 00Z/12Z.</div>
+          <div id="sndCaseBanner"></div>
+          <div class="pp-note">Case time (UTC) loads past data for every source: RAOB (exact hour first for specials, then 00Z/12Z), the VAD at or before that time, BUFKIT models from the run at that hour (IEM archive), and any-point models from Open-Meteo's historical archive (HRRR since 2018, GFS since 2021). Blank = live.</div>
           <ul class="snd-list" id="sndList"></ul>
           <div class="snd-status" id="sndStatus"></div>
         </div>
@@ -633,21 +639,26 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
       </div>
       <div id="cmMapWrap">
         <div class="cm-ctl">
+          <span class="lab">Run</span><select id="cmRun" title="Latest RAP, or a saved past case (Actions → Run a past case)"></select>
           <span class="lab">Product</span><select id="cmProduct"></select>
           <span class="lab">Time</span><button class="time-btn" id="cmPrev" title="Previous hour">◀</button><select id="cmTime"></select><button class="time-btn" id="cmNext" title="Next hour">▶</button>
+          <label class="cmeta" style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="cmReports"> storm reports</label>
         </div>
         <div class="cm-two">
           <div>
             <div class="cm-map"><img id="cmMapImg" alt="Map"><canvas id="cmCv"></canvas></div>
             <div class="legend-row cm-legend" id="cmLegend"></div>
+            <div id="cmRepNote" class="cmeta" style="margin-top:4px"></div>
             <div id="cmStatus" class="snd-status"></div>
           </div>
           <div class="cm-side">
+            <div id="cmCase" class="cm-case"></div>
             <div id="cmReadout"><div class="cmeta">Click the map for the values at a point.</div></div>
             <div class="pp-note" id="cmInfo"></div>
             <div class="pp-note"><b>How it works:</b> every grid point gets a RAP profile and the office mesoanalysis checklist (same code as the Soundings tab).
               The share of favorable checklist items per hazard becomes a <i>conditional</i> probability (if storms form), which is multiplied by a storm-coverage
               factor from RAP composite reflectivity and smoothed. Weights and curves live in <code>model/config.json</code>; the Scorecard tracks how well they work.</div>
+            <div class="pp-note"><b>Past cases:</b> GitHub → Actions → <i>Run a past case</i> → Run workflow (date, RAP cycle). The case appears in the Run menu when it finishes, with that day's storm reports and SPC's 1300Z outlook.</div>
           </div>
         </div>
       </div>
@@ -4073,6 +4084,7 @@ const MESOCHK = (() => {
     const yn = (key, auto) => { autos[key] = auto ? "yes" : "no"; const v = inp[key]; return v === "yes" ? true : v === "no" ? false : auto; };
     let monthOverride = null;
     const month = () => monthOverride || new Date().getUTCMonth() + 1;
+    const monthName = (f) => new Date(Date.UTC(2000, month() - 1, 15)).toLocaleString("en-US", { month: f, timeZone: "UTC" });
 
     function build(P, A, opts = {}) {
         autos = {};
@@ -4095,7 +4107,7 @@ const MESOCHK = (() => {
                 row("700-500 mb Lapse Rate (C/km)", "lr75", n(v.lr75, 1), ...(!isNum(v.lr75) ? ["—", -1] : v.lr75 >= 8 ? ["Strongly unstable, large hail likely", 3] : v.lr75 >= 7 ? ["Moderately unstable, large hail possible", 2] : v.lr75 >= 5.5 ? ["Limited instability, large hail unlikely", 0] : ["Stable", 0])),
                 row("0-3 km Lapse Rate (C/km)", "lr03", n(v.lr03, 1), ...(!isNum(v.lr03) ? ["—", -1] : v.lr03 >= 8 ? ["Strongly unstable in low levels, deep mixing and weakening CIN", 3] : v.lr03 >= 7 ? ["Moderately unstable in low levels, mixing increasing and CIN weakening", 2] : v.lr03 >= 5.5 ? ["Limited instability in low levels, CIN likely present", 0] : ["Stable in low levels, CIN likely present", 0])),
                 row("Freezing Level (ft)", "fzl", comma(v.fzl), ...fzlQ),
-                row(`PWAT (in) — ${new Date().toLocaleString("en-US", { month: "long" })} climatology`, "pw", n(v.pw, 2), ...pwQ)
+                row(`PWAT (in) — ${monthName("long")} climatology`, "pw", n(v.pw, 2), ...pwQ)
             ]],
             ["Kinematics", [
                 row("0-6 km Shear (kts)", "shr6", n(v.shr6), ...(!isNum(v.shr6) ? ["—", -1] : v.shr6 >= 40 ? ["Highly sheared environment, supercells highly favored", 3] : v.shr6 >= 30 ? ["Moderately sheared environment, organized multicells favored", 2] : v.shr6 >= 20 ? ["Weakly sheared environment, poorly organized multicells favored", 1] : ["Limited shear, low supercell threat", 0])),
@@ -4224,7 +4236,7 @@ const MESOCHK = (() => {
         const motTxt = { Fast: "Watch Closely For Training", Slow: "Storms More Likely to Produce Flash Flooding", Neutral: "Look Closely at Other Factors" }[motion];
         S.push({ id: "ff", title: "Flash Flood", groups: [
             ["Section 1: Precipitation efficiency", [
-                row(`1) Precipitable Water in (${new Date().toLocaleString("en-US", { month: "short" })} climo)`, "pw", n(v.pw, 2), `${pwF[0]} — ${pwInterp}`, pwF[1]),
+                row(`1) Precipitable Water in (${monthName("short")} climo)`, "pw", n(v.pw, 2), `${pwF[0]} — ${pwInterp}`, pwF[1]),
                 row("2) Warm Cloud Layer Depth ft (FZL − LCL)", "wcd", comma(wcd), `${wcdT[0]} (FZL ${comma(v.fzl)} ft − ML LCL ${comma(lclFt)} ft)`, wcdT[1]),
                 row("3a) CAPE between 500 and 2,000 J/kg", "capeOk", capeOk ? "yes" : "no", capeOk ? "Favorable" : "", capeOk ? 2 : 0, { input: "capeOk", auto: `auto: MLCAPE ${n(v.mlcape)}` }),
                 row("3b) Long, skinny CAPE profile", "skinny", skinny ? "yes" : "no", skinny ? "Favorable" : "", skinny ? 2 : 0, { input: "skinny", auto: "auto: NCAPE < 0.15" }),
@@ -4271,7 +4283,8 @@ const MESOCHK = (() => {
     function render(box, P, A, onChange) {
         lastCtx = { box, P, A, onChange };
         if (!P || !A || !P.prof.hasThermo) { box.innerHTML = `<div class="empty">Load a RAOB or model sounding (not a VAD) to fill in the checklist.</div>`; return; }
-        const { v, S, ov } = build(P, A);
+        const vt = P.times ? P.times[P.ti] : P.time;                 // checklist uses the case's month (PW climatology)
+        const { v, S, ov } = build(P, A, { month: vt ? vt.getUTCMonth() + 1 : null });
         const spcOn = Object.keys(v.src).length;
         const cell = (r) => {
             if (!r.input) return `<td class="val">${r.val}${r.src ? ` <span class="chk-src" title="Value from SPC mesoanalysis">SPC</span>` : ""}</td>`;
@@ -4555,6 +4568,10 @@ const SNDV = (() => {
         } catch (e) { console.error(e); P.an = null; }
     }
     function analyzeAll() { S.profiles.forEach(analyzeOne); }
+    function caseBanner() {
+        const t = obsTime();
+        $("sndCaseBanner").innerHTML = t ? `<div class="snd-case-banner">⏪ Past case: ${zLabel(t)} — RAOB, VAD and model loads use this time. Clear with “Live”.</div>` : "";
+    }
     function obsTime() {
         const v = $("sndObsTime").value;
         return v ? new Date(v + ":00Z") : null;
@@ -4562,9 +4579,10 @@ const SNDV = (() => {
 
     // ---- model point soundings (Open-Meteo) ----
     const omCache = new Map();
-    async function fetchModel(key, lat, lon) {
+    const OM_HIST = "https://historical-forecast-api.open-meteo.com/v1/forecast";
+    async function fetchModel(key, lat, lon, caseT) {
         const m = OM_MODELS[key];
-        const ck = `${key}|${lat.toFixed(2)}|${lon.toFixed(2)}|${Math.floor(nowMs() / 1800000)}`;
+        const ck = `${key}|${lat.toFixed(2)}|${lon.toFixed(2)}|${caseT ? caseT.getTime() : Math.floor(nowMs() / 1800000)}`;
         if (omCache.has(ck)) return omCache.get(ck);
         const vars = ["temperature_2m", "dew_point_2m", "wind_speed_10m", "wind_direction_10m", "surface_pressure"];
         OM_LEVELS.forEach(L => vars.push(`temperature_${L}hPa`, `relative_humidity_${L}hPa`, `wind_speed_${L}hPa`, `wind_direction_${L}hPa`, `geopotential_height_${L}hPa`));
@@ -4573,10 +4591,13 @@ const SNDV = (() => {
         const ids = saved ? [saved, ...m.ids.filter(i => i !== saved)] : m.ids;
         let lastErr;
         for (const id of ids) {
-            const q = new URLSearchParams({ latitude: lat.toFixed(3), longitude: lon.toFixed(3), hourly: vars.join(","), models: id,
-                wind_speed_unit: "kn", timezone: "GMT", past_days: "1", forecast_days: "3" });
+            const q = new URLSearchParams({ latitude: lat.toFixed(3), longitude: lon.toFixed(3), hourly: vars.join(","), models: id, wind_speed_unit: "kn", timezone: "GMT" });
+            if (caseT) {
+                const d0 = new Date(caseT.getTime() - 86400e3).toISOString().slice(0, 10), d1 = new Date(caseT.getTime() + 86400e3).toISOString().slice(0, 10);
+                q.set("start_date", d0); q.set("end_date", d1);
+            } else { q.set("past_days", "1"); q.set("forecast_days", "3"); }
             try {
-                const res = await fetch(`${OM_API}?${q}`);
+                const res = await fetch(`${caseT ? OM_HIST : OM_API}?${q}`);
                 const j = await res.json();
                 if (j.error) throw new Error(j.reason || "Open-Meteo error");
                 if (!j.hourly || !j.hourly.time) throw new Error("No hourly data returned");
@@ -4589,15 +4610,25 @@ const SNDV = (() => {
         throw lastErr;
     }
     const bkCache = new Map();
-    async function fetchBufkit(model, lat, lon) {
-        const ck = `${model}|${lat.toFixed(2)}|${lon.toFixed(2)}|${Math.floor(nowMs() / 900000)}`;
+    async function fetchBufkit(model, lat, lon, caseT) {
+        const ck = `${model}|${lat.toFixed(2)}|${lon.toFixed(2)}|${caseT ? caseT.getTime() : Math.floor(nowMs() / 900000)}`;
         if (bkCache.has(ck)) return bkCache.get(ck);
-        const q = new URLSearchParams({ model, lat: lat.toFixed(3), lon: lon.toFixed(3) });
-        const res = await fetch(`${IEM_BUFKIT}?${q}`);
-        if (!res.ok) throw new Error(res.status === 404 || res.status === 422 ? `no ${model} BUFKIT data here (HTTP ${res.status})` : `HTTP ${res.status}`);
-        const bk = SND.parseBufkit(await res.text());
-        bkCache.set(ck, bk);
-        return bk;
+        const step = /^(NAM|GFS)$/.test(model) ? 6 : 1;                 // cycle spacing in the archive
+        const runs = [null];
+        if (caseT) { runs.length = 0; const t0 = Math.floor(caseT.getTime() / (step * 3600e3)) * step * 3600e3; for (let k = 0; k < 3; k++) runs.push(new Date(t0 - k * step * 3600e3)); }
+        let lastErr;
+        for (const rt of runs) {
+            const q = new URLSearchParams({ model, lat: lat.toFixed(3), lon: lon.toFixed(3) });
+            if (rt) q.set("runtime", rt.toISOString().slice(0, 19) + "Z");
+            try {
+                const res = await fetch(`${IEM_BUFKIT}?${q}`);
+                if (!res.ok) throw new Error(res.status === 404 || res.status === 422 ? `no ${model} BUFKIT data${rt ? ` for the ${zLabel(rt)} run` : " here"} (HTTP ${res.status})` : `HTTP ${res.status}`);
+                const bk = SND.parseBufkit(await res.text());
+                bkCache.set(ck, bk);
+                return bk;
+            } catch (e) { lastErr = e; if (e instanceof TypeError) break; }
+        }
+        throw lastErr;
     }
     function modelProfileAt(P, i) {
         if (P.src === "bk") return SND.makeProfile(P.raw.hours[i].levels, { source: "bufkit" });
@@ -4619,16 +4650,17 @@ const SNDV = (() => {
         const [src, mk] = key.split(":");
         const { lat, lon } = S.point;
         const name = src === "om" ? OM_MODELS[mk].label : mk;
+        const caseT = obsTime();
         status(`Loading ${name} ${src === "bk" ? "BUFKIT sounding nearest" : "point sounding at"} ${lat.toFixed(2)}, ${lon.toFixed(2)}…`);
         try {
             let P;
             if (src === "bk") {
-                const bk = await fetchBufkit(mk, lat, lon);
+                const bk = await fetchBufkit(mk, lat, lon, caseT);
                 const times = bk.hours.map(h => h.time);
                 P = { kind: "model", src, model: mk, name, lat: bk.lat ?? lat, lon: bk.lon ?? lon, station: bk.station, raw: bk, times,
                       validIdx: times.map((t, i) => i).filter(i => bk.hours[i].levels.length >= 5) };
             } else {
-                const { j, id } = await fetchModel(mk, lat, lon);
+                const { j, id } = await fetchModel(mk, lat, lon, caseT);
                 const times = j.hourly.time.map(t => new Date(t + ":00Z"));
                 P = { kind: "model", src, model: mk, name, modelId: id, lat, lon, raw: j, times,
                       validIdx: times.map((t, i) => i).filter(i => isNum(j.hourly["temperature_500hPa"][i]) && isNum(j.hourly.surface_pressure[i])) };
@@ -4636,7 +4668,7 @@ const SNDV = (() => {
             if (!P.validIdx.length) throw new Error(`${name} has no usable profiles here`);
             // keep the valid time the user was looking at, else the current hour
             const prev = S.profiles.find(q => q.kind === "model");
-            const want = wantMs || (prev ? prev.times[prev.ti].getTime() : Math.floor(nowMs() / 3600000) * 3600000);
+            const want = wantMs || (caseT ? caseT.getTime() : prev ? prev.times[prev.ti].getTime() : Math.floor(nowMs() / 3600000) * 3600000);
             let ti = P.validIdx.find(i => P.times[i].getTime() >= want);
             if (ti === undefined) ti = P.validIdx[P.validIdx.length - 1];
             P.ti = ti;
@@ -4650,6 +4682,7 @@ const SNDV = (() => {
     function setModelLabel(P) {
         const t = P.times[P.ti];
         const fh = Math.round((t.getTime() - Math.floor(nowMs() / 3600000) * 3600000) / 3600000);
+        const ago = (ms) => { const d = Math.round((nowMs() - ms) / 86400e3); return d > 1 ? ` · ${d} days ago` : ""; };
         if (P.src === "bk") {
             const h = P.raw.hours[P.ti];
             const run = isNum(h.stim) ? new Date(t.getTime() - h.stim * 3600000) : null;
@@ -4657,7 +4690,7 @@ const SNDV = (() => {
             P.when = `valid ${zLabel(t)}${run ? ` · ${pad2(run.getUTCHours())}Z run F${pad2(h.stim)}` : ""}`;
         } else {
             P.label = `${P.name} ${P.lat.toFixed(2)}, ${P.lon.toFixed(2)}`;
-            P.when = `valid ${zLabel(t)} (${fh >= 0 ? "+" : ""}${fh} h)`;
+            P.when = obsTime() || fh < -48 ? `valid ${zLabel(t)}${ago(t.getTime())}` : `valid ${zLabel(t)} (${fh >= 0 ? "+" : ""}${fh} h)`;
         }
     }
     function stepModel(delta, absolute) {
@@ -5163,7 +5196,9 @@ const SNDV = (() => {
         $("sndLoadModel").onclick = loadModel;
         $("sndLoadRaob").onclick = () => loadRaob();
         $("sndLoadVad").onclick = () => loadVad();
-        $("sndObsNow").onclick = () => { $("sndObsTime").value = ""; };
+        $("sndObsNow").onclick = () => { $("sndObsTime").value = ""; caseBanner(); };
+        $("sndObsTime").addEventListener("change", caseBanner);
+        caseBanner();
         $("sndHodo").addEventListener("click", hodoClick);
         $("sndTimeSlider").addEventListener("input", (e) => stepModel(0, +e.target.value));
         $("sndTPrev").onclick = () => stepModel(-1);
@@ -5187,8 +5222,9 @@ const SNDV = (() => {
     function show() { init(); renderMap(); }
     const sectorBbox = (sec) => SECTOR_BBOX[sec] || CONUS_BBOX;
     // used by the Contour model tab: open a sounding + checklist at a point and valid time
-    function openAt(lat, lon, validMs) {
+    function openAt(lat, lon, validMs, isCase) {
         showView("snd"); window.scrollTo(0, 0); show();
+        if (isCase && validMs) { $("sndObsTime").value = new Date(validMs).toISOString().slice(0, 16); caseBanner(); }
         setPoint(lat, lon, "from contour model");
         S.panel = "chk"; save();
         loadModel(validMs || null);
@@ -5203,12 +5239,14 @@ const SNDV = (() => {
 // =====================================================================
 const CMV = (() => {
     "use strict";
-    const BASE = "data/contour/latest/", SC = "data/scorecard/";
+    const SC = "data/scorecard/";
+    let BASE = "data/contour/latest/";
     const MW = 980, MH = 640;
     const isNum = (x) => typeof x === "number" && isFinite(x);
-    const S = { meta: null, time: "f01", product: "prob_any", scope: "domain", view: "map", frame: null, field: null, tok: 0, scores: null, scWin: 30, scHz: "any", scDay: null };
-    try { Object.assign(S, JSON.parse(localStorage.getItem("spcMesoCM") || "{}"), { meta: null, field: null, scores: null }); } catch (e) { /* ignore */ }
-    const save = () => { try { localStorage.setItem("spcMesoCM", JSON.stringify({ product: S.product, scope: S.scope, view: S.view, scWin: S.scWin, scHz: S.scHz })); } catch (e) { /* ignore */ } };
+    const S = { meta: null, time: "f01", product: "prob_any", scope: "domain", view: "map", frame: null, field: null, tok: 0, scores: null, scWin: 30, scHz: "any", scDay: null,
+                run: "latest", cases: null, showReports: true, reports: null, caseScore: null };
+    try { Object.assign(S, JSON.parse(localStorage.getItem("spcMesoCM") || "{}"), { meta: null, field: null, scores: null, run: "latest" }); } catch (e) { /* ignore */ }
+    const save = () => { try { localStorage.setItem("spcMesoCM", JSON.stringify({ product: S.product, scope: S.scope, view: S.view, scWin: S.scWin, scHz: S.scHz, showReports: S.showReports })); } catch (e) { /* ignore */ } };
 
     // ---------- products & color scales ----------
     const PROB_TOR = { th: [2, 5, 10, 15, 30, 45, 60], col: ["#008b00", "#8b4726", "#ffc800", "#ff0000", "#ff00ff", "#912cee", "#104e8b"] };
@@ -5228,6 +5266,7 @@ const CMV = (() => {
         const L = [["Probability (with RAP storm coverage)", [["prob_any", "Any severe"], ["prob_tor", "Tornado"], ["prob_hail", "Hail"], ["prob_wind", "Wind"]]],
             ["Conditional probability (if storms form)", [["cond_tor", "Tornado"], ["cond_hail", "Hail"], ["cond_wind", "Wind"]]],
             ["Storms", [["storm", "Storm coverage (RAP)"], ["refc", "RAP composite reflectivity"]]]];
+        if (S.meta && S.meta.case) L.push(["SPC 1300Z Day 1 outlook (this case)", [["spc_torn", "Tornado"], ["spc_hail", "Hail"], ["spc_wind", "Wind"]]]);
         if (S.meta) L.push(["Parameters", S.meta.params.map(p => [p.name, p.label])]);
         return L;
     }
@@ -5243,10 +5282,32 @@ const CMV = (() => {
     // ---------- data ----------
     const cache = new Map();
     async function loadMeta() {
+        BASE = S.run === "latest" ? "data/contour/latest/" : `data/cases/${S.run}/`;
         const r = await fetch(`${BASE}meta.json?t=${Math.floor(Date.now() / 120000)}`, { cache: "no-store" });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         S.meta = await r.json();
         cache.clear();
+        S.reports = null; S.caseScore = null;
+        fetch(`${BASE}reports.json?t=${Math.floor(Date.now() / 300000)}`, { cache: "no-store" }).then(x => x.ok ? x.json() : null).then(j => { S.reports = j; if (S.field) draw(S.field.F, S.field.name); }).catch(() => {});
+        if (S.meta.case) fetch(`${BASE}score.json`).then(x => x.ok ? x.json() : null).then(j => { S.caseScore = j; caseBox(); }).catch(() => {});
+    }
+    async function loadCases() {
+        try { const r = await fetch(`data/cases/index.json?t=${Math.floor(Date.now() / 300000)}`, { cache: "no-store" }); S.cases = r.ok ? (await r.json()).cases || [] : []; }
+        catch (e) { S.cases = []; }
+        const sel = $("cmRun");
+        sel.innerHTML = `<option value="latest">Latest RAP run</option>` + (S.cases.length ? `<optgroup label="Past cases">${S.cases.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join("")}</optgroup>` : "");
+        sel.value = S.run;
+    }
+    function caseBox() {
+        const b = $("cmCase");
+        if (!S.meta || !S.meta.case) { b.innerHTML = ""; return; }
+        const sc = S.caseScore, pct = (x) => isNum(x) ? `${(x * 100).toFixed(0)}%` : "—";
+        if (!sc || sc.status !== "ok") { b.innerHTML = `<div class="cmeta">Case scores: ${escapeHtml(sc ? sc.status : "not available")}</div>`; return; }
+        const nm = { any: "Any severe", tor: "Tornado", hail: "Hail", wind: "Wind" };
+        b.innerHTML = `<h4>Case verification (${escapeHtml(sc.day)}, 12Z–12Z)</h4><table class="snd-kv"><tr><th></th><th>Reports</th><th>Model / SPC / PP max</th><th>vs SPC</th></tr>` +
+            ["any", "tor", "hail", "wind"].map(h => { const x = sc.hazards[h]; if (!x) return ""; const v = x.bss_model_vs_spc;
+                return `<tr><th>${nm[h]}</th><td>${x.reports}</td><td>${pct(x.model.max)} / ${x.spc ? pct(x.spc.max) : "—"} / ${pct(x.pp_max)}</td><td class="${isNum(v) ? (v > 0 ? "good" : "bad") : ""}">${pct(v)}</td></tr>`; }).join("") +
+            `</table><div class="cmeta">“vs SPC” = Brier skill of the model's whole-period probabilities against SPC's 1300Z Day 1 (positive = model better).</div>`;
     }
     async function loadField(time, name) {
         const isPeriod = time.startsWith("p");
@@ -5297,6 +5358,7 @@ const CMV = (() => {
         if (!S.meta) {
             try { await loadMeta(); }
             catch (e) {
+                if (S.run !== "latest") { box.innerHTML = `<b>Couldn't load case ${escapeHtml(S.run)}.</b> It may still be publishing — try again in a few minutes.`; return; }
                 box.innerHTML = `<b>No contour-model output found yet.</b> It is produced by the repo's <code>Contour model + deploy</code> GitHub Action (hourly) and published with the site. If the Action has run, check that Settings → Pages → Source is set to “GitHub Actions”.`;
                 $("cmTitle").textContent = "Contour model";
                 return;
@@ -5312,9 +5374,10 @@ const CMV = (() => {
         const extra = wfo ? { layerDefs: JSON.stringify({ "1": `wfo='${wfo}'` }) } : {};
         $("cmMapImg").src = exportUrl(REF_SVC, bbox, MW, MH, layers, extra);
         const isPer = S.time.startsWith("p");
-        const name = isPer && !S.product.startsWith("prob_") ? "prob_any" : S.product;
+        const name = isPer && !/^(prob_|spc_)/.test(S.product) ? "prob_any" : S.product;
         $("cmTitle").textContent = `${labelOf(name)}`;
         $("cmSub").textContent = `${timeLabel(S.time)} · RAP ${fmtCycle(M.cycle)} · updated ${zuluStamp(new Date(M.generated))}`;
+        if (name.startsWith("spc_")) { await drawSpc(name); legend(name); return; }
         let F;
         try { F = await loadField(S.time, name); } catch (e) { box.innerHTML = `<span class="fetch-error">Couldn't load ${escapeHtml(name)}: ${escapeHtml(e.message)}</span>`; return; }
         if (tok !== S.tok) return;
@@ -5349,11 +5412,59 @@ const CMV = (() => {
         c.setLineDash([6, 4]); c.strokeStyle = "rgba(20,36,58,.6)"; c.lineWidth = 1.5;
         const x0 = f.px(g.lon0), x1 = f.px(g.lon0 + (g.nlon - 1) * g.res), y0 = f.py(g.lat0), y1 = f.py(g.lat0 + (g.nlat - 1) * g.res);
         c.strokeRect(x0, y1, x1 - x0, y0 - y1); c.setLineDash([]);
+        drawReports(c);
         if (S.pick) { const x = f.px(S.pick.lon), y = f.py(S.pick.lat); c.strokeStyle = "#14243a"; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 10, y); c.lineTo(x + 10, y); c.moveTo(x, y - 10); c.lineTo(x, y + 10); c.stroke(); }
     }
+    // window of time the current frame covers (for the report overlay)
+    function frameWindow() {
+        if (!S.meta) return null;
+        if (S.time.startsWith("p")) { const p = S.meta.periods.find(q => q.id === S.time); return p ? [new Date(p.from).getTime(), new Date(p.to).getTime()] : null; }
+        const h = S.meta.hours.find(q => `f${String(q.fh).padStart(2, "0")}` === S.time);
+        if (!h) return null;
+        const v = new Date(h.valid).getTime();
+        return [v - 3600e3, v + 3600e3];
+    }
+    const REP_COL = { tor: "#d00000", hail: "#00a000", wind: "#1a5cff" };
+    function drawReports(c) {
+        const rp = S.reports && S.reports.reports;
+        $("cmRepNote").textContent = "";
+        if (!S.showReports || !rp || !S.frame) return;
+        const w = S.product.startsWith("spc_") ? null : frameWindow(), f = S.frame;
+        const shown = rp.filter(r => !w || (Date.parse(r.time) >= w[0] && Date.parse(r.time) <= w[1]));
+        shown.forEach(r => {
+            const x = f.px(r.lon), y = f.py(r.lat);
+            if (x < -10 || y < -10 || x > MW + 10 || y > MH + 10) return;
+            c.fillStyle = REP_COL[r.type]; c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.beginPath();
+            if (r.type === "tor") { c.moveTo(x, y - 7); c.lineTo(x + 6, y + 5); c.lineTo(x - 6, y + 5); c.closePath(); }
+            else if (r.type === "hail") c.arc(x, y, 5, 0, 7);
+            else c.rect(x - 4.5, y - 4.5, 9, 9);
+            c.fill(); c.stroke();
+        });
+        const n = (t) => shown.filter(r => r.type === t).length;
+        $("cmRepNote").innerHTML = `Storm reports ${w ? `within ±1 h / period` : "for the day"}: <b style="color:${REP_COL.tor}">▲ ${n("tor")} tornado</b> · <b style="color:${REP_COL.hail}">● ${n("hail")} hail</b> · <b style="color:${REP_COL.wind}">■ ${n("wind")} wind</b> (SPC filtered, day ${escapeHtml(S.reports.day || "")})`;
+    }
+    async function drawSpc(name) {
+        const cv = $("cmCv"); cv.width = MW; cv.height = MH;
+        const c = cv.getContext("2d"), f = S.frame, kind = name.slice(4), sc = kind === "torn" ? PROB_TOR : PROB;
+        c.clearRect(0, 0, MW, MH);
+        let gj = null;
+        try { const r = await fetch(`${BASE}spc_${kind}.geojson`); if (r.ok) gj = await r.json(); } catch (e) { /* none */ }
+        if (!gj) { $("cmStatus").innerHTML = "SPC's outlook for this case wasn't saved (it may not be in SPC's archive)."; drawReports(c); return; }
+        const feats = (gj.features || []).map(ft => { const p = ft.properties || {}; let dn = parseFloat(p.DN ?? p.dn ?? String(p.LABEL || "").replace("%", "")); if (dn > 0 && dn < 1) dn *= 100; return { ft, dn, sig: /SIG/i.test(String(p.LABEL || "")) }; })
+            .filter(o => isNum(o.dn) && !o.sig).sort((a, b) => a.dn - b.dn);
+        feats.forEach(({ ft, dn }) => {
+            const g = ft.geometry || {}, polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+            const k = sc.th.findIndex(t => t >= dn); const col = sc.col[k < 0 ? sc.col.length - 1 : k];
+            c.beginPath();
+            polys.forEach(poly => poly.forEach(ring => ring.forEach(([lo, la], i) => { const x = f.px(lo), y = f.py(la); i ? c.lineTo(x, y) : c.moveTo(x, y); })));
+            c.globalAlpha = 0.5; c.fillStyle = col; c.fill("evenodd"); c.globalAlpha = 1; c.strokeStyle = col; c.lineWidth = 2; c.stroke();
+        });
+        S.field = { name, F: null };
+        drawReports(c);
+    }
     function legend(name) {
-        const sc = scaleFor(name), pm = S.meta.params.find(p => p.name === name);
-        const unit = isProb(name) ? "%" : pm ? pm.units : name === "refc" ? "dBZ" : "";
+        const sc = name === "spc_torn" ? PROB_TOR : name.startsWith("spc_") ? PROB : scaleFor(name), pm = S.meta.params.find(p => p.name === name);
+        const unit = isProb(name) || name.startsWith("spc_") ? "%" : pm ? pm.units : name === "refc" ? "dBZ" : "";
         $("cmLegend").innerHTML = sc.th.map((t, k) => `<span class="legend-chip" style="background:${sc.col[k]};color:${k > 1 ? "#fff" : "#222"}">${name === "mlcin" ? "≤ -" : "≥ "}${t}${unit === "%" ? "%" : ""}</span>`).join("") + (unit && unit !== "%" ? ` <span class="cmeta">${unit}</span>` : "");
     }
     const labelOf = (n) => { const L = productList().flatMap(([g, it]) => it.map(([k, l]) => [k, g.startsWith("Param") ? l : `${l} — ${g.split(" (")[0].toLowerCase()}`])); const x = L.find(([k]) => k === n); return x ? x[1] : n; };
@@ -5378,13 +5489,16 @@ const CMV = (() => {
         M.periods.forEach((p, k) => { const o = document.createElement("option"); o.value = p.id; o.textContent = `${zFmt.format(new Date(p.from))}Z – ${zFmt.format(new Date(p.to))}Z${k === M.periods.length - 1 ? " (whole run)" : ""}`; og2.appendChild(o); });
         ts.append(og1, og2);
         // default: the hour closest to now
+        if (M.case && !S.keepTime) S.time = M.periods[M.periods.length - 1].id;
+        S.keepTime = false;
         if (![...ts.options].some(o => o.value === S.time)) {
             const now = Date.now(); let best = M.hours[0];
             M.hours.forEach(h => { if (Math.abs(new Date(h.valid) - now) < Math.abs(new Date(best.valid) - now)) best = h; });
             S.time = `f${String(best.fh).padStart(2, "0")}`;
         }
         ts.value = S.time;
-        $("cmInfo").innerHTML = `RAP ${fmtCycle(M.cycle)} run · domain: ${escapeHtml(M.domain)} · ${M.grid.nlat}×${M.grid.nlon} points at ${M.grid.res}° · storm coverage: REFC ≥ ${M.config.storm.refc_dbz} dBZ within ${M.config.storm.radius_km} km`;
+        caseBox();
+        $("cmInfo").innerHTML = `${M.case ? "<b>Past case</b> · " : ""}${M.noRefc ? "<b>No RAP reflectivity in these archive files — probabilities are conditional.</b> · " : ""}RAP ${fmtCycle(M.cycle)} run · domain: ${escapeHtml(M.domain)} · ${M.grid.nlat}×${M.grid.nlon} points at ${M.grid.res}° · storm coverage: REFC ≥ ${M.config.storm.refc_dbz} dBZ within ${M.config.storm.radius_km} km`;
     }
     function step(d) {
         const o = [...$("cmTime").options].map(x => x.value).filter(v => v.startsWith("f"));
@@ -5397,7 +5511,8 @@ const CMV = (() => {
         const lat = S.frame.lat(y), lon = S.frame.lon(x), g = S.meta.grid;
         const i = Math.round((lat - g.lat0) / g.res), j = Math.round((lon - g.lon0) / g.res);
         if (i < 0 || j < 0 || i >= g.nlat || j >= g.nlon) { $("cmReadout").innerHTML = `<span class="cmeta">Outside the model domain.</span>`; return; }
-        S.pick = { lat, lon }; draw(S.field.F, S.field.name);
+        S.pick = { lat, lon };
+        if (S.field && S.field.F) draw(S.field.F, S.field.name);
         const k = i * g.nlon + j, t = S.time.startsWith("p") ? null : S.time;
         const want = ["prob_any", "prob_tor", "prob_hail", "prob_wind", "cond_tor", "cond_hail", "cond_wind", "storm"];
         const pars = ["mlcape", "mucape", "mlcin", "mllcl", "esrh", "ebwd", "stpe", "scp", "ship", "dcape", "lr75", "pw", "dcp", "lhp"];
@@ -5412,7 +5527,7 @@ const CMV = (() => {
             <button id="cmOpenSnd" class="btn-primary" title="Open the Soundings tab here (uses the model selected there) — with the Meso checklist">Open sounding + checklist here</button></div>`;
         $("cmOpenSnd").onclick = () => {
             const h = t ? S.meta.hours.find(q => `f${String(q.fh).padStart(2, "0")}` === t) : null;
-            SNDV.openAt(lat, lon, h ? new Date(h.valid).getTime() : null);
+            SNDV.openAt(lat, lon, h ? new Date(h.valid).getTime() : null, !!S.meta.case);
         };
     }
 
@@ -5520,22 +5635,26 @@ const CMV = (() => {
             $("cmViewSeg").appendChild(b);
         });
         $("cmProduct").onchange = (e) => { S.product = e.target.value; save(); render(); };
+        $("cmRun").onchange = (e) => { S.run = e.target.value; S.meta = null; render(); };
+        $("cmReports").checked = S.showReports !== false;
+        $("cmReports").onchange = (e) => { S.showReports = e.target.checked; save(); if (S.field && S.field.F) draw(S.field.F, S.field.name); else render(); };
         $("cmTime").onchange = (e) => { S.time = e.target.value; render(); };
         $("cmPrev").onclick = () => step(-1); $("cmNext").onclick = () => step(1);
-        $("cmReload").onclick = () => { S.meta = null; S.scores = null; showSub(); };
+        $("cmReload").onclick = () => { S.meta = null; S.scores = null; S.cases = null; showSub(); };
         $("cmCv").addEventListener("click", pick);
         $("sector-select").addEventListener("change", () => { if (currentView === "cm" && S.scope === "sector") render(); });
         $("wfo-input").addEventListener("change", () => { if (currentView === "cm" && (S.scope === "cwa" || S.scope === "state")) setTimeout(render, 50); });
-        setInterval(() => { if (currentView === "cm" && S.view === "map") { S.meta = null; render(); } }, 15 * 60000);
+        setInterval(() => { if (currentView === "cm" && S.view === "map" && S.run === "latest") { S.meta = null; S.keepTime = true; render(); } }, 15 * 60000);
     }
-    function showSub() {
+    async function showSub() {
+        if (!S.cases) await loadCases();
         $("cmViewSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.view));
         $("cmMapWrap").style.display = S.view === "map" ? "" : "none";
         $("cmScoreWrap").style.display = S.view === "score" ? "" : "none";
         if (S.view === "map") render();
         else { $("cmTitle").textContent = "Contour model scorecard"; $("cmSub").textContent = "Day-1 forecasts vs. SPC 1300Z outlook vs. storm reports"; renderScores(); }
     }
-    function show() { init(); showSub(); }
+    async function show() { init(); if (!S.cases) await loadCases(); showSub(); }
     return { show };
 })();
 

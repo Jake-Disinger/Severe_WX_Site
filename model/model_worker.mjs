@@ -64,7 +64,8 @@ parentPort.on("message", ({ buf, npts, start, end, month, lat0, lon0, res, nlon 
                 const sc = hazardScore(sec(id), hz);
                 let pc = curve(hz.curve, sc);
                 if (ov[h] && ov[h][1] >= 3) pc = Math.max(pc, hz.floor);
-                if (!(v.mucape >= cfg.storm.min_mucape)) pc = 0;
+                const ramp = (v.mucape - cfg.storm.min_mucape) / ((cfg.storm.cape_full || cfg.storm.min_mucape + 1) - cfg.storm.min_mucape);
+                pc *= isNum(ramp) ? Math.max(0, Math.min(1, ramp)) : 0;          // weak instability → little or no severe
                 out[`score_${h}`][k] = sc; out[`cond_${h}`][k] = pc; out[`ov_${h}`][k] = ov[h] ? Math.max(0, ov[h][1]) : 0;
             });
         } catch (e) { /* leave missing */ }

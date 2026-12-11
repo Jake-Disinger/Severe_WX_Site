@@ -86,7 +86,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="model/config.json")
     ap.add_argument("--work", default="work")
-    ap.add_argument("--mode", choices=["hourly", "daily"], default="hourly")
+    ap.add_argument("--mode", choices=["hourly", "daily", "case"], default="hourly")
     a = ap.parse_args()
     cfg = json.load(open(a.config))
     wd = os.path.join(a.work, a.mode)

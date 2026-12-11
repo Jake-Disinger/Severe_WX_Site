@@ -110,6 +110,7 @@ const MESOCHK = (() => {
     const yn = (key, auto) => { autos[key] = auto ? "yes" : "no"; const v = inp[key]; return v === "yes" ? true : v === "no" ? false : auto; };
     let monthOverride = null;
     const month = () => monthOverride || new Date().getUTCMonth() + 1;
+    const monthName = (f) => new Date(Date.UTC(2000, month() - 1, 15)).toLocaleString("en-US", { month: f, timeZone: "UTC" });
 
     function build(P, A, opts = {}) {
         autos = {};
@@ -132,7 +133,7 @@ const MESOCHK = (() => {
                 row("700-500 mb Lapse Rate (C/km)", "lr75", n(v.lr75, 1), ...(!isNum(v.lr75) ? ["—", -1] : v.lr75 >= 8 ? ["Strongly unstable, large hail likely", 3] : v.lr75 >= 7 ? ["Moderately unstable, large hail possible", 2] : v.lr75 >= 5.5 ? ["Limited instability, large hail unlikely", 0] : ["Stable", 0])),
                 row("0-3 km Lapse Rate (C/km)", "lr03", n(v.lr03, 1), ...(!isNum(v.lr03) ? ["—", -1] : v.lr03 >= 8 ? ["Strongly unstable in low levels, deep mixing and weakening CIN", 3] : v.lr03 >= 7 ? ["Moderately unstable in low levels, mixing increasing and CIN weakening", 2] : v.lr03 >= 5.5 ? ["Limited instability in low levels, CIN likely present", 0] : ["Stable in low levels, CIN likely present", 0])),
                 row("Freezing Level (ft)", "fzl", comma(v.fzl), ...fzlQ),
-                row(`PWAT (in) — ${new Date().toLocaleString("en-US", { month: "long" })} climatology`, "pw", n(v.pw, 2), ...pwQ)
+                row(`PWAT (in) — ${monthName("long")} climatology`, "pw", n(v.pw, 2), ...pwQ)
             ]],
             ["Kinematics", [
                 row("0-6 km Shear (kts)", "shr6", n(v.shr6), ...(!isNum(v.shr6) ? ["—", -1] : v.shr6 >= 40 ? ["Highly sheared environment, supercells highly favored", 3] : v.shr6 >= 30 ? ["Moderately sheared environment, organized multicells favored", 2] : v.shr6 >= 20 ? ["Weakly sheared environment, poorly organized multicells favored", 1] : ["Limited shear, low supercell threat", 0])),
@@ -261,7 +262,7 @@ const MESOCHK = (() => {
         const motTxt = { Fast: "Watch Closely For Training", Slow: "Storms More Likely to Produce Flash Flooding", Neutral: "Look Closely at Other Factors" }[motion];
         S.push({ id: "ff", title: "Flash Flood", groups: [
             ["Section 1: Precipitation efficiency", [
-                row(`1) Precipitable Water in (${new Date().toLocaleString("en-US", { month: "short" })} climo)`, "pw", n(v.pw, 2), `${pwF[0]} — ${pwInterp}`, pwF[1]),
+                row(`1) Precipitable Water in (${monthName("short")} climo)`, "pw", n(v.pw, 2), `${pwF[0]} — ${pwInterp}`, pwF[1]),
                 row("2) Warm Cloud Layer Depth ft (FZL − LCL)", "wcd", comma(wcd), `${wcdT[0]} (FZL ${comma(v.fzl)} ft − ML LCL ${comma(lclFt)} ft)`, wcdT[1]),
                 row("3a) CAPE between 500 and 2,000 J/kg", "capeOk", capeOk ? "yes" : "no", capeOk ? "Favorable" : "", capeOk ? 2 : 0, { input: "capeOk", auto: `auto: MLCAPE ${n(v.mlcape)}` }),
                 row("3b) Long, skinny CAPE profile", "skinny", skinny ? "yes" : "no", skinny ? "Favorable" : "", skinny ? 2 : 0, { input: "skinny", auto: "auto: NCAPE < 0.15" }),
@@ -308,7 +309,8 @@ const MESOCHK = (() => {
     function render(box, P, A, onChange) {
         lastCtx = { box, P, A, onChange };
         if (!P || !A || !P.prof.hasThermo) { box.innerHTML = `<div class="empty">Load a RAOB or model sounding (not a VAD) to fill in the checklist.</div>`; return; }
-        const { v, S, ov } = build(P, A);
+        const vt = P.times ? P.times[P.ti] : P.time;                 // checklist uses the case's month (PW climatology)
+        const { v, S, ov } = build(P, A, { month: vt ? vt.getUTCMonth() + 1 : null });
         const spcOn = Object.keys(v.src).length;
         const cell = (r) => {
             if (!r.input) return `<td class="val">${r.val}${r.src ? ` <span class="chk-src" title="Value from SPC mesoanalysis">SPC</span>` : ""}</td>`;
