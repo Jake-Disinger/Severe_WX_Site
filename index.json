@@ -169,6 +169,40 @@
      "reports": 318
     }
    }
+  },
+  {
+   "id": "2026042709",
+   "label": "Apr 27 2026 \u2014 Ohio Valley rounds",
+   "cycle": "2026-04-27T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "note": "Multiple rounds across Indiana and Kentucky with wind, hail, flooding and several tornadoes, including a line near midnight in west Kentucky.",
+   "product": "",
+   "from": "2026-04-27T13:00:00.000Z",
+   "to": "2026-04-28T13:00:00.000Z",
+   "created": "2026-12-11T19:07Z",
+   "scores": {
+    "tor": {
+     "vs_spc": -0.820936340387519,
+     "skill": 0.28371468611870554,
+     "reports": 25
+    },
+    "hail": {
+     "vs_spc": -0.7995756665305584,
+     "skill": 0.2668464853646537,
+     "reports": 129
+    },
+    "wind": {
+     "vs_spc": -1.1224823888438,
+     "skill": 0.0776474445914962,
+     "reports": 238
+    },
+    "any": {
+     "vs_spc": -1.3692977969467277,
+     "skill": 0.23548492453383563,
+     "reports": 392
+    }
+   }
   }
  ]
 }
