@@ -1,0 +1,65 @@
+# Run the notable past events listed in model/presets.json (one after another) and save them as cases.
+# Runs by itself whenever model/presets.json changes; only events not already saved are run.
+name: Run preset cases
+
+on:
+  push:
+    branches: [main]
+    paths: ["model/presets.json"]
+  workflow_dispatch:
+    inputs:
+      rerun:
+        description: "Re-run every preset, even ones already saved (yes/no)"
+        default: "no"
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      todo: ${{ steps.l.outputs.todo }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "todo=$(python3 model/presets.py ${{ github.event.inputs.rerun == 'yes' && '--all' || '' }})" >> "$GITHUB_OUTPUT"
+
+  case:
+    needs: list
+    if: needs.list.outputs.todo != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        ev: ${{ fromJSON(needs.list.outputs.todo) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: model/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install -r model/requirements.txt
+      - name: ${{ matrix.ev.label }}
+        env:
+          CASE_PRESET: "1"
+          CASE_NOTE: ${{ matrix.ev.note }}
+          CASE_PRODUCT: ${{ matrix.ev.product }}
+        run: bash model/run_case.sh "${{ matrix.ev.id }}" "${{ matrix.ev.hours }}" "${{ matrix.ev.label }}"
+
+  publish:
+    needs: [list, case]
+    if: always() && needs.list.outputs.todo != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Redeploy the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run contour-model.yml --ref main --repo "${{ github.repository }}"
