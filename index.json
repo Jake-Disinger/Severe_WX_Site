@@ -237,6 +237,40 @@
      "reports": 620
     }
    }
+  },
+  {
+   "id": "2025051609",
+   "label": "May 16 2025 \u2014 St. Louis & London KY EF4",
+   "cycle": "2025-05-16T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "note": "Outbreak with the St. Louis EF3, the Marion IL EF4 and the Somerset-London KY EF4 (JKL) late that night.",
+   "product": "",
+   "from": "2025-05-16T13:00:00.000Z",
+   "to": "2025-05-17T13:00:00.000Z",
+   "created": "2026-12-11T19:43Z",
+   "scores": {
+    "tor": {
+     "vs_spc": -0.837266111312543,
+     "skill": 0.06781373694459047,
+     "reports": 49
+    },
+    "hail": {
+     "vs_spc": -1.0898858578753456,
+     "skill": 0.07912509340700435,
+     "reports": 180
+    },
+    "wind": {
+     "vs_spc": -0.8732629603466524,
+     "skill": 0.0320738873709151,
+     "reports": 538
+    },
+    "any": {
+     "vs_spc": -1.3949389570187116,
+     "skill": 0.07586909308547563,
+     "reports": 767
+    }
+   }
   }
  ]
 }
