@@ -203,6 +203,40 @@
      "reports": 392
     }
    }
+  },
+  {
+   "id": "2026031509",
+   "label": "Mar 15 2026 \u2014 Ohio Valley wind/tornadoes",
+   "cycle": "2026-03-15T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "note": "Strong low through the lower Great Lakes; evening-overnight storms in central Kentucky and southern Indiana with damaging wind and tornadoes.",
+   "product": "",
+   "from": "2026-03-15T13:00:00.000Z",
+   "to": "2026-03-16T13:00:00.000Z",
+   "created": "2026-12-11T19:27Z",
+   "scores": {
+    "tor": {
+     "vs_spc": -0.3506542570623039,
+     "skill": 0.026607134708907854,
+     "reports": 58
+    },
+    "hail": {
+     "vs_spc": -0.5664707769873134,
+     "skill": 0.036149356966527324,
+     "reports": 64
+    },
+    "wind": {
+     "vs_spc": -0.9232169539807407,
+     "skill": 0.0007892614666936693,
+     "reports": 498
+    },
+    "any": {
+     "vs_spc": -1.1377101693813776,
+     "skill": 0.01721914133212432,
+     "reports": 620
+    }
+   }
   }
  ]
 }
