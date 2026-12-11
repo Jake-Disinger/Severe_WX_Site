@@ -339,6 +339,40 @@
      "reports": 450
     }
    }
+  },
+  {
+   "id": "2021121009",
+   "label": "Dec 10 2021 \u2014 Quad-State / Mayfield KY",
+   "cycle": "2021-12-10T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "note": "Cold-season outbreak with the long-track Mayfield KY EF4. Also tests the older RAP archive.",
+   "product": "",
+   "from": "2021-12-10T13:00:00.000Z",
+   "to": "2021-12-11T13:00:00.000Z",
+   "created": "2026-12-11T20:31Z",
+   "scores": {
+    "tor": {
+     "vs_spc": -0.43152838709023844,
+     "skill": 0.014420380568778701,
+     "reports": 102
+    },
+    "hail": {
+     "vs_spc": -1.142870215565043,
+     "skill": 0.012670687670551128,
+     "reports": 21
+    },
+    "wind": {
+     "vs_spc": -0.8458139108848157,
+     "skill": 0.0004310910675630053,
+     "reports": 297
+    },
+    "any": {
+     "vs_spc": -1.1594898042908506,
+     "skill": 0.011457764797356162,
+     "reports": 420
+    }
+   }
   }
  ]
 }
