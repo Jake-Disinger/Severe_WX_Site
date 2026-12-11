@@ -1,0 +1,189 @@
+{
+  "_about": "Settings for the severe-weather contour model (model/run_model.mjs). Edit weights/curves here; the scorecard tells you how they're doing.",
+  "domain": {
+    "name": "Central & Eastern US",
+    "lon0": -102.0,
+    "lon1": -72.0,
+    "lat0": 28.0,
+    "lat1": 46.0,
+    "res": 0.125
+  },
+  "hourly": {
+    "fhours": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ]
+  },
+  "daily": {
+    "_about": "Day-1 forecast for the scorecard: RAP 09Z extended run, valid 13Z-12Z (same window as SPC's 1300Z Day 1)",
+    "cycle": 9,
+    "fstart": 4,
+    "fend": 27
+  },
+  "source": {
+    "aws": "https://noaa-rap-pds.s3.amazonaws.com",
+    "nomads": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/rap/prod",
+    "file": "rap.{ymd}/rap.t{hh}z.awp130pgrbf{fh}.grib2"
+  },
+  "storm": {
+    "_about": "Storm-coverage factor from RAP composite reflectivity: fraction of grid boxes within radius_km with REFC >= refc_dbz (max over +/- window_h hours); coverage reaches 1 at frac_full",
+    "refc_dbz": 40,
+    "radius_km": 60,
+    "window_h": 1,
+    "frac_full": 0.1,
+    "min_mucape": 100
+  },
+  "hazards": {
+    "_about": "Conditional probability (given storms) from the checklist. Group score = share of the group's checklist items that are favorable (top category = 1, 'Favorable' = 0.85, marginal = 0.4, otherwise 0); hazard score = max over groups of weight x group score; then mapped through 'curve' [[score, probability], ...]. 'floor' applies when the spreadsheet's overall-threat formula fires.",
+    "tor": {
+      "groups": [
+        [
+          "Mesocyclonic",
+          1.0
+        ],
+        [
+          "QLCS / cold-pool driven",
+          0.75
+        ]
+      ],
+      "exclude": [
+        "nst",
+        "lnShear"
+      ],
+      "curve": [
+        [
+          0.3,
+          0.0
+        ],
+        [
+          0.45,
+          0.02
+        ],
+        [
+          0.57,
+          0.05
+        ],
+        [
+          0.7,
+          0.1
+        ],
+        [
+          0.8,
+          0.15
+        ],
+        [
+          0.9,
+          0.25
+        ],
+        [
+          1.0,
+          0.35
+        ]
+      ],
+      "floor": 0.15
+    },
+    "hail": {
+      "groups": [
+        [
+          "Critical thresholds",
+          1.0
+        ]
+      ],
+      "exclude": [],
+      "curve": [
+        [
+          0.2,
+          0.0
+        ],
+        [
+          0.35,
+          0.05
+        ],
+        [
+          0.5,
+          0.15
+        ],
+        [
+          0.65,
+          0.27
+        ],
+        [
+          0.8,
+          0.4
+        ],
+        [
+          1.0,
+          0.55
+        ]
+      ],
+      "floor": 0.35
+    },
+    "wind": {
+      "groups": [
+        [
+          "Wet microburst",
+          0.8
+        ],
+        [
+          "Dry microburst",
+          0.7
+        ],
+        [
+          "QLCS / derecho / cold-pool driven",
+          1.0
+        ]
+      ],
+      "exclude": [],
+      "curve": [
+        [
+          0.25,
+          0.0
+        ],
+        [
+          0.4,
+          0.05
+        ],
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.7,
+          0.27
+        ],
+        [
+          0.85,
+          0.4
+        ],
+        [
+          1.0,
+          0.55
+        ]
+      ],
+      "floor": 0.35
+    }
+  },
+  "aggregate": {
+    "_about": "Period probability = 1 - prod(1 - p_hour)^beta (beta < 1 accounts for hour-to-hour correlation)",
+    "beta": 0.3
+  },
+  "smooth_km": 30,
+  "workers": 0
+}
