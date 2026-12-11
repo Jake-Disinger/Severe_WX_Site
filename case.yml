@@ -1,0 +1,44 @@
+# Run the contour model on a past date and save it as a case (Actions tab → "Run a past case" → Run workflow).
+name: Run a past case
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Date of the RAP run (YYYYMMDD)"
+        required: true
+      cycle:
+        description: "RAP cycle hour (UTC). 03/09/15/21 run to 51 h; other hours to 21 h"
+        default: "09"
+      hours:
+        description: "Forecast hours, e.g. 4-27 (09Z run → 13Z-12Z, same as SPC's 1300Z Day 1)"
+        default: "4-27"
+      label:
+        description: "Name for the case (optional)"
+        required: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  case:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: model/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install -r model/requirements.txt
+      - name: Run and score the case
+        run: bash model/run_case.sh "${{ github.event.inputs.date }}${{ github.event.inputs.cycle }}" "${{ github.event.inputs.hours }}" "${{ github.event.inputs.label }}"
+      - name: Publish (redeploy the site)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run contour-model.yml --ref main
