@@ -271,6 +271,40 @@
      "reports": 767
     }
    }
+  },
+  {
+   "id": "2025040209",
+   "label": "Apr 2 2025 \u2014 Mid-South / Ohio Valley high risk",
+   "cycle": "2025-04-02T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "note": "SPC high risk; tornado outbreak from Arkansas through the Ohio Valley, plus the start of historic flooding.",
+   "product": "",
+   "from": "2025-04-02T13:00:00.000Z",
+   "to": "2025-04-03T13:00:00.000Z",
+   "created": "2026-12-11T19:59Z",
+   "scores": {
+    "tor": {
+     "vs_spc": -0.6417762482762994,
+     "skill": 0.17970819982477282,
+     "reports": 107
+    },
+    "hail": {
+     "vs_spc": -1.2081620699209847,
+     "skill": 0.22803816016757528,
+     "reports": 119
+    },
+    "wind": {
+     "vs_spc": -1.0056212439068495,
+     "skill": 0.05496560459667965,
+     "reports": 376
+    },
+    "any": {
+     "vs_spc": -2.107509252913016,
+     "skill": 0.18918104401486824,
+     "reports": 602
+    }
+   }
   }
  ]
 }
