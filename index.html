@@ -582,7 +582,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
             <button id="sndGoBtn">Go</button>
           </div>
           <div class="snd-tools"><select id="sndCounty" title="County seats from the mesoanalysis spreadsheet — loads the selected model there"><option value="">County seat (JKL)…</option></select></div>
-          <div class="snd-map"><img id="sndMapImg" alt="Map"><canvas id="sndMapCv"></canvas></div>
+          <div class="snd-map"><img id="sndMapImg" alt=""><canvas id="sndMapCv"></canvas></div>
           <div class="snd-pointinfo" id="sndPointInfo">No point selected</div>
         </div>
         <div class="card">
@@ -648,7 +648,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
         </div>
         <div class="cm-two">
           <div>
-            <div class="cm-map"><img id="cmMapImg" alt="Map"><canvas id="cmCv"></canvas></div>
+            <div class="cm-map"><img id="cmMapImg" alt=""><canvas id="cmCv"></canvas></div>
             <div class="legend-row cm-legend" id="cmLegend"></div>
             <div id="cmRepNote" class="cmeta" style="margin-top:4px"></div>
             <div id="cmStatus" class="snd-status"></div>
@@ -4443,6 +4443,19 @@ const SNDV = (() => {
     // MAP
     // =================================================================
     const MW = 760, MH = 540;
+
+    // The NWS map service sometimes fails a request under load: retry the base map twice before giving up
+    function retryingMap(img, note) {
+        img.addEventListener("load", () => { img.dataset.retry = "0"; if (note) note.textContent = ""; });
+        img.addEventListener("error", () => {
+            const n = +(img.dataset.retry || 0);
+            if (!img.getAttribute("src")) return;
+            if (n < 2) { img.dataset.retry = String(n + 1); setTimeout(() => { img.src = img.src.replace(/([?&]t=)\d+/, "$1" + Date.now()); }, 1500 * (n + 1)); }
+            else if (note) note.textContent = "Base map unavailable right now (NWS map service) — data still shown.";
+        });
+    }
+    let _mapWired = false;
+    function wireMap() { if (_mapWired || !$("sndMapImg")) return; _mapWired = true; const n = document.createElement("div"); n.className = "cmeta"; n.style.cssText = "color:#a33;margin-top:2px"; $("sndMapImg").closest("div").after(n); retryingMap($("sndMapImg"), n); }
     function frame(bbox) {
         const X = (lon) => lon * Math.PI / 180;
         let x0 = X(bbox.xmin), x1 = X(bbox.xmax), y0 = mercY(bbox.ymin), y1 = mercY(bbox.ymax);
@@ -4473,7 +4486,7 @@ const SNDV = (() => {
         S.frame = frame(bbox);
         const layers = wfo ? "show:2,3,1" : (S.scope === "conus" ? "show:3" : "show:3,1");
         const extra = wfo ? { layerDefs: JSON.stringify({ "1": `wfo='${wfo}'` }) } : {};
-        $("sndMapImg").src = exportUrl(REF_SVC, bbox, MW, MH, layers, extra);
+        wireMap(); $("sndMapImg").dataset.retry = "0"; $("sndMapImg").src = exportUrl(REF_SVC, bbox, MW, MH, layers, extra);
         drawMapOverlay();
         $("sndScope").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.scope));
     }
@@ -5244,6 +5257,19 @@ const CMV = (() => {
     const SC = "data/scorecard/";
     let BASE = "data/contour/latest/";
     const MW = 980, MH = 640;
+
+    // The NWS map service sometimes fails a request under load: retry the base map twice before giving up
+    function retryingMap(img, note) {
+        img.addEventListener("load", () => { img.dataset.retry = "0"; if (note) note.textContent = ""; });
+        img.addEventListener("error", () => {
+            const n = +(img.dataset.retry || 0);
+            if (!img.getAttribute("src")) return;
+            if (n < 2) { img.dataset.retry = String(n + 1); setTimeout(() => { img.src = img.src.replace(/([?&]t=)\d+/, "$1" + Date.now()); }, 1500 * (n + 1)); }
+            else if (note) note.textContent = "Base map unavailable right now (NWS map service) — data still shown.";
+        });
+    }
+    let _mapWired = false;
+    function wireMap() { if (_mapWired || !$("cmMapImg")) return; _mapWired = true; const n = document.createElement("div"); n.className = "cmeta"; n.style.cssText = "color:#a33;margin-top:2px"; $("cmMapImg").closest("div").after(n); retryingMap($("cmMapImg"), n); }
     const isNum = (x) => typeof x === "number" && isFinite(x);
     const S = { meta: null, time: "f01", product: "prob_any", scope: "domain", view: "map", frame: null, field: null, tok: 0, scores: null, scWin: 30, scHz: "any", scDay: null,
                 run: "latest", cases: null, showReports: true, reports: null, caseScore: null };
@@ -5384,7 +5410,7 @@ const CMV = (() => {
         S.frame = frame(bbox);
         const layers = wfo ? "show:2,3,1" : S.scope === "domain" ? "show:3" : "show:3,1";
         const extra = wfo ? { layerDefs: JSON.stringify({ "1": `wfo='${wfo}'` }) } : {};
-        $("cmMapImg").src = exportUrl(REF_SVC, bbox, MW, MH, layers, extra);
+        wireMap(); $("cmMapImg").dataset.retry = "0"; $("cmMapImg").src = exportUrl(REF_SVC, bbox, MW, MH, layers, extra);
         const isPer = S.time.startsWith("p");
         const name = isPer && !/^(prob_|spc_)/.test(S.product) ? "prob_any" : S.product;
         $("cmTitle").textContent = `${labelOf(name)}`;
