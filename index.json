@@ -67,6 +67,40 @@
      "reports": 644
     }
    }
+  },
+  {
+   "id": "2026072109",
+   "label": "Jul 21 2026 \u2014 Kentucky summer tornadoes",
+   "cycle": "2026-07-21T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "note": "Line and embedded rotation ahead of a cold front across southern Indiana and Kentucky; tornadoes including northern Kentucky.",
+   "product": "",
+   "from": "2026-07-21T13:00:00.000Z",
+   "to": "2026-07-22T13:00:00.000Z",
+   "created": "2026-12-11T18:12Z",
+   "scores": {
+    "tor": {
+     "vs_spc": -0.20733381476062007,
+     "skill": 0.15054875717052052,
+     "reports": 45
+    },
+    "hail": {
+     "vs_spc": 0.8028673380057906,
+     "skill": -0.9332089489639657,
+     "reports": 6
+    },
+    "wind": {
+     "vs_spc": -2.7171771039995645,
+     "skill": 0.11090574532384256,
+     "reports": 288
+    },
+    "any": {
+     "vs_spc": -3.031432169329701,
+     "skill": 0.19652221372146728,
+     "reports": 339
+    }
+   }
   }
  ]
 }
