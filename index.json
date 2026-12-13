@@ -1009,6 +1009,22 @@
      "reports": 279
     }
    }
+  },
+  {
+   "id": "1999050309",
+   "label": "May 3 1999 \u2014 Oklahoma/Kansas outbreak (hindcast)",
+   "cycle": "1999-05-03T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "hidden": false,
+   "analysis": true,
+   "model": "NARR 32 km analysis (3-hourly, interpolated to hourly)",
+   "note": "Hindcast from NARR 32 km analyses (3-hourly, interpolated to hourly) plus observed radar. Dozens of tornadoes across Oklahoma and Kansas, including the Bridge Creek\u2013Moore F5 and the Haysville\u2013Wichita F4.",
+   "product": "prob_tor",
+   "from": "1999-05-03T13:00:00.000Z",
+   "to": "1999-05-04T13:00:00.000Z",
+   "created": "2026-12-13T09:07Z",
+   "scores": {}
   }
  ]
 }
