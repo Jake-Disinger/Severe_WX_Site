@@ -834,6 +834,41 @@
    }
   },
   {
+   "id": "2024120109",
+   "label": "Calibration day Dec 1 2024",
+   "cycle": "2024-12-01T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "hidden": true,
+   "note": "",
+   "product": "",
+   "from": "2024-12-01T13:00:00.000Z",
+   "to": "2024-12-02T13:00:00.000Z",
+   "created": "2026-12-13T10:18Z",
+   "scores": {
+    "tor": {
+     "vs_spc": null,
+     "skill": null,
+     "reports": 0
+    },
+    "hail": {
+     "vs_spc": null,
+     "skill": null,
+     "reports": 0
+    },
+    "wind": {
+     "vs_spc": null,
+     "skill": null,
+     "reports": 0
+    },
+    "any": {
+     "vs_spc": null,
+     "skill": null,
+     "reports": 0
+    }
+   }
+  },
+  {
    "id": "2024112209",
    "label": "Calibration day Nov 22 2024",
    "cycle": "2024-11-22T09:00:00.000Z",
