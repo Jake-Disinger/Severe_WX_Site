@@ -937,6 +937,43 @@
      "reports": 937
     }
    }
+  },
+  {
+   "id": "2005110509",
+   "label": "Nov 6 2005 \u2014 Evansville IN night tornado (hindcast)",
+   "cycle": "2005-11-05T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "hidden": false,
+   "analysis": true,
+   "model": "RUC 20 km analysis",
+   "note": "Hindcast from RUC 20 km analyses plus observed radar. Cool-season overnight supercell: the F3 that struck the Eastbrook mobile home park near Evansville about 2 AM CST on Nov 6 (25 deaths). On the 12Z-12Z calendar this is the Nov 5 day.",
+   "product": "prob_tor",
+   "from": "2005-11-05T13:00:00.000Z",
+   "to": "2005-11-06T13:00:00.000Z",
+   "created": "2026-12-13T09:05Z",
+   "scores": {
+    "tor": {
+     "vs_spc": null,
+     "skill": -6.708038287243292,
+     "reports": 8
+    },
+    "hail": {
+     "vs_spc": null,
+     "skill": 0.440607889380341,
+     "reports": 99
+    },
+    "wind": {
+     "vs_spc": null,
+     "skill": 0.6724854923133043,
+     "reports": 172
+    },
+    "any": {
+     "vs_spc": null,
+     "skill": 0.7692492386612795,
+     "reports": 279
+    }
+   }
   }
  ]
 }
