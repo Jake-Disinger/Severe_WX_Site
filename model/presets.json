@@ -1,5 +1,5 @@
 {
- "_help": "Notable past events shown in the Contour Model tab's Run menu. Add or remove entries and upload this file: the 'Run preset cases' Action runs any event not already saved. date = the 12Z-12Z day (YYYYMMDD); the 09Z RAP run, hours 4-27, matches SPC's 1300Z Day 1. Optional 'product' picks the map product the case opens with (e.g. prob_ff, prob_wind).",
+ "_help": "Notable past events shown in the Contour Model tab's Run menu. Add or remove entries and upload this file: the 'Run preset cases' Action runs any event not already saved. date = the 12Z-12Z day (YYYYMMDD); the 09Z RAP run, hours 4-27, matches SPC's 1300Z Day 1. Optional 'product' picks the map product the case opens with (e.g. prob_ff, prob_wind). Entries with \"calib\": true are randomly chosen ordinary days (warm and cool season) used only to fit the calibration (model/fit_calibration.py); they are not shown on the site.",
  "events": [
   {
    "date": "20260813",
@@ -58,6 +58,136 @@
    "date": "20211210",
    "label": "Dec 10 2021 — Quad-State / Mayfield KY",
    "note": "Cold-season outbreak with the long-track Mayfield KY EF4. Also tests the older RAP archive."
+  },
+  {
+   "date": "20250307",
+   "calib": true,
+   "label": "Calibration day Mar 7 2025"
+  },
+  {
+   "date": "20250415",
+   "calib": true,
+   "label": "Calibration day Apr 15 2025"
+  },
+  {
+   "date": "20250423",
+   "calib": true,
+   "label": "Calibration day Apr 23 2025"
+  },
+  {
+   "date": "20250509",
+   "calib": true,
+   "label": "Calibration day May 9 2025"
+  },
+  {
+   "date": "20250526",
+   "calib": true,
+   "label": "Calibration day May 26 2025"
+  },
+  {
+   "date": "20250723",
+   "calib": true,
+   "label": "Calibration day Jul 23 2025"
+  },
+  {
+   "date": "20250730",
+   "calib": true,
+   "label": "Calibration day Jul 30 2025"
+  },
+  {
+   "date": "20250809",
+   "calib": true,
+   "label": "Calibration day Aug 9 2025"
+  },
+  {
+   "date": "20260414",
+   "calib": true,
+   "label": "Calibration day Apr 14 2026"
+  },
+  {
+   "date": "20260515",
+   "calib": true,
+   "label": "Calibration day May 15 2026"
+  },
+  {
+   "date": "20260625",
+   "calib": true,
+   "label": "Calibration day Jun 25 2026"
+  },
+  {
+   "date": "20260709",
+   "calib": true,
+   "label": "Calibration day Jul 9 2026"
+  },
+  {
+   "date": "20260714",
+   "calib": true,
+   "label": "Calibration day Jul 14 2026"
+  },
+  {
+   "date": "20260807",
+   "calib": true,
+   "label": "Calibration day Aug 7 2026"
+  },
+  {
+   "date": "20241005",
+   "calib": true,
+   "label": "Calibration day Oct 5 2024"
+  },
+  {
+   "date": "20241011",
+   "calib": true,
+   "label": "Calibration day Oct 11 2024"
+  },
+  {
+   "date": "20241026",
+   "calib": true,
+   "label": "Calibration day Oct 26 2024"
+  },
+  {
+   "date": "20241122",
+   "calib": true,
+   "label": "Calibration day Nov 22 2024"
+  },
+  {
+   "date": "20241201",
+   "calib": true,
+   "label": "Calibration day Dec 1 2024"
+  },
+  {
+   "date": "20250116",
+   "calib": true,
+   "label": "Calibration day Jan 16 2025"
+  },
+  {
+   "date": "20250223",
+   "calib": true,
+   "label": "Calibration day Feb 23 2025"
+  },
+  {
+   "date": "20251012",
+   "calib": true,
+   "label": "Calibration day Oct 12 2025"
+  },
+  {
+   "date": "20251026",
+   "calib": true,
+   "label": "Calibration day Oct 26 2025"
+  },
+  {
+   "date": "20251031",
+   "calib": true,
+   "label": "Calibration day Oct 31 2025"
+  },
+  {
+   "date": "20251229",
+   "calib": true,
+   "label": "Calibration day Dec 29 2025"
+  },
+  {
+   "date": "20260126",
+   "calib": true,
+   "label": "Calibration day Jan 26 2026"
   }
  ]
 }

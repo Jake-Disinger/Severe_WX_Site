@@ -11,7 +11,8 @@ additionally damps very high values; that damping is not applied here.
 
 Outputs: data/scorecard/days/YYYYMMDD.json (coarse maps + metrics) and data/scorecard/scores.json.
 """
-import argparse, csv, datetime as dt, io, json, math, os, sys
+import argparse
+import gzip, csv, datetime as dt, io, json, math, os, sys
 import numpy as np
 import requests
 
@@ -94,10 +95,12 @@ def point_in_ring(x, y, ring):
     return inside
 
 
-def spc_outlook(day, kind, lat, lon, local=None, keep=None):
+def spc_outlook(day, kind, lat, lon, local=None, keep=None, saved=None):
     url = OUTLOOK_URL.format(yyyy=day.strftime("%Y"), ymd=day.strftime("%Y%m%d"), kind=kind)
     try:
-        if local:
+        if saved:                              # re-scoring a saved case: its own copy of SPC's polygons
+            gj = json.load(open(os.path.join(saved, f"spc_{kind}.geojson")))
+        elif local:
             gj = json.load(open(os.path.join(local, os.path.basename(url))))
         else:
             r = S.get(url, timeout=60)
@@ -106,7 +109,7 @@ def spc_outlook(day, kind, lat, lon, local=None, keep=None):
             gj = r.json()
     except (OSError, ValueError, requests.RequestException):
         return None
-    if keep:                                   # past cases keep SPC's polygons for the map
+    if keep and not saved:                     # past cases keep SPC's polygons for the map
         json.dump(gj, open(os.path.join(keep, f"spc_{kind}.geojson"), "w"), separators=(",", ":"))
     out = np.zeros((len(lat), len(lon)))
     for f in gj.get("features", []):
@@ -147,7 +150,13 @@ def metrics(f, pp):
     return {"bs": bs, "max": float(f.max()), "mean": float(f.mean()), "rel": rel}
 
 
-def score_day(day, root, local=None, fdir=None, fname="{h}.u8", grid=None, keep=None):
+def read_u8(path):
+    if not os.path.exists(path) and os.path.exists(path + ".gz"):
+        return np.frombuffer(gzip.open(path + ".gz").read(), np.uint8)
+    return np.fromfile(path, np.uint8)
+
+
+def score_day(day, root, local=None, fdir=None, fname="{h}.u8", grid=None, keep=None, saved=None):
     ymd = day.strftime("%Y%m%d")
     fdir = fdir or os.path.join(root, "forecasts", ymd)
     if grid is None:
@@ -158,14 +167,14 @@ def score_day(day, root, local=None, fdir=None, fname="{h}.u8", grid=None, keep=
     out = {"day": ymd, "status": "ok", "grid": {"lat": lat.round(3).tolist(), "lon": lon.round(3).tolist()}, "hazards": {}, "maps": {}}
     pps, fcs, spcs = {}, {}, {}
     for h in HZ:
-        pts = reports(day, KIND[h], local)
+        pts = saved["reports"][h] if saved else reports(day, KIND[h], local)
         if pts is None:
             return {"day": ymd, "status": "reports not available yet"}
-        raw = np.fromfile(os.path.join(fdir, fname.format(h=h)), np.uint8).reshape(grid["nlat"], grid["nlon"]).astype(float)
+        raw = read_u8(os.path.join(fdir, fname.format(h=h))).reshape(grid["nlat"], grid["nlon"]).astype(float)
         raw[raw == 255] = 0
         fc = raw[np.ix_(ii, jj)] / 100.0
         pp = practically_perfect(pts, lat, lon)
-        spc = spc_outlook(day, KIND[h], lat, lon, local, keep)
+        spc = spc_outlook(day, KIND[h], lat, lon, local, keep, saved["dir"] if saved else None)
         pps[h], fcs[h], spcs[h] = pp, fc, spc
         zero = float(np.mean(pp ** 2))
         m, s = metrics(fc, pp), metrics(spc, pp)
@@ -177,7 +186,12 @@ def score_day(day, root, local=None, fdir=None, fname="{h}.u8", grid=None, keep=
                           "spc": (spc * 100).round().astype(int).tolist() if spc is not None else None}
     # any severe: PP from all reports; forecasts combined as independent hazards
     anyp = 1 - np.prod([1 - pps[h] for h in HZ], axis=0)
-    anyf = 1 - np.prod([1 - fcs[h] for h in HZ], axis=0)
+    anyfile = os.path.join(fdir, fname.format(h="any"))
+    if os.path.exists(anyfile) or os.path.exists(anyfile + ".gz"):   # the model's own calibrated "any severe"
+        raw = read_u8(anyfile).reshape(grid["nlat"], grid["nlon"]).astype(float); raw[raw == 255] = 0
+        anyf = raw[np.ix_(ii, jj)] / 100.0
+    else:
+        anyf = 1 - np.prod([1 - fcs[h] for h in HZ], axis=0)
     anys = 1 - np.prod([1 - spcs[h] for h in HZ], axis=0) if all(spcs[h] is not None for h in HZ) else None
     zero = float(np.mean(anyp ** 2))
     m, s = metrics(anyf, anyp), metrics(anys, anyp)
@@ -210,6 +224,23 @@ def score_case(cdir, local=None):
     print(cdir, res["status"], {h: round(v["bss_model_vs_spc"], 2) if v.get("bss_model_vs_spc") is not None else None for h, v in res.get("hazards", {}).items()})
 
 
+def rescore_case(cdir):
+    """Re-score a saved case offline from its own reports.json and SPC polygons (after a recalibration)."""
+    import datetime as _dt
+    meta = json.load(open(os.path.join(cdir, "meta.json")))
+    rp = json.load(open(os.path.join(cdir, "reports.json"))).get("reports", []) if os.path.exists(os.path.join(cdir, "reports.json")) else []
+    if not rp or not all(os.path.exists(os.path.join(cdir, f"spc_{KIND[h]}.geojson")) for h in HZ):
+        print(cdir, "re-score skipped (saved reports/outlook missing)"); return
+    whole = meta["periods"][-1]
+    start = _dt.datetime.fromisoformat(whole["from"].replace("Z", "+00:00"))
+    day = (start - _dt.timedelta(hours=12)).date() if start.hour < 12 else start.date()
+    saved = {"dir": cdir, "reports": {h: [(r["lat"], r["lon"]) for r in rp if r.get("type") == h] for h in HZ}}
+    res = score_day(day, None, fdir=os.path.join(cdir, whole["id"]), fname="prob_{h}.u8", grid=meta["grid"], saved=saved)
+    res.pop("maps", None); res["period"] = whole; res["calib_stamp"] = meta.get("calib_stamp")
+    json.dump(res, open(os.path.join(cdir, "score.json"), "w"), separators=(",", ":"))
+    print(cdir, "re-scored", {h: round(v["bss_model_vs_spc"], 2) if v.get("bss_model_vs_spc") is not None else None for h, v in res.get("hazards", {}).items()})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="data/scorecard")
@@ -217,9 +248,21 @@ def main():
     ap.add_argument("--days", type=int, default=3)
     ap.add_argument("--local", help="read reports/outlooks from this folder (testing)")
     ap.add_argument("--case", help="score a past-case output folder")
+    ap.add_argument("--rescore", help="re-score every saved case in this folder whose calibration changed")
     a = ap.parse_args()
     if a.case:
         score_case(a.case, a.local)
+        return
+    if a.rescore:
+        for cid in sorted(os.listdir(a.rescore)):
+            cdir = os.path.join(a.rescore, cid)
+            if not os.path.exists(os.path.join(cdir, "meta.json")):
+                continue
+            m = json.load(open(os.path.join(cdir, "meta.json")))
+            sf = os.path.join(cdir, "score.json")
+            old = json.load(open(sf)).get("calib_stamp") if os.path.exists(sf) else None
+            if m.get("calib_stamp") and m.get("calib_stamp") != old:
+                rescore_case(cdir)
         return
     today = dt.datetime.now(dt.timezone.utc).date()
     days = [dt.datetime.strptime(a.date, "%Y%m%d").date()] if a.date else [today - dt.timedelta(days=k) for k in range(1, a.days + 1)]

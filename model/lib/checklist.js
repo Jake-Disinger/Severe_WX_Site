@@ -300,6 +300,31 @@ const MESOCHK = (() => {
             ov.tor = v.stpe > 1 && eb >= 39 && v.esrh >= 150 && v.mlcape >= 1500 ? ["High mesocyclonic tornado threat", 3] : ["Low mesocyclonic tornado threat", 0];
         }
         ov.ff = [`Precip. efficiency ${pe}/5 · ${motion.toLowerCase()} storm motion`, pe >= 4 && motion === "Slow" ? 3 : pe >= 3 ? 2 : 0];
+        // Why the spreadsheet's formula (K22-K24) landed where it did, plus an ingredients note when its warm-season gates
+        // understate a high-shear / low-CAPE (cool-season) environment. The spreadsheet's own verdict is left unchanged.
+        if (isNum(v.sbcape) && v.sbcape >= 50) {
+            const n0 = (x, d = 0) => isNum(x) ? x.toFixed(d) : "—";
+            const miss = (L) => L.filter(([ok]) => !ok).map(([, t]) => t);
+            const why = (L) => { const m = miss(L); return m.length ? `Spreadsheet formula not met: ${m.join(", ")}` : ""; };
+            const m83 = v.m850300 ? v.m850300.spd : null;
+            if (ov.tor[1] === 0) ov.tor[2] = why([[v.stpe > 1, `eff. STP ${n0(v.stpe, 1)} (needs > 1)`], [v.ebwd >= 39, `eff. shear ${n0(v.ebwd)} kt (needs ≥ 39)`],
+                [v.esrh >= 150, `ESRH ${n0(v.esrh)} m²/s² (needs ≥ 150)`], [v.mlcape >= 1500, `MLCAPE ${n0(v.mlcape)} J/kg (needs ≥ 1500)`]]);
+            if (ov.hail[1] === 0) ov.hail[2] = why([[v.ship > 0, `SHIP ${n0(v.ship, 1)} (needs > 0)`], [v.ebwd >= 29, `eff. shear ${n0(v.ebwd)} kt (needs ≥ 29)`],
+                [v.lr75 >= 6, `700-500 mb lapse rate ${n0(v.lr75, 1)} °C/km (needs ≥ 6)`], [v.mucape >= 1000, `MUCAPE ${n0(v.mucape)} J/kg (needs ≥ 1000)`]]);
+            if (ov.wind[1] === 0) ov.wind[2] = why([[v.dcape >= 900, `DCAPE ${n0(v.dcape)} J/kg (needs ≥ 900)`], [v.ebwd >= 20, `eff. shear ${n0(v.ebwd)} kt (needs ≥ 20)`],
+                [m83 >= 35, `850-300 mb mean wind ${n0(m83)} kt (needs ≥ 35)`], [v.mucape >= 2000, `MUCAPE ${n0(v.mucape)} J/kg (needs ≥ 2000)`]]);
+            // SHERBE (Sherburn & Parker 2014): (0-3 km lapse rate / 5.2) × (effective bulk shear / 27 m/s); ≥ 1 flags HSLC severe potential
+            const sherbe = isNum(v.lr03) && isNum(v.ebwd) ? Math.max(0, v.lr03) / 5.2 * (v.ebwd * 0.5144) / 27 : null;
+            const hslc = isNum(v.mlcape) && v.mlcape < 1000 && v.ebwd >= 35;
+            if (ov.tor[1] === 0 && v.stpe >= 1 && v.esrh >= 150 && v.ebwd >= 39)
+                ov.tor[3] = `Ingredients view: eff. STP ${n0(v.stpe, 1)}, ESRH ${n0(v.esrh)}, eff. shear ${n0(v.ebwd)} kt and LCL ${n0(v.mllcl)} m support tornadic supercells; the formula's MLCAPE ≥ 1500 gate excludes many cool-season tornado days.`;
+            if (hslc && sherbe >= 1) {
+                const t = `High-shear / low-CAPE setup: SHERBE ${n0(sherbe, 1)} (≥ 1 flags HSLC severe potential, Sherburn & Parker 2014).`;
+                ov.wind[3] = `${t} Damaging winds possible with any organized convection; the formula's DCAPE/MUCAPE gates are warm-season values.`;
+                if (!ov.tor[3]) ov.tor[3] = `${t} Tornadoes possible with organized convection.`;
+                else ov.tor[3] += ` ${t}`;
+            }
+        }
         return { v, S, ov };
     }
 
@@ -321,7 +346,7 @@ const MESOCHK = (() => {
             const opts = r.manual ? ["no", "yes"] : ["auto", "yes", "no"];
             return `<td class="val"><select data-k="${r.input}" title="${r.auto || ""}">${opts.map(o => `<option value="${o}"${cur === o ? " selected" : ""}>${o === "auto" ? `auto (${autos[r.input] || r.val})` : o}</option>`).join("")}</select></td>`;
         };
-        const ovBox = (t, o) => `<div class="chk-ov ${LVL[Math.max(0, o[1])]}"><div class="chk-ov-t">${t}</div><div>${o[0]}</div></div>`;
+        const ovBox = (t, o) => `<div class="chk-ov ${LVL[Math.max(o[3] ? 2 : 0, o[1])]}"><div class="chk-ov-t">${t}</div><div>${o[0]}</div>${o[2] ? `<div class="chk-ov-why">${escapeHtml(o[2])}</div>` : ""}${o[3] ? `<div class="chk-ov-ing">⚠ ${escapeHtml(o[3])}</div>` : ""}</div>`;
         let h = `<div class="chk-head"><div><b>${escapeHtml(P.label)}</b> · ${escapeHtml(P.when || "")}${spcOn ? ` · <span class="chk-src">SPC</span> mesoanalysis values used for ${spcOn} fields (pulled ${zuluStamp(spcPull.t)})` : ""}</div>
             <div class="chk-actions"><button id="chkSpc" title="Pull SPC's own mesoanalysis values for this point (current hour) — what the spreadsheet's RAP Data tab used">Use SPC mesoanalysis (now)</button>
             <button id="chkCopy" title="Copy a text summary for the event log">Copy summary</button><button id="chkCsv">Download CSV</button><button id="chkReset" title="Clear your manual answers">Reset answers</button></div></div>
@@ -350,7 +375,8 @@ const MESOCHK = (() => {
     function msg(t, err) { const m = $("chkMsg"); if (m) { m.innerHTML = t; m.classList.toggle("fetch-error", !!err); } }
     function textSummary(P, S, ov) {
         const L = [`MESOANALYSIS CHECKLIST — ${P.label} — ${P.when || ""}`, `Generated ${new Date().toISOString().slice(0, 16)}Z`, "",
-            `OVERALL: Hail: ${ov.hail[0]} | Wind: ${ov.wind[0]} | Tornado: ${ov.tor[0]} | Flash flood: ${ov.ff[0]}`];
+            `OVERALL: Hail: ${ov.hail[0]} | Wind: ${ov.wind[0]} | Tornado: ${ov.tor[0]} | Flash flood: ${ov.ff[0]}`,
+            ...["tor", "wind"].filter(k => ov[k][3]).map(k => `NOTE (${k === "tor" ? "Tornado" : "Wind"}): ${ov[k][3]}`)];
         S.forEach(sec => { L.push("", `== ${sec.title.toUpperCase()} ==`); sec.groups.forEach(([g, rows]) => { L.push(`-- ${g}`); rows.forEach(r => L.push(`${r.label}: ${r.val}${r.txt ? ` — ${r.txt}` : ""}`)); }); });
         return L.join("\n");
     }
