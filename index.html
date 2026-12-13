@@ -432,6 +432,15 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 .snd-case-banner { background:#fff4d6; border:1px solid #ecd27a; color:#6b5300; font-weight:700; border-radius:4px; padding:4px 8px; margin:6px 0; font-size:12.5px; }
 
 #cmMapImg:not([src]) { visibility: hidden; }
+.cm-map img.radar { position:absolute; inset:0; width:100%; height:100%; opacity:.65; pointer-events:none; }
+.chk-ov-why { margin-top:3px; font-size:11px; color:#5a6570; }
+.chk-ov-ing { margin-top:4px; font-size:11.5px; color:#8a4b00; font-weight:600; }
+#aboutView { padding: 14px 0 30px; }
+.about-doc { max-width: 1020px; margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 22px 30px; line-height: 1.55; font-size: 14px; color: #1d2733; }
+.about-doc h1 { font-size: 22px; margin: 0 0 6px; } .about-doc h2 { font-size: 18px; margin: 22px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.about-doc h3 { font-size: 15px; margin: 16px 0 6px; } .about-doc table { border-collapse: collapse; margin: 8px 0 12px; font-size: 13px; width: 100%; }
+.about-doc th, .about-doc td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; } .about-doc th { background: #f2f5f8; }
+.about-doc code { background: #f2f5f8; padding: 1px 4px; border-radius: 3px; font-size: 12.5px; } .about-doc hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
 </style>
 </head>
 <body class="severe-mode">
@@ -443,7 +452,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.0 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.1 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -451,6 +460,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
     <button id="btn-text" title="SPC outlook and MD text">Discussions</button>
     <button id="btn-snd" title="Observed, model and VAD soundings and hodographs">Soundings</button>
     <button id="btn-cm" title="Gridded mesoanalysis checklist: SPC-style probabilities from the RAP, plus scorecard">Contour Model</button>
+    <button id="btn-about" title="What this site is, where the data comes from, and how the models work">About</button>
   </nav>
   <div class="clock" id="clock-bar"></div>
 </header>
@@ -645,10 +655,11 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
           <span class="lab">Product</span><select id="cmProduct"></select>
           <span class="lab">Time</span><button class="time-btn" id="cmPrev" title="Previous hour">◀</button><select id="cmTime"></select><button class="time-btn" id="cmNext" title="Next hour">▶</button>
           <label class="cmeta" style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="cmReports"> storm reports</label>
+          <label class="cmeta" style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="cmRadar"> radar</label>
         </div>
         <div class="cm-two">
           <div>
-            <div class="cm-map"><img id="cmMapImg" alt=""><canvas id="cmCv"></canvas></div>
+            <div class="cm-map"><img id="cmMapImg" alt=""><img id="cmRadarImg" class="radar" alt="" style="display:none"><canvas id="cmCv"></canvas></div><div class="cmeta" id="cmRadarNote"></div>
             <div class="legend-row cm-legend" id="cmLegend"></div>
             <div id="cmRepNote" class="cmeta" style="margin-top:4px"></div>
             <div id="cmStatus" class="snd-status"></div>
@@ -658,8 +669,10 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
             <div id="cmReadout"><div class="cmeta">Click the map for the values at a point.</div></div>
             <div class="pp-note" id="cmInfo"></div>
             <div class="pp-note"><b>How it works:</b> every grid point gets a RAP profile and the office mesoanalysis checklist (same code as the Soundings tab).
-              The share of favorable checklist items per hazard becomes a <i>conditional</i> probability (if storms form), which is multiplied by a storm-coverage
-              factor from RAP composite reflectivity and smoothed. Weights and curves live in <code>model/config.json</code>; the Scorecard tracks how well they work.</div>
+              The share of favorable checklist items per hazard gives an "if storms form" signal, which is multiplied by RAP storm coverage
+              (composite reflectivity ≥ 35 dBZ nearby) and turned into a probability with curves fitted to storm reports from the saved past cases.
+              Hourly maps show the chance of a report within 25 mi in that hour; period maps, during the period (SPC-style).
+              Settings live in <code>model/config.json</code>; changing them re-derives every saved case. The Scorecard tracks how well it works.</div>
             <div class="pp-note"><b>Past cases:</b> pick a <i>Notable event</i> in the Run menu to see how the model handled it, with that day's storm reports and SPC's 1300Z outlook. Events are listed in <code>model/presets.json</code>; adding one there runs it automatically. Any other date: GitHub → Actions → <i>Run a past case</i>.</div>
           </div>
         </div>
@@ -667,6 +680,399 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
       <div id="cmScoreWrap" style="display:none;"><div id="cmScoreBody"></div></div>
     </div>
   </div>
+
+  <!-- ===================== ABOUT VIEW ===================== -->
+  <div id="aboutView" style="display:none"><div class="about-doc"><h1>Severe Weather Analysis &amp; Practice Site</h1>
+<p><em>Built from the NWS Jackson KY "SPC Mesoanalysis Dashboard". Everything on the original dashboard is still here; this document covers what was added, where every number comes from, and how the models work.</em></p>
+<p>This page is generated from the same file as the repository's <code>README.md</code>, so the two always match.</p>
+<hr />
+<h2>1. What is on the site</h2>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Severe / Winter / Hydro / Discussions</strong></td>
+<td>The original dashboard: SPC mesoanalysis images, outlooks, watches/warnings and discussions for the selected sector and WFO. Unchanged.</td>
+</tr>
+<tr>
+<td><strong>Soundings</strong></td>
+<td>Observed (RAOB), radar-derived (VAD) and model soundings and hodographs for any point and time, an SPC-style parameter panel, and the <strong>office mesoanalysis checklist</strong> filled in automatically. Works for live data and past cases.</td>
+</tr>
+<tr>
+<td><strong>Contour Model</strong></td>
+<td>Gridded severe-weather probabilities (any severe, tornado, hail, wind) plus a flash-flood score, built every hour from the latest RAP. It also has saved <strong>past cases</strong> with storm reports, SPC's outlook, radar, and a <strong>Scorecard</strong> that verifies the model against SPC every day.</td>
+</tr>
+<tr>
+<td><strong>About</strong></td>
+<td>This document.</td>
+</tr>
+</tbody>
+</table>
+<p>Everything runs in the browser, so nothing needs to be installed. A GitHub Action builds the contour model; the page only reads its output.</p>
+<hr />
+<h2>2. Data sources</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Used for</th>
+<th>Archive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Iowa Environmental Mesonet (IEM) RAOB JSON — <code>mesonet.agron.iastate.edu/json/raob.py</code></td>
+<td>Observed soundings</td>
+<td>Decades</td>
+</tr>
+<tr>
+<td>IEM BUFKIT API — <code>…/api/1/nws/bufkit.txt?model=RAP\|HRRR\|RRFS\|NAM\|GFS</code></td>
+<td>Model soundings at BUFKIT sites, native levels (<code>runtime=</code> for past runs)</td>
+<td>Several years (varies by model)</td>
+</tr>
+<tr>
+<td>Open-Meteo forecast and historical-forecast APIs</td>
+<td>Model soundings at any point, on pressure levels (HRRR, RRFS, GFS)</td>
+<td>HRRR since 2018, GFS since Mar 2021</td>
+</tr>
+<tr>
+<td>Unidata NEXRAD Level 3 on AWS (<code>unidata-nexrad-level3</code>, NVW product)</td>
+<td>VAD wind profiles → VAD hodographs</td>
+<td>Years</td>
+</tr>
+<tr>
+<td>NOAA RAP on AWS (<code>noaa-rap-pds</code>), NOMADS, and NCEI (<code>model-rap130</code>, <code>model-rap130-old</code>)</td>
+<td>Contour model input: 13 km RAP, grid 130</td>
+<td>NCEI: back to 2020 and earlier</td>
+</tr>
+<tr>
+<td>SPC storm reports (filtered CSVs)</td>
+<td>Verification, report overlays</td>
+<td>All past days</td>
+</tr>
+<tr>
+<td>SPC Day 1 1300Z probabilistic outlook GeoJSON</td>
+<td>Scorecard comparison, case overlays</td>
+<td>Archive by year</td>
+</tr>
+<tr>
+<td>IEM Local Storm Reports (<code>/geojson/lsr.geojson</code>)</td>
+<td>Flash flood reports</td>
+<td>Long archive</td>
+</tr>
+<tr>
+<td>IEM NEXRAD composite WMS-T (<code>/cgi-bin/wms/nexrad/n0q-t.cgi</code>, layer <code>nexrad-n0q-wmst</code>)</td>
+<td>Radar overlay on past cases and past hours</td>
+<td>Every 5 min since 2011-02-16</td>
+</tr>
+<tr>
+<td>NWS map services (<code>mapservices.weather.noaa.gov</code>)</td>
+<td>Base maps (states, counties, CWAs)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SPC <code>getPointValues.php</code></td>
+<td>Optional "Use SPC mesoanalysis (now)" in the checklist</td>
+<td>Current hour only; often blocked by the browser</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. Soundings tab</h2>
+<h3>3.1 Loading a profile</h3>
+<ul>
+<li><strong>Pick a location</strong>: click the map, type <code>lat, lon</code>, a WFO, or a radar ID, or pick a county seat in your CWA.</li>
+<li><strong>Model</strong>: BUFKIT sites (RAP default, HRRR, RRFS, NAM, GFS: the nearest site, on native model levels) or any point (Open-Meteo HRRR, RRFS, GFS on pressure levels).</li>
+<li><strong>RAOB / VAD</strong>: the nearest sounding site and radar. VADs come from the Level 3 NVW product; the text rows are parsed into heights and winds.</li>
+<li><strong>Case time</strong>: set a past date and time and every source loads data from then. RAOBs use the exact hour first (for specials), then 00Z/12Z. VADs use the scan at or before that time. BUFKIT uses the run from that hour, and Open-Meteo uses its historical archive. <strong>Live</strong> clears it.</li>
+<li><strong>Compare</strong>: keep earlier profiles to overlay several on one skew-T.</li>
+</ul>
+<h3>3.2 Physics (all in <code>snd_core.js</code>, the same code the contour model runs)</h3>
+<ul>
+<li><strong>Thermodynamics</strong>: Bolton (1980) saturation vapor pressure, LCL temperature and θe. Moist adiabats are integrated with RK4 (pseudo-adiabatic).</li>
+<li><strong>Parcels</strong>: surface-based (SB), 100 hPa mixed-layer (ML), most-unstable (MU, lowest 300 hPa) and forecast (FCST). CAPE and CIN use virtual temperature. The LFC is the first positive crossing; the EL is the highest positive-to-negative crossing above the LFC.</li>
+<li><strong>Effective inflow layer</strong> (Thompson et al. 2007): the contiguous layer with CAPE ≥ 100 J/kg and CIN ≥ −250 J/kg.</li>
+<li><strong>Kinematics</strong>: Bunkers right/left motion (ID method, pressure-weighted 0–6 km mean wind sampled every 1 hPa), storm-relative helicity, critical angle, Corfidi vectors, BRN shear.</li>
+<li><strong>Composites</strong> (SHARPpy / SPC sounding-page definitions):</li>
+<li>Severe: STP (fixed and effective), SCP (no CIN term), SHIP, DCP, DCAPE, MMP, WNDG, ESP, MBCP.</li>
+<li>Moisture and instability: K-index, NCAPE, θe difference, LHP, −20 °C height.</li>
+<li>Classification: precipitation type, possible-hazard type, and STP-based probabilities of an EF2+ tornado given a supercell.</li>
+<li><strong>Validation</strong>: CAPE/CIN/LCL/LFC/EL, Bunkers motion, SRH and the composites were checked against MetPy and SHARPpy on test soundings.</li>
+</ul>
+<h3>3.3 The office mesoanalysis checklist (Meso checklist panel)</h3>
+<p>The <strong>Mesoanalysis Parameters Workspace</strong> spreadsheet is reproduced row by row, with the same thresholds and wording, in <code>checklist.js</code>. It covers Quick Mesoanalysis, Hail, Wind, Tornado and Flash Flood. Values fill in from whichever profile is starred. Yes/no rows that need judgment have an <em>auto</em> answer you can override. Rows that need local data (Section 3 of the flash-flood sheet, for example) are manual. You can copy a text summary or download a CSV for the event log.</p>
+<p>Spreadsheet issues fixed in the copy:
+- <strong>Bell County</strong>: coordinates corrected.
+- <strong>Exact-match bugs</strong>: WBZ = 7500 ft and ESRH = 150 fell between categories.
+- <strong>MBCP</strong>: the gap between 8 and 9 is closed.
+- <strong>July PW</strong>: wording mismatch corrected.
+- <strong>Warm-cloud depth</strong>: categories were swapped (8–10 kft = Neutral, &lt; 8 kft = Unfavorable).
+- <strong>MLLCL</strong>: thresholds are in feet in the sheet, while the value is in meters, so it is converted.</p>
+<p><strong>Overall threat boxes (K22–K24)</strong> are the spreadsheet's own formulas, unchanged:
+- <strong>Tornado "High"</strong> needs <em>all</em> of: effective STP &gt; 1, effective shear ≥ 39 kt, ESRH ≥ 150 m²/s², MLCAPE ≥ 1500 J/kg.
+- <strong>Hail</strong>:
+  - <em>severe</em> needs SHIP &gt; 0, shear ≥ 29 kt, 700–500 mb lapse rate ≥ 6 °C/km and MUCAPE ≥ 1000;
+  - <em>significant</em> and <em>giant</em> raise those thresholds.
+- <strong>Wind "QLCS favorable"</strong> needs DCAPE ≥ 900, shear ≥ 20 kt, 850–300 mb mean wind ≥ 35 kt and MUCAPE ≥ 2000.</p>
+<p>These are warm-season gates. Cool-season, high-shear / low-CAPE (HSLC) outbreaks fail them even when the kinematics are extreme. The Dec 10 2021 Mayfield environment had ~900 J/kg MLCAPE with ESRH ~445 m²/s², and still read "Low". So each box now also shows:
+- <strong>which formula conditions failed</strong> (grey text);
+- an <strong>ingredients note</strong> (amber) when the formula's "Low" conflicts with the ingredients:
+  - effective STP ≥ 1 with ESRH ≥ 150 and shear ≥ 39 kt, or
+  - an HSLC setup: MLCAPE &lt; 1000, shear ≥ 35 kt and SHERBE ≥ 1.</p>
+<p><strong>SHERBE</strong> (Sherburn &amp; Parker 2014) = (0–3 km lapse rate / 5.2 °C km⁻¹) × (effective bulk shear / 27 m s⁻¹). Values ≥ 1 flag HSLC severe potential. The spreadsheet's verdict text itself is not changed.</p>
+<hr />
+<h2>4. Contour Model</h2>
+<h3>4.1 Pipeline (GitHub Actions, every hour at :50)</h3>
+<ol>
+<li><strong><code>rap_fetch.py</code></strong>: downloads only the needed GRIB2 fields of the latest RAP (AWS, falling back to NOMADS), using the <code>.idx</code> byte ranges. Past cases use NCEI's archive.</li>
+<li><strong><code>build_profiles.py</code></strong>: regrids the RAP (Lambert conformal, grid 130) to a 0.125° lat/lon grid over 102–72°W, 28–46°N (145 × 241 = 34,945 points). It writes, for every point:
+   - surface fields;
+   - a full profile (height, temperature, dewpoint, wind, every 25 hPa from 1000 to 100);
+   - composite reflectivity (REFC).</li>
+<li><strong><code>run_model.mjs</code></strong>: for every point and hour (worker threads), it runs the dashboard's own sounding code (<code>snd_core.js</code>) and checklist (<code>checklist.js</code>). So every map value is exactly what the Soundings tab would show for that RAP profile.</li>
+<li><strong><code>calib.mjs</code></strong>: turns those fields into probabilities (4.2–4.4).</li>
+<li><strong><code>assemble_site.sh</code></strong>: builds the site, merges in saved past cases (re-deriving them with the current calibration), and publishes to GitHub Pages.</li>
+</ol>
+<p>Live runs cover f00–f18 of the latest RAP. Once a day, the 09Z run (f04–f27, valid 13Z–12Z, the same window as SPC's 1300Z Day 1) is saved for the Scorecard.</p>
+<h3>4.2 Storm coverage</h3>
+<p><code>coverage</code> = fraction of grid points within <strong>100 km</strong> where RAP composite reflectivity is <strong>≥ 35 dBZ</strong> at the hour or the hours either side, divided by 0.20 and capped at 1. (A point is fully "covered" when a fifth of its neighborhood has storms.)</p>
+<p>Why 35 dBZ: the RAP's 13 km reflectivity is smooth. Across 4,801 reports in the saved cases, only 22% had RAP REFC ≥ 40 dBZ within 40 km in the same hour; 54% had ≥ 35 dBZ. This check also confirmed that the reports line up with the grid: the true grid scored far better than a flipped or shifted one.</p>
+<h3>4.3 The office checklist at every grid point</h3>
+<p>For each hazard, the checklist's rows are scored (favorable = 1, borderline = 0.85, weak = 0.4, unfavorable = 0). The share of favorable rows in each sheet group is mapped through a curve to a <strong>checklist conditional probability</strong>, which ramps in with instability (zero at MUCAPE 100, full strength at 500 J/kg). This is the <em>Office checklist (raw)</em> product. The groups are:
+- <strong>Tornado</strong>: Mesocyclonic, QLCS
+- <strong>Hail</strong>: Critical thresholds
+- <strong>Wind</strong>: Wet microburst, Dry microburst, QLCS / derecho</p>
+<h3>4.4 Probabilities: the "ingredients" model</h3>
+<p>Scoring the checklist as a <em>share of favorable rows</em> turned out to be a weak predictor. The thermodynamic rows dilute strong kinematic signals, the same warm-season bias as the spreadsheet's formulas. So the probabilities come from a statistical model of the ingredients themselves, fitted to the storm reports of the saved past cases.</p>
+<p><strong>Hourly signal.</strong> At each grid point and hour, for each hazard:</p>
+<p>p_raw = 1 / (1 + exp(−(b + Σᵢ cᵢ · (xᵢ − μᵢ) / σᵢ)))</p>
+<p>with these ingredients xᵢ (all from the RAP profile at that point):</p>
+<table>
+<thead>
+<tr>
+<th>Hazard</th>
+<th>Ingredients</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tornado</td>
+<td>storm coverage (log and linear), checklist conditional probability, ln(1+effective STP), ln(1+SCP), effective SRH, 0–1 km SRH, effective shear, ML LCL, ln(1+MLCAPE/500), SHERBE, MLCIN, time of year</td>
+</tr>
+<tr>
+<td>Hail</td>
+<td>coverage (log and linear), checklist probability, ln(1+SHIP), ln(1+LHP), ln(1+MUCAPE/500), effective shear, 700–500 mb lapse rate, freezing level, SHERBE</td>
+</tr>
+<tr>
+<td>Wind</td>
+<td>coverage (log and linear), checklist probability, ln(1+DCP), ln(1+DCAPE/500), ln(1+MUCAPE/500), 0–6 km shear, effective shear, 0–3 km lapse rate, SHERBE, PW, ln(1+|MBCP|)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Time of year.</strong> A hazard can also get three seasonal terms: cos(2π·day/365.25), which peaks Jan 1; sin(2π·day/365.25), which peaks Apr 1; and the cosine × ln(coverage), which lets coverage count differently by season. The same coverage and ingredients produce more reports per storm in the cool season (strongly forced, fast-moving storms) than with summer pulse storms. The fit keeps these terms for a hazard <strong>only if they improve its leave-one-case-out skill</strong>. With the current cases they are used for <strong>tornado</strong> (+0.095 → +0.112), but not for hail or wind, where three cool-season days were not enough. The choice is re-made at every refit.</p>
+<p>The coefficients cᵢ come from L2-regularized logistic regression (C = 0.05 on standardized inputs). The observation is a report of that hazard within 40 km (25 mi) of the point within ±30 min of the hour. μᵢ and σᵢ are the training means and standard deviations. Everything is stored in <code>model/config.json</code> → <code>calibration</code>.</p>
+<p><strong>From signal to probability.</strong> One curve form throughout, p = pmax · (1 − exp(−x / scale)), fitted by maximum likelihood:</p>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>x</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hourly map</td>
+<td>p_raw at that hour</td>
+<td>Chance of a report within 25 mi <strong>in that hour</strong></td>
+</tr>
+<tr>
+<td>4-hour period</td>
+<td>highest p_raw in the 4 hours</td>
+<td>Chance of a report within 25 mi during the 4 hours</td>
+</tr>
+<tr>
+<td>Whole run / day</td>
+<td>highest p_raw over the period</td>
+<td>Chance of a report within 25 mi during the period, the same definition as SPC's outlooks</td>
+</tr>
+<tr>
+<td>Any severe</td>
+<td>the same, on 1 − (1−p_tor)(1−p_hail)(1−p_wind) of the raw signals</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>"If storms form"</strong> shows the hourly probability with coverage set to 100%. <strong>"If a supercell forms"</strong> maps SPC's conditional table (the SHARPpy/SPC sounding inset, from Thompson et al. 2012): the chance of an EF2+ tornado given a right-moving supercell, by effective-STP band (6% below 0.1 … 25% for 2–4, 32% for 4–6 … 58% above 10). It is shown where STP ≥ 0.5, and it is the closest thing to "how dangerous is this environment" for a tornado day. <strong>Smoothing</strong>: the checklist fields are smoothed with a 30 km Gaussian before use; coverage is already a 100 km neighborhood mean.</p>
+<p>Hourly numbers are naturally small, because a report near one point within one particular hour is rare. Compare <strong>period</strong> maps with SPC's outlook, not hourly ones.</p>
+<h3>4.5 Flash flood score</h3>
+<p>A <strong>checklist score, not a calibrated probability</strong>. It is the weighted mean of the share of favorable rows in the Flash Flood sheet's Section 1 (precipitation efficiency: PW against the monthly climatology, warm-cloud depth, CAPE shape, NCAPE, low and mid-level RH; weight 60%) and Section 2 (slow storm motion from the cloud-layer mean wind and the Corfidi vectors; 40%). Section 3 needs FFG, AWIPS and local knowledge, and is left out.
+- <strong>Products</strong>: the score × storm coverage, and the score "if storms form".
+- <strong>Periods</strong>: show the worst hour.
+- <strong>Verification</strong>: flash flood Local Storm Reports (◆) are plotted for comparison.</p>
+<hr />
+<h2>5. Calibration and verification</h2>
+<h3>5.1 How the model was fitted</h3>
+<ul>
+<li><strong>Data</strong>: the saved past cases, each a 09Z RAP run with hours f04–f27 (13Z–12Z) on the full grid, plus that day's SPC filtered reports. Fitting uses every other grid point.</li>
+<li><strong>Honesty check</strong>: every skill number below is <strong>leave-one-case-out</strong>. The model is refitted without a case, then scored on it.</li>
+<li><strong>Refit</strong>: <code>python model/fit_calibration.py --cases &lt;cases&gt; [--write]</code>. Changing <code>storm</code> or <code>calibration</code> in <code>config.json</code> re-derives every saved case at the next site update (<code>recal_cases.mjs</code>, then <code>verify.py --rescore</code>), because the cases store the inputs (reflectivity, checklist fields and parameters). No archive re-runs are needed.</li>
+</ul>
+<p><strong>Fitted 2026-12-12 on the 11 notable events</strong> — day (13Z–12Z) Brier skill against climatology, leave-one-case-out, with a report within 40 km as the observation:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Ingredients model</th>
+<th>Earlier checklist-share model</th>
+<th>SPC 1300Z Day 1 (same days)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tornado</td>
+<td>+0.112 (with time of year; +0.095 without)</td>
+<td>+0.096</td>
+<td>+0.102</td>
+</tr>
+<tr>
+<td>Hail</td>
+<td>+0.166</td>
+<td>+0.102</td>
+<td>+0.168</td>
+</tr>
+<tr>
+<td>Wind</td>
+<td>+0.217</td>
+<td>+0.150</td>
+<td>+0.230</td>
+</tr>
+<tr>
+<td>Any severe</td>
+<td>+0.28</td>
+<td>+0.24</td>
+<td>+0.32</td>
+</tr>
+</tbody>
+</table>
+<p>Ability to tell event areas from non-event areas (ROC area, day): tornado 0.93 (SPC 0.93), hail 0.92 (SPC 0.89), wind 0.88 (SPC 0.91). Hourly ROC area improved from 0.89 / 0.83 / 0.72 (checklist share) to 0.93 / 0.93 / 0.89.</p>
+<p>What the fitted weights say:
+- <strong>Tornado</strong> probability rises with effective STP, effective SRH, shear and SHERBE, and falls with a higher LCL and stronger CIN.
+- <strong>Hail</strong> is driven mostly by SHIP.
+- <strong>Wind</strong> is driven by coverage, effective shear and the 0–3 km lapse rate.
+- <strong>The checklist's own share-score adds little once the raw ingredients are in.</strong> The information is there, but the thresholds throw much of it away.</p>
+<h3>5.2 Known limitations</h3>
+<ul>
+<li><strong>Event-day bias.</strong> All 11 notable events are big days, so the fitted probabilities run high on ordinary days. Wind peaks near 60–80% on most event days. To fix this, 26 randomly chosen ordinary days, 14 warm-season and 12 cool-season (<code>"calib": true</code> in <code>presets.json</code>), are run and used for fitting only; they are not shown on the site. The model will be refitted once they are in.</li>
+<li><strong>Season.</strong> Before the time-of-year term, cool-season days ran low and warm-season days high: on Dec 10 2021 the average tornado forecast was 0.020 against 0.034 observed. Tornado is now balanced (0.038 vs 0.034). Wind and hail still lean low on cool days and high on some summer days, which the cool- and warm-season calibration days should fix.</li>
+<li><strong>Small sample.</strong> Eleven days is enough for broad calibration, not fine detail. Expect it to keep improving as cases are added.</li>
+<li><strong>RAP-only.</strong> The model sees one RAP run. Convective mode, timing errors and mesoscale boundaries the RAP misses are invisible to it.</li>
+<li><strong>Coverage depends on RAP reflectivity.</strong> If the RAP has no storms, probabilities are low no matter how good the environment is. The "if storms form" products show the environment alone.</li>
+</ul>
+<h3>5.3 Scorecard (daily, automatic)</h3>
+<p>Each day the model's 13Z–12Z forecast (09Z RAP) and SPC's 1300Z Day 1 are scored against <strong>practically perfect</strong> fields (Hitchens et al. 2013 method: reports on an ~80 km grid smoothed with a σ = 120 km Gaussian, approximately the chance of a report within 25 mi). The Scorecard shows:
+- Brier score and Brier skill against a no-forecast reference;
+- model-vs-SPC skill;
+- reliability (forecast probability against observed frequency, binned 2/5/10/15/30/45/60%);
+- maps for each day.</p>
+<p>The same scoring is used in each past case's verification box ("vs SPC" = Brier skill of the model against SPC; positive = model better).</p>
+<hr />
+<h2>6. Past cases</h2>
+<ul>
+<li><strong>Notable events</strong> (Run menu) are listed in <code>model/presets.json</code>. Uploading a changed list runs any event not yet saved (the <em>Run preset cases</em> Action, one event at a time, ~15–20 min each). Any other date: <strong>Actions → Run a past case</strong>.</li>
+<li>Each case stores:</li>
+<li>every hour's checklist fields, parameters and RAP reflectivity, gzip-compressed and unpacked by the page;</li>
+<li>the probabilities;</li>
+<li>that day's SPC reports and IEM flash flood reports;</li>
+<li>SPC's 1300Z outlook polygons;</li>
+<li>the verification scores.</li>
+<li>Cases live on the repository's <code>cases</code> branch, so <code>main</code> stays small.</li>
+<li><strong>On the map</strong>: reports are drawn as ▲ tornado, ● hail, ■ wind and ◆ flash flood, within ±1 h of an hour or within a period. <strong>SPC's outlook</strong> is a separate product.</li>
+<li><strong>Radar</strong> (checkbox): the NEXRAD base-reflectivity composite from IEM's archive at the hour shown, under the contours. Single hours only.</li>
+<li><strong>Click any point</strong>: "Open sounding + checklist here" loads the Soundings tab at that place and case time.</li>
+</ul>
+<hr />
+<h2>7. Repository layout</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index.html</code></td>
+<td>The whole site (single file; the dashboard plus the Soundings, Contour Model and About views; d3-contour inlined).</td>
+</tr>
+<tr>
+<td><code>model/config.json</code></td>
+<td>Domain, hours, checklist groups, storm coverage, calibration (all tunable).</td>
+</tr>
+<tr>
+<td><code>model/presets.json</code></td>
+<td>Notable events and calibration days.</td>
+</tr>
+<tr>
+<td><code>model/rap_fetch.py</code>, <code>build_profiles.py</code></td>
+<td>Download and regrid RAP.</td>
+</tr>
+<tr>
+<td><code>model/run_model.mjs</code>, <code>model_worker.mjs</code>, <code>lib/</code></td>
+<td>Per-point sounding analysis and checklist (the same JS as the page).</td>
+</tr>
+<tr>
+<td><code>model/calib.mjs</code></td>
+<td>Storm coverage and probability calibration (shared by new runs and saved cases).</td>
+</tr>
+<tr>
+<td><code>model/fit_calibration.py</code></td>
+<td>Fits the calibration to saved cases.</td>
+</tr>
+<tr>
+<td><code>model/recal_cases.mjs</code>, <code>site_cases.py</code></td>
+<td>Re-derive and re-index saved cases at each site build.</td>
+</tr>
+<tr>
+<td><code>model/verify.py</code>, <code>reports.py</code></td>
+<td>Scorecard, case scoring, report collection.</td>
+</tr>
+<tr>
+<td><code>model/run_hourly.sh</code>, <code>run_daily.sh</code>, <code>run_case.sh</code>, <code>assemble_site.sh</code></td>
+<td>What the Actions run.</td>
+</tr>
+<tr>
+<td><code>.github/workflows/</code></td>
+<td><code>contour-model.yml</code> (hourly and deploy), <code>scorecard.yml</code> (daily), <code>case.yml</code> (one past case), <code>presets.yml</code> (notable events).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>8. References</h2>
+<ul>
+<li>Bolton, D., 1980: The computation of equivalent potential temperature. <em>Mon. Wea. Rev.</em></li>
+<li>Bunkers, M. J., et al., 2000: Predicting supercell motion using a new hodograph technique. <em>Wea. Forecasting.</em></li>
+<li>Thompson, R. L., et al., 2003, 2007, 2012: Supercell and tornado environments; effective-layer STP; convective modes and EF2+ probabilities. <em>Wea. Forecasting.</em></li>
+<li>Sherburn, K. D., and M. D. Parker, 2014: Climatology and ingredients of significant severe convection in high-shear, low-CAPE environments (SHERB). <em>Wea. Forecasting.</em></li>
+<li>Hitchens, N. M., H. E. Brooks, and M. P. Kay, 2013: Objective limits on forecasting skill of rare events (practically perfect forecasts). <em>Wea. Forecasting.</em></li>
+<li>SHARPpy (Blumberg et al. 2017) and MetPy: reference implementations for the sounding parameters.</li>
+</ul>
+<hr />
+<h2>9. Change log (what was built)</h2>
+<ul>
+<li><strong>V4</strong>: Soundings tab (RAOB, VAD, BUFKIT and Open-Meteo models, skew-T and hodograph, SPC-style parameter panel); RAP and RRFS added; SondeHub link.</li>
+<li><strong>V4.2</strong>: Meso checklist (office spreadsheet automated, with fixes listed in 3.3).</li>
+<li><strong>V5.0</strong>: Contour Model (hourly RAP grid, checklist at every point, storm coverage, probabilities, flash-flood score), Scorecard, past cases (case time on the Soundings tab; <em>Run a past case</em>; notable events), storm-report overlays.</li>
+<li><strong>Dec 12 2026</strong>:</li>
+<li><strong>Model</strong>: recalibrated (35 dBZ / 100 km storm coverage), then the <strong>ingredients model</strong> fitted to the 11 notable events, with saved cases re-derived on every deploy. Added time-of-year terms (kept per hazard only where they improve leave-one-out skill: tornado for now) and 12 cool-season calibration days.</li>
+<li><strong>Checklist</strong>: failed-condition and HSLC/ingredients notes on the threat boxes.</li>
+<li><strong>Page</strong>: radar overlay for past hours, "if storms form", "EF2+ if a supercell forms" and raw-checklist products, finer hourly color steps, the base map retries automatically, and this About page.</li>
+</ul></div></div>
 
   <!-- ===================== DISCUSSIONS VIEW ===================== -->
   <div id="textView" style="display:none;">
@@ -883,7 +1289,7 @@ function logoFallback(img) {
                 if (e.key === "Escape") { $("productModal").style.display = "none"; alertModal.style.display = "none"; }
                 return;
             }
-            if (currentView === "snd" || currentView === "cm") { if (e.key === "Escape") closeImageModal(); return; }
+            if (currentView === "snd" || currentView === "cm" || currentView === "about") { if (e.key === "Escape") closeImageModal(); return; }
             const typing = e.target && (e.target.tagName === "INPUT" && e.target.type !== "range" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA");
             const paramOpen = modal.style.display === "block" && modalState && modalState.type === "param";
             if (paramOpen && (e.key === "," || e.key === "<")) { stepModal(+1); e.preventDefault(); return; }
@@ -2758,6 +3164,8 @@ function logoFallback(img) {
             $("btn-snd").classList.toggle("on", v === "snd");
             $("cmView").style.display = v === "cm" ? "" : "none";
             $("btn-cm").classList.toggle("on", v === "cm");
+            $("aboutView").style.display = v === "about" ? "" : "none";
+            $("btn-about").classList.toggle("on", v === "about");
             MODES.forEach(m => {
                 $(`btn-${m}`).classList.toggle("on", v === "dash" && m === state.mode);
                 $(`btn-${m}`).classList.toggle("active", v === "dash" && m === state.mode);
@@ -4276,6 +4684,31 @@ const MESOCHK = (() => {
             ov.tor = v.stpe > 1 && eb >= 39 && v.esrh >= 150 && v.mlcape >= 1500 ? ["High mesocyclonic tornado threat", 3] : ["Low mesocyclonic tornado threat", 0];
         }
         ov.ff = [`Precip. efficiency ${pe}/5 · ${motion.toLowerCase()} storm motion`, pe >= 4 && motion === "Slow" ? 3 : pe >= 3 ? 2 : 0];
+        // Why the spreadsheet's formula (K22-K24) landed where it did, plus an ingredients note when its warm-season gates
+        // understate a high-shear / low-CAPE (cool-season) environment. The spreadsheet's own verdict is left unchanged.
+        if (isNum(v.sbcape) && v.sbcape >= 50) {
+            const n0 = (x, d = 0) => isNum(x) ? x.toFixed(d) : "—";
+            const miss = (L) => L.filter(([ok]) => !ok).map(([, t]) => t);
+            const why = (L) => { const m = miss(L); return m.length ? `Spreadsheet formula not met: ${m.join(", ")}` : ""; };
+            const m83 = v.m850300 ? v.m850300.spd : null;
+            if (ov.tor[1] === 0) ov.tor[2] = why([[v.stpe > 1, `eff. STP ${n0(v.stpe, 1)} (needs > 1)`], [v.ebwd >= 39, `eff. shear ${n0(v.ebwd)} kt (needs ≥ 39)`],
+                [v.esrh >= 150, `ESRH ${n0(v.esrh)} m²/s² (needs ≥ 150)`], [v.mlcape >= 1500, `MLCAPE ${n0(v.mlcape)} J/kg (needs ≥ 1500)`]]);
+            if (ov.hail[1] === 0) ov.hail[2] = why([[v.ship > 0, `SHIP ${n0(v.ship, 1)} (needs > 0)`], [v.ebwd >= 29, `eff. shear ${n0(v.ebwd)} kt (needs ≥ 29)`],
+                [v.lr75 >= 6, `700-500 mb lapse rate ${n0(v.lr75, 1)} °C/km (needs ≥ 6)`], [v.mucape >= 1000, `MUCAPE ${n0(v.mucape)} J/kg (needs ≥ 1000)`]]);
+            if (ov.wind[1] === 0) ov.wind[2] = why([[v.dcape >= 900, `DCAPE ${n0(v.dcape)} J/kg (needs ≥ 900)`], [v.ebwd >= 20, `eff. shear ${n0(v.ebwd)} kt (needs ≥ 20)`],
+                [m83 >= 35, `850-300 mb mean wind ${n0(m83)} kt (needs ≥ 35)`], [v.mucape >= 2000, `MUCAPE ${n0(v.mucape)} J/kg (needs ≥ 2000)`]]);
+            // SHERBE (Sherburn & Parker 2014): (0-3 km lapse rate / 5.2) × (effective bulk shear / 27 m/s); ≥ 1 flags HSLC severe potential
+            const sherbe = isNum(v.lr03) && isNum(v.ebwd) ? Math.max(0, v.lr03) / 5.2 * (v.ebwd * 0.5144) / 27 : null;
+            const hslc = isNum(v.mlcape) && v.mlcape < 1000 && v.ebwd >= 35;
+            if (ov.tor[1] === 0 && v.stpe >= 1 && v.esrh >= 150 && v.ebwd >= 39)
+                ov.tor[3] = `Ingredients view: eff. STP ${n0(v.stpe, 1)}, ESRH ${n0(v.esrh)}, eff. shear ${n0(v.ebwd)} kt and LCL ${n0(v.mllcl)} m support tornadic supercells; the formula's MLCAPE ≥ 1500 gate excludes many cool-season tornado days.`;
+            if (hslc && sherbe >= 1) {
+                const t = `High-shear / low-CAPE setup: SHERBE ${n0(sherbe, 1)} (≥ 1 flags HSLC severe potential, Sherburn & Parker 2014).`;
+                ov.wind[3] = `${t} Damaging winds possible with any organized convection; the formula's DCAPE/MUCAPE gates are warm-season values.`;
+                if (!ov.tor[3]) ov.tor[3] = `${t} Tornadoes possible with organized convection.`;
+                else ov.tor[3] += ` ${t}`;
+            }
+        }
         return { v, S, ov };
     }
 
@@ -4297,7 +4730,7 @@ const MESOCHK = (() => {
             const opts = r.manual ? ["no", "yes"] : ["auto", "yes", "no"];
             return `<td class="val"><select data-k="${r.input}" title="${r.auto || ""}">${opts.map(o => `<option value="${o}"${cur === o ? " selected" : ""}>${o === "auto" ? `auto (${autos[r.input] || r.val})` : o}</option>`).join("")}</select></td>`;
         };
-        const ovBox = (t, o) => `<div class="chk-ov ${LVL[Math.max(0, o[1])]}"><div class="chk-ov-t">${t}</div><div>${o[0]}</div></div>`;
+        const ovBox = (t, o) => `<div class="chk-ov ${LVL[Math.max(o[3] ? 2 : 0, o[1])]}"><div class="chk-ov-t">${t}</div><div>${o[0]}</div>${o[2] ? `<div class="chk-ov-why">${escapeHtml(o[2])}</div>` : ""}${o[3] ? `<div class="chk-ov-ing">⚠ ${escapeHtml(o[3])}</div>` : ""}</div>`;
         let h = `<div class="chk-head"><div><b>${escapeHtml(P.label)}</b> · ${escapeHtml(P.when || "")}${spcOn ? ` · <span class="chk-src">SPC</span> mesoanalysis values used for ${spcOn} fields (pulled ${zuluStamp(spcPull.t)})` : ""}</div>
             <div class="chk-actions"><button id="chkSpc" title="Pull SPC's own mesoanalysis values for this point (current hour) — what the spreadsheet's RAP Data tab used">Use SPC mesoanalysis (now)</button>
             <button id="chkCopy" title="Copy a text summary for the event log">Copy summary</button><button id="chkCsv">Download CSV</button><button id="chkReset" title="Clear your manual answers">Reset answers</button></div></div>
@@ -4326,7 +4759,8 @@ const MESOCHK = (() => {
     function msg(t, err) { const m = $("chkMsg"); if (m) { m.innerHTML = t; m.classList.toggle("fetch-error", !!err); } }
     function textSummary(P, S, ov) {
         const L = [`MESOANALYSIS CHECKLIST — ${P.label} — ${P.when || ""}`, `Generated ${new Date().toISOString().slice(0, 16)}Z`, "",
-            `OVERALL: Hail: ${ov.hail[0]} | Wind: ${ov.wind[0]} | Tornado: ${ov.tor[0]} | Flash flood: ${ov.ff[0]}`];
+            `OVERALL: Hail: ${ov.hail[0]} | Wind: ${ov.wind[0]} | Tornado: ${ov.tor[0]} | Flash flood: ${ov.ff[0]}`,
+            ...["tor", "wind"].filter(k => ov[k][3]).map(k => `NOTE (${k === "tor" ? "Tornado" : "Wind"}): ${ov[k][3]}`)];
         S.forEach(sec => { L.push("", `== ${sec.title.toUpperCase()} ==`); sec.groups.forEach(([g, rows]) => { L.push(`-- ${g}`); rows.forEach(r => L.push(`${r.label}: ${r.val}${r.txt ? ` — ${r.txt}` : ""}`)); }); });
         return L.join("\n");
     }
@@ -5274,11 +5708,17 @@ const CMV = (() => {
     const S = { meta: null, time: "f01", product: "prob_any", scope: "domain", view: "map", frame: null, field: null, tok: 0, scores: null, scWin: 30, scHz: "any", scDay: null,
                 run: "latest", cases: null, showReports: true, reports: null, caseScore: null };
     try { Object.assign(S, JSON.parse(localStorage.getItem("spcMesoCM") || "{}"), { meta: null, field: null, scores: null, run: "latest" }); } catch (e) { /* ignore */ }
-    const save = () => { try { localStorage.setItem("spcMesoCM", JSON.stringify({ product: S.product, scope: S.scope, view: S.view, scWin: S.scWin, scHz: S.scHz, showReports: S.showReports })); } catch (e) { /* ignore */ } };
+    const save = () => { try { localStorage.setItem("spcMesoCM", JSON.stringify({ product: S.product, scope: S.scope, view: S.view, scWin: S.scWin, scHz: S.scHz, showReports: S.showReports, showRadar: S.showRadar })); } catch (e) { /* ignore */ } };
 
     // ---------- products & color scales ----------
     const PROB_TOR = { th: [2, 5, 10, 15, 30, 45, 60], col: ["#008b00", "#8b4726", "#ffc800", "#ff0000", "#ff00ff", "#912cee", "#104e8b"] };
     const PROB = { th: [5, 15, 30, 45, 60], col: ["#8b4726", "#ffc800", "#ff0000", "#ff00ff", "#912cee"] };
+    // hourly frames: the chance of a report within 25 mi in that hour is naturally small, so finer steps
+    const PROB_HR = { th: [1, 2, 5, 10, 15, 30], col: ["#c6dbef", "#8b4726", "#ffc800", "#ff0000", "#ff00ff", "#912cee"] };
+    const PROB_TOR_HR = { th: [1, 2, 3, 5, 10, 15], col: ["#c7e9c0", "#008b00", "#8b4726", "#ffc800", "#ff0000", "#ff00ff"] };
+    const CAL = () => (S.meta && S.meta.config && S.meta.config.calibration) || null;
+    const INGR = () => { const c = CAL(); return !!(c && c.type === "ingredients"); };
+    const satCurve = (c, q) => c ? c.pmax * (1 - Math.exp(-Math.max(0, q) / c.scale)) : q;
     const SEQ = ["#fff3a6", "#ffd166", "#f8961e", "#f3722c", "#e63946", "#c9184a", "#9d0191", "#5a189a", "#3c096c"];
     const seq = (th) => ({ th, col: SEQ.slice(0, th.length) });
     const PARAM_TH = {
@@ -5292,22 +5732,28 @@ const CMV = (() => {
     const REFC = { th: [20, 30, 40, 50, 60], col: ["#02fd02", "#01c501", "#fdf802", "#fd9500", "#fd0000"] };
     function productList() {
         const L = [["Probability (with RAP storm coverage)", [["prob_any", "Any severe"], ["prob_tor", "Tornado"], ["prob_hail", "Hail"], ["prob_wind", "Wind"]]],
-            ["Conditional probability (if storms form)", [["cond_tor", "Tornado"], ["cond_hail", "Hail"], ["cond_wind", "Wind"]]],
+            ...(INGR() ? [["If storms form (storm coverage = 100%)", [["ifst_tor", "Tornado"], ["ifst_hail", "Hail"], ["ifst_wind", "Wind"]]],
+                          ["Office checklist (share of favorable items, raw)", [["cond_tor", "Tornado checklist"], ["cond_hail", "Hail checklist"], ["cond_wind", "Wind checklist"]]]]
+                        : [["If storms form (storm coverage = 100%)", [["cond_tor", "Tornado"], ["cond_hail", "Hail"], ["cond_wind", "Wind"]]]]),
             ["Storms", [["storm", "Storm coverage (RAP)"], ["refc", "RAP composite reflectivity"]]]];
+        if (S.meta && S.meta.params && S.meta.params.some(p => p.name === "stpe"))
+            L.splice(2, 0, ["If a supercell forms (SPC climatology)", [["ef2_stpe", "EF2+ tornado chance from effective STP"]]]);
         if (S.meta && S.meta.ff) L.splice(2, 0, ["Flash flood (Flash Flood sheet score, not a probability)", [["prob_ff", "Flash flood score × storm coverage"], ["cond_ff", "Flash flood score (if storms form)"]]]);
         if (S.meta && S.meta.case) L.push(["SPC 1300Z Day 1 outlook (this case)", [["spc_torn", "Tornado"], ["spc_hail", "Hail"], ["spc_wind", "Wind"]]]);
         if (S.meta) L.push(["Parameters", S.meta.params.map(p => [p.name, p.label])]);
         return L;
     }
     function scaleFor(name) {
-        if (name === "prob_tor" || name === "cond_tor") return PROB_TOR;
+        const hourly = S.time && S.time.startsWith("f") && /^(prob_|ifst_)(tor|hail|wind|any)$|^cond_/.test(name) && CAL() && !(INGR() && name.startsWith("cond_"));
+        if (hourly) return /tor$/.test(name) ? PROB_TOR_HR : PROB_HR;
+        if (name === "prob_tor" || name === "cond_tor" || name === "ef2_stpe") return PROB_TOR;
         if (name === "prob_ff" || name === "cond_ff") return { th: [20, 35, 50, 65, 80], col: ["#c7e9c0", "#74c476", "#31a354", "#006d2c", "#00441b"] };
         if (name.startsWith("prob_") || name.startsWith("cond_")) return PROB;
         if (name === "storm") return { th: [10, 25, 50, 75, 90], col: ["#d6e9f8", "#9ecae1", "#4292c6", "#2171b5", "#08306b"] };
         if (name === "refc") return REFC;
         return seq(PARAM_TH[name] || [1, 2, 3, 4, 5]);
     }
-    const isProb = (n) => /^(prob_|cond_|storm)/.test(n);
+    const isProb = (n) => /^(prob_|cond_|ifst_|ef2_|storm)/.test(n);
 
     // ---------- data ----------
     const cache = new Map();
@@ -5344,13 +5790,23 @@ const CMV = (() => {
                 return `<tr><th>${nm[h]}</th><td>${x.reports}</td><td>${pct(x.model.max)} / ${x.spc ? pct(x.spc.max) : "—"} / ${pct(x.pp_max)}</td><td class="${isNum(v) ? (v > 0 ? "good" : "bad") : ""}">${pct(v)}</td></tr>`; }).join("") +
             `</table><div class="cmeta">“vs SPC” = Brier skill of the model's whole-period probabilities against SPC's 1300Z Day 1 (positive = model better).</div>`;
     }
+    // SPC / SHARPpy: chance of an EF2+ tornado given a right-moving supercell, by effective STP band (Thompson et al. 2012 sample)
+    const EF2_EDGES = [0.1, 0.5, 1, 2, 4, 6, 8, 10], EF2_P = [6, 8, 12, 17, 25, 32, 34, 55, 58];
     async function loadField(time, name) {
+        if (name === "ef2_stpe" && !time.startsWith("p")) {
+            const stp = await loadField(time, "stpe"), out = new Float32Array(stp.length);
+            for (let i = 0; i < stp.length; i++) {
+                const x = stp[i]; if (!isFinite(x) || x < 0.5) { out[i] = NaN; continue; }
+                let k = EF2_EDGES.findIndex(e => x < e); if (k < 0) k = EF2_P.length - 1; out[i] = EF2_P[k];
+            }
+            return out;
+        }
         const isPeriod = time.startsWith("p");
         if (isPeriod && !name.startsWith("prob_")) name = "prob_any";
         const k = `${S.meta.cycle}|${time}|${name}`;
         if (cache.has(k)) return cache.get(k);
         const p = (async () => {
-            const u8 = /^(prob_|cond_|storm)/.test(name);
+            const u8 = /^(prob_|cond_|ifst_|storm)/.test(name);
             const gz = S.meta.gz ? ".gz" : "";
             const r = await fetch(`${BASE}${time}/${name}.${u8 ? "u8" : "i16"}${gz}?c=${encodeURIComponent(S.meta.cycle)}`);
             if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
@@ -5362,6 +5818,10 @@ const CMV = (() => {
             else {
                 const a = new Int16Array(buf), pm = S.meta.params.find(q => q.name === name), sc = pm ? pm.scale : 1;
                 for (let i = 0; i < n; i++) out[i] = a[i] === -32768 ? NaN : a[i] / sc;
+            }
+            const cm = /^cond_(tor|hail|wind)$/.exec(name), cal = CAL();
+            if (u8 && cm && cal && cal.hour && !INGR()) {             // stored: checklist probability; shown: calibrated chance within the hour if storms cover the area
+                const c = cal.hour[cm[1]]; for (let i = 0; i < n; i++) if (isFinite(out[i])) out[i] = 100 * satCurve(c, out[i] / 100);
             }
             return out;
         })();
@@ -5376,7 +5836,7 @@ const CMV = (() => {
         let x0 = X(bbox.xmin), x1 = X(bbox.xmax), y0 = mercY(bbox.ymin), y1 = mercY(bbox.ymax);
         const r = MW / MH, w = x1 - x0, h = y1 - y0;
         if (w / h > r) { const nh = w / r, c = (y0 + y1) / 2; y0 = c - nh / 2; y1 = c + nh / 2; } else { const nw = h * r, c = (x0 + x1) / 2; x0 = c - nw / 2; x1 = c + nw / 2; }
-        return { px: (lon) => (X(lon) - x0) / (x1 - x0) * MW, py: (lat) => (y1 - mercY(lat)) / (y1 - y0) * MH,
+        return { ext: [x0, y0, x1, y1], px: (lon) => (X(lon) - x0) / (x1 - x0) * MW, py: (lat) => (y1 - mercY(lat)) / (y1 - y0) * MH,
                  lon: (x) => (x0 + x / MW * (x1 - x0)) * 180 / Math.PI, lat: (y) => (2 * Math.atan(Math.exp(y1 - y / MH * (y1 - y0))) - Math.PI / 2) * 180 / Math.PI };
     }
     async function scopeBbox() {
@@ -5411,6 +5871,7 @@ const CMV = (() => {
         const layers = wfo ? "show:2,3,1" : S.scope === "domain" ? "show:3" : "show:3,1";
         const extra = wfo ? { layerDefs: JSON.stringify({ "1": `wfo='${wfo}'` }) } : {};
         wireMap(); $("cmMapImg").dataset.retry = "0"; $("cmMapImg").src = exportUrl(REF_SVC, bbox, MW, MH, layers, extra);
+        setRadar();
         const isPer = S.time.startsWith("p");
         const name = isPer && !/^(prob_|spc_)/.test(S.product) ? "prob_any" : S.product;
         $("cmTitle").textContent = `${labelOf(name)}`;
@@ -5454,6 +5915,27 @@ const CMV = (() => {
         if (S.pick) { const x = f.px(S.pick.lon), y = f.py(S.pick.lat); c.strokeStyle = "#14243a"; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 10, y); c.lineTo(x + 10, y); c.moveTo(x, y - 10); c.lineTo(x, y + 10); c.stroke(); }
     }
     // window of time the current frame covers (for the report overlay)
+    // NEXRAD base-reflectivity composite from the Iowa Environmental Mesonet (archive back to 2011, every 5 min) under the contours
+    const IEM_WMS_T = "https://mesonet.agron.iastate.edu/cgi-bin/wms/nexrad/n0q-t.cgi";
+    function setRadar() {
+        const img = $("cmRadarImg"), note = $("cmRadarNote");
+        if (!img) return;
+        const off = (msg) => { img.removeAttribute("src"); img.style.display = "none"; note.textContent = msg || ""; };
+        if (!S.showRadar || !S.meta || !S.frame) return off("");
+        if (S.time.startsWith("p")) return off("Radar shows for single hours: pick an hour in the Time menu.");
+        const h = S.meta.hours.find(q => `f${String(q.fh).padStart(2, "0")}` === S.time);
+        if (!h) return off("");
+        let t = new Date(h.valid).getTime();
+        if (t > Date.now() - 10 * 60e3) return off("No radar yet for this time (forecast hour).");
+        t = Math.floor(t / 300e3) * 300e3;
+        const R = 6378137, e = S.frame.ext, iso = new Date(t).toISOString().slice(0, 16) + ":00Z";
+        const q = new URLSearchParams({ SERVICE: "WMS", VERSION: "1.1.1", REQUEST: "GetMap", LAYERS: "nexrad-n0q-wmst", STYLES: "", SRS: "EPSG:3857",
+            BBOX: [e[0] * R, e[1] * R, e[2] * R, e[3] * R].map(v => v.toFixed(0)).join(","), WIDTH: MW, HEIGHT: MH, FORMAT: "image/png", TRANSPARENT: "TRUE", TIME: iso });
+        img.style.display = "block";
+        img.onerror = () => off("Radar image unavailable (IEM).");
+        img.src = `${IEM_WMS_T}?${q}`;
+        note.textContent = `Radar: NEXRAD base reflectivity composite ${iso.slice(11, 16)}Z ${iso.slice(0, 10)} (Iowa Environmental Mesonet)`;
+    }
     function frameWindow() {
         if (!S.meta) return null;
         if (S.time.startsWith("p")) { const p = S.meta.periods.find(q => q.id === S.time); return p ? [new Date(p.from).getTime(), new Date(p.to).getTime()] : null; }
@@ -5537,7 +6019,7 @@ const CMV = (() => {
         }
         ts.value = S.time;
         caseBox();
-        $("cmInfo").innerHTML = `${M.case ? "<b>Past case</b> · " : ""}${M.noRefc ? "<b>No RAP reflectivity in these archive files — probabilities are conditional.</b> · " : ""}RAP ${fmtCycle(M.cycle)} run · domain: ${escapeHtml(M.domain)} · ${M.grid.nlat}×${M.grid.nlon} points at ${M.grid.res}° · storm coverage: REFC ≥ ${M.config.storm.refc_dbz} dBZ within ${M.config.storm.radius_km} km`;
+        $("cmInfo").innerHTML = `${M.case ? "<b>Past case</b> · " : ""}${M.noRefc ? "<b>No RAP reflectivity in these archive files — probabilities are conditional.</b> · " : ""}RAP ${fmtCycle(M.cycle)} run · domain: ${escapeHtml(M.domain)} · ${M.grid.nlat}×${M.grid.nlon} points at ${M.grid.res}° · storm coverage: REFC ≥ ${M.config.storm.refc_dbz} dBZ within ${M.config.storm.radius_km} km${M.config.calibration ? ` · calibration: ${escapeHtml(M.config.calibration.fitted || "")}. Hourly maps: chance of a report within 25 mi in that hour; periods: during the period` : ""}`;
     }
     function step(d) {
         const o = [...$("cmTime").options].map(x => x.value).filter(v => v.startsWith("f"));
@@ -5553,7 +6035,7 @@ const CMV = (() => {
         S.pick = { lat, lon };
         if (S.field && S.field.F) draw(S.field.F, S.field.name);
         const k = i * g.nlon + j, t = S.time.startsWith("p") ? null : S.time;
-        const want = ["prob_any", "prob_tor", "prob_hail", "prob_wind", "cond_tor", "cond_hail", "cond_wind", "storm"].concat(S.meta.ff ? ["prob_ff", "cond_ff"] : []);
+        const want = ["prob_any", "prob_tor", "prob_hail", "prob_wind", "cond_tor", "cond_hail", "cond_wind", "storm", "ef2_stpe"].concat(S.meta.ff ? ["prob_ff", "cond_ff"] : []).concat(INGR() ? ["ifst_tor", "ifst_hail", "ifst_wind"] : []);
         const pars = ["mlcape", "mucape", "mlcin", "mllcl", "esrh", "ebwd", "stpe", "scp", "ship", "dcape", "lr75", "pw", "dcp", "lhp"];
         const v = {};
         await Promise.all((t ? want.concat(pars) : want.filter(n => n.startsWith("prob_"))).map(async n => { try { v[n] = (await loadField(S.time, n))[k]; } catch (e) { v[n] = NaN; } }));
@@ -5562,7 +6044,8 @@ const CMV = (() => {
         $("cmReadout").innerHTML = `<div class="cm-ro"><b>${lat.toFixed(2)}, ${lon.toFixed(2)}</b> · ${escapeHtml(timeLabel(S.time))}
             <table class="snd-kv"><tr><th>Any severe / Tor / Hail / Wind</th><td>${f(v.prob_any)}% / ${f(v.prob_tor)}% / ${f(v.prob_hail)}% / ${f(v.prob_wind)}%</td></tr>
             ${S.meta.ff ? `<tr><th>Flash flood score${t ? " × coverage / if storms form" : ""}</th><td>${f(v.prob_ff)}%${t ? ` / ${f(v.cond_ff)}%` : ""}</td></tr>` : ""}
-            ${t ? `<tr><th>If storms form: Tor / Hail / Wind</th><td>${f(v.cond_tor)}% / ${f(v.cond_hail)}% / ${f(v.cond_wind)}%</td></tr><tr><th>Storm coverage</th><td>${f(v.storm)}%</td></tr>
+            ${t ? (INGR() ? `<tr><th>If storms form: Tor / Hail / Wind</th><td>${f(v.ifst_tor, 1)}% / ${f(v.ifst_hail, 1)}% / ${f(v.ifst_wind, 1)}%</td></tr><tr><th>EF2+ tornado if a supercell forms (STP table)</th><td>${isNum(v.ef2_stpe) ? f(v.ef2_stpe) + "%" : "— (STP < 0.5)"}</td></tr><tr><th>Office checklist share: Tor / Hail / Wind</th><td>${f(v.cond_tor)}% / ${f(v.cond_hail)}% / ${f(v.cond_wind)}%</td></tr>`
+                         : `<tr><th>If storms form: Tor / Hail / Wind</th><td>${f(v.cond_tor)}% / ${f(v.cond_hail)}% / ${f(v.cond_wind)}%</td></tr>`) + `<tr><th>Storm coverage</th><td>${f(v.storm)}%</td></tr>
             ${pars.map(n => `<tr><th>${pl(n) ? pl(n).label : n}</th><td>${f(v[n], ["stpe", "scp", "ship", "dcp", "lhp", "lr75", "pw"].includes(n) ? (n === "pw" ? 2 : 1) : 0)} ${pl(n) ? pl(n).units : ""}</td></tr>`).join("")}` : ""}</table>
             <button id="cmOpenSnd" class="btn-primary" title="Open the Soundings tab here (uses the model selected there) — with the Meso checklist">Open sounding + checklist here</button></div>`;
         $("cmOpenSnd").onclick = () => {
@@ -5677,6 +6160,8 @@ const CMV = (() => {
         $("cmProduct").onchange = (e) => { S.product = e.target.value; save(); render(); };
         $("cmRun").onchange = (e) => { S.run = e.target.value; S.meta = null; const ce = (S.cases || []).find(c => c.id === S.run); if (ce && ce.product) S.product = ce.product; render(); };
         $("cmReports").checked = S.showReports !== false;
+        $("cmRadar").checked = !!S.showRadar;
+        $("cmRadar").onchange = (e) => { S.showRadar = e.target.checked; save(); setRadar(); };
         $("cmReports").onchange = (e) => { S.showReports = e.target.checked; save(); if (S.field && S.field.F) draw(S.field.F, S.field.name); else render(); };
         $("cmTime").onchange = (e) => { S.time = e.target.value; render(); };
         $("cmPrev").onclick = () => step(-1); $("cmNext").onclick = () => step(1);
@@ -5702,6 +6187,8 @@ $("btn-cm").onclick = () => { if (currentView !== "cm") { showView("cm"); window
 if (new URLSearchParams(location.search).get("view") === "cm") { showView("cm"); CMV.show(); }
 $("btn-snd").onclick = () => { if (currentView !== "snd") { showView("snd"); window.scrollTo(0, 0); SNDV.show(); } };
 if (new URLSearchParams(location.search).get("view") === "snd") { showView("snd"); SNDV.show(); }
+$("btn-about").onclick = () => { if (currentView !== "about") { showView("about"); window.scrollTo(0, 0); } };
+if (new URLSearchParams(location.search).get("view") === "about") showView("about");
 </script>
 </body>
 </html>
