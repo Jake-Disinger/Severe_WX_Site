@@ -109,18 +109,33 @@ const MESOCHK = (() => {
     let autos = {};
     const yn = (key, auto) => { autos[key] = auto ? "yes" : "no"; const v = inp[key]; return v === "yes" ? true : v === "no" ? false : auto; };
     let monthOverride = null;
+    // Seasonal thresholds. Warm = the office spreadsheet, unchanged. Transition and cool lower the instability gates
+    // (CAPE, DCAPE), keeping the shear/SRH gates, following cool-season / high-shear-low-CAPE work: HSLC = SBCAPE ≤ 500,
+    // MUCAPE ≤ 1000, 0-6 km shear ≥ 35 kt (Sherburn & Parker 2014); most weak-CAPE tornadoes have MLCAPE ≤ 500
+    // (Guyer & Dean 2010); cool-season Gulf Coast F2+ tornadoes typically MLCAPE ~900-1700 (Guyer et al. 2006).
+    // capeF/dcapeF scale the CAPE-category rows; the other values are the overall-formula and key-row gates.
+    const SEASONS = {
+        warm: { name: "Warm season", capeF: 1, dcapeF: 1, torMl: 1500, hailMu: 1000, hailLr: 6.0, windDcape: 900, windMu: 2000, windEb: 20 },
+        transition: { name: "Transition season", capeF: 0.7, dcapeF: 0.75, torMl: 1000, hailMu: 750, hailLr: 6.0, windDcape: 650, windMu: 1000, windEb: 30 },
+        cool: { name: "Cool season", capeF: 0.4, dcapeF: 0.5, torMl: 500, hailMu: 500, hailLr: 5.5, windDcape: 400, windMu: 250, windEb: 35 }
+    };
+    const seasonOfMonth = (m) => [11, 12, 1, 2].includes(m) ? "cool" : [3, 4, 10].includes(m) ? "transition" : "warm";
+    let seasonPref = "auto";
+    try { seasonPref = localStorage.getItem("spcMesoChkSeason") || "auto"; } catch (e) { /* ignore */ }
     const month = () => monthOverride || new Date().getUTCMonth() + 1;
     const monthName = (f) => new Date(Date.UTC(2000, month() - 1, 15)).toLocaleString("en-US", { month: f, timeZone: "UTC" });
 
     function build(P, A, opts = {}) {
         autos = {};
         monthOverride = opts.month || null;
+        const sPick = opts.season || seasonPref, sKey = sPick !== "auto" && SEASONS[sPick] ? sPick : seasonOfMonth(month()), SE = SEASONS[sKey];
         const v = values(P, A);
         const S = [];
         const row = (label, key, val, txt, level, extra = {}) => ({ label, key, val, txt, level, src: v.src[key] || "", ...extra });
 
         // ===== QUICK MESOANALYSIS =====
-        const qmCape = (x) => !isNum(x) ? ["—", -1] : x >= 2000 ? ["Strongly unstable", 3] : x >= 1000 ? ["Moderately unstable", 2] : x >= 500 ? ["Marginally unstable", 1] : x >= 250 ? ["Limited instability", 0] : ["Stable", 0];
+        const cF = SE.capeF, dF = SE.dcapeF;
+        const qmCape = (x) => !isNum(x) ? ["—", -1] : x >= 2000 * cF ? ["Strongly unstable", 3] : x >= 1000 * cF ? ["Moderately unstable", 2] : x >= 500 * cF ? ["Marginally unstable", 1] : x >= 250 * cF ? ["Limited instability", 0] : ["Stable", 0];
         const pwQ = (() => { const t = PW_QM[month()], x = v.pw; if (!isNum(x) || x === 0) return ["—", -1]; return x >= t[0] ? ["Above 97.5th percentile", 3] : x >= t[1] ? ["Above 90th percentile", 2] : x >= t[2] ? ["Above 75th percentile", 1] : x >= t[3] ? ["Near normal", 0] : ["Below normal", 0]; })();
         const fzlQ = (() => { const x = v.fzl; if (!isNum(x) || x === 0) return ["None", -1]; const r = QM_FZL.find(([a]) => x >= a); return [`Severe indicated with 50dBZ core at or above ${r[1]} ft AGL`, 1]; })();
         const sp = (s, kind) => !isNum(s) ? "" : kind === "qlcs" ? (s >= 50 ? "Cold pool driven QLCS likely" : s >= 35 ? "Cold pool driven QLCS possible" : s >= 20 ? "Moderate storm motion" : s > 0 ? "Slow storm motion" : "")
@@ -128,7 +143,7 @@ const MESOCHK = (() => {
         S.push({ id: "qm", title: "Quick Mesoanalysis", groups: [
             ["Thermodynamics", [
                 row("SBCAPE (J/kg)", "sbcape", n(v.sbcape), ...qmCape(v.sbcape)), row("MLCAPE (J/kg)", "mlcape", n(v.mlcape), ...qmCape(v.mlcape)), row("MUCAPE (J/kg)", "mucape", n(v.mucape), ...qmCape(v.mucape)),
-                row("DCAPE (J/kg)", "dcape", n(v.dcape), ...(!isNum(v.dcape) ? ["—", -1] : v.dcape >= 1000 ? ["Strong downdrafts very likely", 3] : v.dcape >= 800 ? ["Strong downdrafts likely", 2] : v.dcape >= 600 ? ["Strong downdrafts possible", 1] : v.dcape >= 400 ? ["Limited downdraft strength", 0] : v.dcape > 0 ? ["Low downdraft strength", 0] : ["Stable", 0])),
+                row("DCAPE (J/kg)", "dcape", n(v.dcape), ...(!isNum(v.dcape) ? ["—", -1] : v.dcape >= 1000 * dF ? ["Strong downdrafts very likely", 3] : v.dcape >= 800 * dF ? ["Strong downdrafts likely", 2] : v.dcape >= 600 * dF ? ["Strong downdrafts possible", 1] : v.dcape >= 400 * dF ? ["Limited downdraft strength", 0] : v.dcape > 0 ? ["Low downdraft strength", 0] : ["Stable", 0])),
                 row("MLLCL (m)", "mllcl", n(v.mllcl), ...(!isNum(v.mllcl) ? ["—", -1] : v.mllcl >= 2000 ? ["Low boundary layer RH, tornadogenesis not favorable", 0] : v.mllcl >= 1250 ? ["Low boundary layer RH, tornadogenesis moderately favorable in well sheared environment", 1] : v.mllcl >= 750 ? ["High boundary layer RH, tornadogenesis moderately favorable in well sheared environment", 2] : ["High boundary layer RH, tornadogenesis highly favored in well sheared environment", 3])),
                 row("700-500 mb Lapse Rate (C/km)", "lr75", n(v.lr75, 1), ...(!isNum(v.lr75) ? ["—", -1] : v.lr75 >= 8 ? ["Strongly unstable, large hail likely", 3] : v.lr75 >= 7 ? ["Moderately unstable, large hail possible", 2] : v.lr75 >= 5.5 ? ["Limited instability, large hail unlikely", 0] : ["Stable", 0])),
                 row("0-3 km Lapse Rate (C/km)", "lr03", n(v.lr03, 1), ...(!isNum(v.lr03) ? ["—", -1] : v.lr03 >= 8 ? ["Strongly unstable in low levels, deep mixing and weakening CIN", 3] : v.lr03 >= 7 ? ["Moderately unstable in low levels, mixing increasing and CIN weakening", 2] : v.lr03 >= 5.5 ? ["Limited instability in low levels, CIN likely present", 0] : ["Stable in low levels, CIN likely present", 0])),
@@ -171,7 +186,7 @@ const MESOCHK = (() => {
             row("Equilibrium Level ft (MU)", "elft", comma(v.elft), "Storm-top reference", -1)
         ]], ["Critical thresholds", [
             row("Large Hail Parameter (LHP)", "lhp", n(v.lhp, 1), ...hailSz(!isNum(v.lhp) ? 0 : v.lhp >= 8 ? 3 : v.lhp >= 5 ? 2 : v.lhp >= 4 ? 1 : 0)),
-            row("Most Unstable CAPE (MUCAPE)", "mucape", n(v.mucape), ...hailSz(tri(v.mucape, 1600, 1850, 3000) || 0)),
+            row("Most Unstable CAPE (MUCAPE)", "mucape", n(v.mucape), ...hailSz(tri(v.mucape, 1600 * cF, 1850 * cF, 3000 * cF) || 0)),
             row("Effective Bulk Shear (EBWD) kt", "ebwd", n(v.ebwd), ...hailSz(tri(v.ebwd, 30, 40, 46) || 0)),
             row("Significant Hail Parameter (SHIP)", "ship", n(v.ship, 1), isNum(v.ship) && v.ship > 1 ? "A SHIP value greater than 1 is indicative of a greater potential for significant hail" : "", isNum(v.ship) && v.ship > 1 ? 2 : 0),
             row("700-500 mb Lapse Rate", "lr75", n(v.lr75, 1), ...hailSz(!isNum(v.lr75) ? 0 : v.lr75 >= 7 ? 3 : v.lr75 >= 6.5 ? 2 : 0))
@@ -185,8 +200,8 @@ const MESOCHK = (() => {
             ["Wet microburst", [
                 row("Microburst Composite (MBCP)", "mbcp", n(mb), ...(!isNum(mb) ? ["—", -1] : mb >= 9 ? ["Microbursts are Likely", 3] : mb >= 5 ? ["Chance of a Microburst", 2] : mb >= 3 ? ["Slight Chance of a Microburst", 1] : ["Microbursts Unlikely", 0])),
                 row("0-3 km Max Theta-e Difference (K)", "tediff", n(v.tediff), ...fav(isNum(v.tediff) ? v.tediff > 25 : null)),
-                row("Surface Based CAPE (SBCAPE)", "sbcape", n(v.sbcape), ...fav(isNum(v.sbcape) ? v.sbcape >= 3100 : null)),
-                row("Downdraft CAPE (DCAPE)", "dcape", n(v.dcape), ...fav(isNum(v.dcape) ? v.dcape >= 900 : null)),
+                row("Surface Based CAPE (SBCAPE)", "sbcape", n(v.sbcape), ...fav(isNum(v.sbcape) ? v.sbcape >= 3100 * cF : null)),
+                row("Downdraft CAPE (DCAPE)", "dcape", n(v.dcape), ...fav(isNum(v.dcape) ? v.dcape >= SE.windDcape : null)),
                 row("Precipitable Water (PW) in", "pw", n(v.pw, 2), ...fav(isNum(v.pw) ? v.pw >= 1.5 : null)),
                 row("0-3 km Lapse Rate", "lr03", n(v.lr03, 1), ...fav(isNum(v.lr03) ? v.lr03 >= 8.4 : null))
             ]],
@@ -199,10 +214,10 @@ const MESOCHK = (() => {
             ]],
             ["QLCS / derecho / cold-pool driven", [
                 row("Derecho Composite Parameter (DCP)", "dcp", n(v.dcp, 1), ...fav(isNum(v.dcp) ? v.dcp >= 2 : null)),
-                row("Downdraft CAPE (DCAPE)", "dcape", n(v.dcape), ...fav(isNum(v.dcape) ? v.dcape >= 980 : null)),
+                row("Downdraft CAPE (DCAPE)", "dcape", n(v.dcape), ...fav(isNum(v.dcape) ? v.dcape >= 980 * dF : null)),
                 row("0-6 km Mean Wind kt", "mean06", n(v.mean06), ...fav(isNum(v.mean06) ? v.mean06 >= 16 : null)),
-                row("Most Unstable CAPE (MUCAPE)", "mucape", n(v.mucape), ...fav(isNum(v.mucape) ? v.mucape >= 2000 : null)),
-                row("Effective Bulk Shear (EBWD) kt", "ebwd", n(v.ebwd), ...fav(isNum(v.ebwd) ? v.ebwd >= 20 : null))
+                row("Most Unstable CAPE (MUCAPE)", "mucape", n(v.mucape), ...fav(isNum(v.mucape) ? v.mucape >= SE.windMu : null)),
+                row("Effective Bulk Shear (EBWD) kt", "ebwd", n(v.ebwd), ...fav(isNum(v.ebwd) ? v.ebwd >= SE.windEb : null))
             ]]
         ] });
 
@@ -224,7 +239,7 @@ const MESOCHK = (() => {
                 row("Effective Bulk Shear (EBWD) kt", "ebwd", n(v.ebwd), ...fav(isNum(v.ebwd) ? v.ebwd >= 40 : null)),
                 row("Effective SRH (ESRH)", "esrh", n(v.esrh), ...esrhTxt),
                 row("100 mb Mean Parcel LCL (MLLCL) m", "mllcl", n(v.mllcl), ...fav(isNum(v.mllcl) ? v.mllcl < 1000 : null)),
-                row("100 mb Mean Parcel CAPE (MLCAPE)", "mlcape", n(v.mlcape), ...fav(isNum(v.mlcape) ? v.mlcape >= 1500 : null)),
+                row("100 mb Mean Parcel CAPE (MLCAPE)", "mlcape", n(v.mlcape), ...fav(isNum(v.mlcape) ? v.mlcape >= SE.torMl : null)),
                 row("100 mb Mean Parcel CIN (MLCIN)", "mlcin", n(v.mlcin), ...fav(isNum(v.mlcin) ? v.mlcin > -50 : null))
             ]],
             ["QLCS / cold-pool driven", [
@@ -288,16 +303,17 @@ const MESOCHK = (() => {
 
         // ===== OVERALL THREATS (Quick Mesoanalysis K22-K24) =====
         const ov = {};
+        ov.season = { key: sKey, auto: sPick === "auto", ...SE };
         if (!isNum(v.sbcape) || v.sbcape < 50) { ov.hail = ov.wind = ov.tor = ["None", 0]; }
         else {
             const sh = v.ship, eb = v.ebwd, lr = v.lr75, mu = v.mucape;
             ov.hail = sh > 8 && eb >= 46 && lr >= 7 && mu >= 3000 ? ["Environment supportive of giant (>4 inch) hail", 3]
                 : sh > 1 && eb >= 39 && lr >= 6.5 && mu >= 1850 ? ["Environment supportive of significant (>2 inch) hail", 3]
-                : sh > 0 && eb >= 29 && lr >= 6 && mu >= 1000 ? ["Environment supportive of severe (>1 inch) hail", 2] : ["Any hail would most likely be sub-severe", 0];
+                : sh > 0 && eb >= 29 && lr >= SE.hailLr && mu >= SE.hailMu ? ["Environment supportive of severe (>1 inch) hail", 2] : ["Any hail would most likely be sub-severe", 0];
             const m83 = v.m850300 ? v.m850300.spd : null;
-            ov.wind = v.dcape >= 900 && eb >= 20 && m83 >= 35 && mu >= 2000 ? ["Strong winds from cold-pool driven QLCS favorable", 3]
+            ov.wind = v.dcape >= SE.windDcape && eb >= SE.windEb && m83 >= 35 && mu >= SE.windMu ? [sKey === "warm" ? "Strong winds from cold-pool driven QLCS favorable" : "Strong winds from QLCS favorable", 3]
                 : Math.abs(v.mbcp || 0) >= 5 && eb <= 20 && v.pw >= 1.5 && v.sbcape >= 3000 && v.dcape >= 900 ? ["High wet microburst downdraft potential", 3] : ["Overall low damaging wind potential", 0];
-            ov.tor = v.stpe > 1 && eb >= 39 && v.esrh >= 150 && v.mlcape >= 1500 ? ["High mesocyclonic tornado threat", 3] : ["Low mesocyclonic tornado threat", 0];
+            ov.tor = v.stpe > 1 && eb >= 39 && v.esrh >= 150 && v.mlcape >= SE.torMl ? ["High mesocyclonic tornado threat", 3] : ["Low mesocyclonic tornado threat", 0];
         }
         ov.ff = [`Precip. efficiency ${pe}/5 · ${motion.toLowerCase()} storm motion`, pe >= 4 && motion === "Slow" ? 3 : pe >= 3 ? 2 : 0];
         // Why the spreadsheet's formula (K22-K24) landed where it did, plus an ingredients note when its warm-season gates
@@ -305,19 +321,19 @@ const MESOCHK = (() => {
         if (isNum(v.sbcape) && v.sbcape >= 50) {
             const n0 = (x, d = 0) => isNum(x) ? x.toFixed(d) : "—";
             const miss = (L) => L.filter(([ok]) => !ok).map(([, t]) => t);
-            const why = (L) => { const m = miss(L); return m.length ? `Spreadsheet formula not met: ${m.join(", ")}` : ""; };
+            const why = (L) => { const m = miss(L); return m.length ? `${sKey === "warm" ? "Spreadsheet formula" : SE.name + " thresholds"} not met: ${m.join(", ")}` : ""; };
             const m83 = v.m850300 ? v.m850300.spd : null;
             if (ov.tor[1] === 0) ov.tor[2] = why([[v.stpe > 1, `eff. STP ${n0(v.stpe, 1)} (needs > 1)`], [v.ebwd >= 39, `eff. shear ${n0(v.ebwd)} kt (needs ≥ 39)`],
-                [v.esrh >= 150, `ESRH ${n0(v.esrh)} m²/s² (needs ≥ 150)`], [v.mlcape >= 1500, `MLCAPE ${n0(v.mlcape)} J/kg (needs ≥ 1500)`]]);
+                [v.esrh >= 150, `ESRH ${n0(v.esrh)} m²/s² (needs ≥ 150)`], [v.mlcape >= SE.torMl, `MLCAPE ${n0(v.mlcape)} J/kg (needs ≥ ${SE.torMl})`]]);
             if (ov.hail[1] === 0) ov.hail[2] = why([[v.ship > 0, `SHIP ${n0(v.ship, 1)} (needs > 0)`], [v.ebwd >= 29, `eff. shear ${n0(v.ebwd)} kt (needs ≥ 29)`],
-                [v.lr75 >= 6, `700-500 mb lapse rate ${n0(v.lr75, 1)} °C/km (needs ≥ 6)`], [v.mucape >= 1000, `MUCAPE ${n0(v.mucape)} J/kg (needs ≥ 1000)`]]);
-            if (ov.wind[1] === 0) ov.wind[2] = why([[v.dcape >= 900, `DCAPE ${n0(v.dcape)} J/kg (needs ≥ 900)`], [v.ebwd >= 20, `eff. shear ${n0(v.ebwd)} kt (needs ≥ 20)`],
-                [m83 >= 35, `850-300 mb mean wind ${n0(m83)} kt (needs ≥ 35)`], [v.mucape >= 2000, `MUCAPE ${n0(v.mucape)} J/kg (needs ≥ 2000)`]]);
+                [v.lr75 >= SE.hailLr, `700-500 mb lapse rate ${n0(v.lr75, 1)} °C/km (needs ≥ ${SE.hailLr})`], [v.mucape >= SE.hailMu, `MUCAPE ${n0(v.mucape)} J/kg (needs ≥ ${SE.hailMu})`]]);
+            if (ov.wind[1] === 0) ov.wind[2] = why([[v.dcape >= SE.windDcape, `DCAPE ${n0(v.dcape)} J/kg (needs ≥ ${SE.windDcape})`], [v.ebwd >= SE.windEb, `eff. shear ${n0(v.ebwd)} kt (needs ≥ ${SE.windEb})`],
+                [m83 >= 35, `850-300 mb mean wind ${n0(m83)} kt (needs ≥ 35)`], [v.mucape >= SE.windMu, `MUCAPE ${n0(v.mucape)} J/kg (needs ≥ ${SE.windMu})`]]);
             // SHERBE (Sherburn & Parker 2014): (0-3 km lapse rate / 5.2) × (effective bulk shear / 27 m/s); ≥ 1 flags HSLC severe potential
             const sherbe = isNum(v.lr03) && isNum(v.ebwd) ? Math.max(0, v.lr03) / 5.2 * (v.ebwd * 0.5144) / 27 : null;
             const hslc = isNum(v.mlcape) && v.mlcape < 1000 && v.ebwd >= 35;
             if (ov.tor[1] === 0 && v.stpe >= 1 && v.esrh >= 150 && v.ebwd >= 39)
-                ov.tor[3] = `Ingredients view: eff. STP ${n0(v.stpe, 1)}, ESRH ${n0(v.esrh)}, eff. shear ${n0(v.ebwd)} kt and LCL ${n0(v.mllcl)} m support tornadic supercells; the formula's MLCAPE ≥ 1500 gate excludes many cool-season tornado days.`;
+                ov.tor[3] = `Ingredients view: eff. STP ${n0(v.stpe, 1)}, ESRH ${n0(v.esrh)}, eff. shear ${n0(v.ebwd)} kt and LCL ${n0(v.mllcl)} m support tornadic supercells${sKey === "warm" ? "; the warm-season MLCAPE ≥ 1500 gate excludes many cool-season tornado days (try the Cool or Transition thresholds)" : ""}.`;
             if (hslc && sherbe >= 1) {
                 const t = `High-shear / low-CAPE setup: SHERBE ${n0(sherbe, 1)} (≥ 1 flags HSLC severe potential, Sherburn & Parker 2014).`;
                 ov.wind[3] = `${t} Damaging winds possible with any organized convection; the formula's DCAPE/MUCAPE gates are warm-season values.`;
@@ -347,7 +363,11 @@ const MESOCHK = (() => {
             return `<td class="val"><select data-k="${r.input}" title="${r.auto || ""}">${opts.map(o => `<option value="${o}"${cur === o ? " selected" : ""}>${o === "auto" ? `auto (${autos[r.input] || r.val})` : o}</option>`).join("")}</select></td>`;
         };
         const ovBox = (t, o) => `<div class="chk-ov ${LVL[Math.max(o[3] ? 2 : 0, o[1])]}"><div class="chk-ov-t">${t}</div><div>${o[0]}</div>${o[2] ? `<div class="chk-ov-why">${escapeHtml(o[2])}</div>` : ""}${o[3] ? `<div class="chk-ov-ing">⚠ ${escapeHtml(o[3])}</div>` : ""}</div>`;
-        let h = `<div class="chk-head"><div><b>${escapeHtml(P.label)}</b> · ${escapeHtml(P.when || "")}${spcOn ? ` · <span class="chk-src">SPC</span> mesoanalysis values used for ${spcOn} fields (pulled ${zuluStamp(spcPull.t)})` : ""}</div>
+        const se = ov.season;
+        const seasonSel = `<label class="chk-season" title="Warm = the office spreadsheet. Transition/Cool lower the CAPE and DCAPE gates (HSLC literature); shear and SRH gates are unchanged.">Thresholds
+            <select id="chkSeason">${[["auto", `Auto (${se.auto ? se.name.toLowerCase() : SEASONS[seasonOfMonth(month())].name.toLowerCase()}, ${monthName("short")})`], ["warm", "Warm season (spreadsheet)"], ["transition", "Transition season"], ["cool", "Cool season"]]
+                .map(([k, l]) => `<option value="${k}"${seasonPref === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>`;
+        let h = `<div class="chk-head">${seasonSel}<div><b>${escapeHtml(P.label)}</b> · ${escapeHtml(P.when || "")}${spcOn ? ` · <span class="chk-src">SPC</span> mesoanalysis values used for ${spcOn} fields (pulled ${zuluStamp(spcPull.t)})` : ""}</div>
             <div class="chk-actions"><button id="chkSpc" title="Pull SPC's own mesoanalysis values for this point (current hour) — what the spreadsheet's RAP Data tab used">Use SPC mesoanalysis (now)</button>
             <button id="chkCopy" title="Copy a text summary for the event log">Copy summary</button><button id="chkCsv">Download CSV</button><button id="chkReset" title="Clear your manual answers">Reset answers</button></div></div>
             <div class="chk-ovrow">${ovBox("Hail", ov.hail)}${ovBox("Wind", ov.wind)}${ovBox("Tornado", ov.tor)}${ovBox("Flash flood", ov.ff)}</div>
@@ -363,6 +383,7 @@ const MESOCHK = (() => {
         h += `</div><div class="pp-note">Thresholds and wording are from the office's Mesoanalysis Parameters Workspace. Values are computed from the loaded profile with SPC/SHARPpy definitions; “auto” answers can be overridden and are remembered in this browser. NST is approximate (sounding has no surface vorticity).</div>`;
         box.innerHTML = h;
         box.querySelectorAll("[data-k]").forEach(e => e.addEventListener("change", () => { inp[e.dataset.k] = e.value; saveInp(); render(box, P, A, onChange); }));
+        $("chkSeason").onchange = (e) => { seasonPref = e.target.value; try { localStorage.setItem("spcMesoChkSeason", seasonPref); } catch (x) { /* ignore */ } render(box, P, A, onChange); };
         $("chkReset").onclick = () => { inp = {}; saveInp(); render(box, P, A, onChange); };
         $("chkCopy").onclick = () => { const t = textSummary(P, S, ov); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => msg("Summary copied."), () => { msg("Copy blocked by the browser — text shown below."); $("chkMsg").innerHTML += `<pre class="chk-pre">${escapeHtml(t)}</pre>`; }); };
         $("chkCsv").onclick = () => downloadCsv(P, S, ov);
@@ -376,6 +397,7 @@ const MESOCHK = (() => {
     function textSummary(P, S, ov) {
         const L = [`MESOANALYSIS CHECKLIST — ${P.label} — ${P.when || ""}`, `Generated ${new Date().toISOString().slice(0, 16)}Z`, "",
             `OVERALL: Hail: ${ov.hail[0]} | Wind: ${ov.wind[0]} | Tornado: ${ov.tor[0]} | Flash flood: ${ov.ff[0]}`,
+            `THRESHOLDS: ${ov.season ? ov.season.name + (ov.season.auto ? " (auto by month)" : " (chosen)") : "Warm season"}`,
             ...["tor", "wind"].filter(k => ov[k][3]).map(k => `NOTE (${k === "tor" ? "Tornado" : "Wind"}): ${ov[k][3]}`)];
         S.forEach(sec => { L.push("", `== ${sec.title.toUpperCase()} ==`); sec.groups.forEach(([g, rows]) => { L.push(`-- ${g}`); rows.forEach(r => L.push(`${r.label}: ${r.val}${r.txt ? ` — ${r.txt}` : ""}`)); }); });
         return L.join("\n");

@@ -100,6 +100,7 @@ export function derive(G, cfg, refcList, cond, windows, params = {}, doys = []) 
         if (cond.ff) { const c = cond.ff[h], a = new Float32Array(G.npts); for (let i = 0; i < G.npts; i++) a[i] = cov[h][i] * (isFinite(c[i]) ? c[i] : 0); o.ff = a; }
         return o;
     });
+    const P = (n, h, i) => { const a = params[n] && params[n][h]; const v = a ? a[i] : NaN; return isFinite(v) ? v : 0; };
     const periods = windows.map(idx => {
         const kind = idx.length <= 6 ? "p4" : "day", o = {};
         [...HZ, "any"].forEach(hz => {
@@ -107,9 +108,46 @@ export function derive(G, cfg, refcList, cond, windows, params = {}, doys = []) 
             const c = curveOf(hz, kind); o[hz] = m.map(v => sat(c, v));
         });
         if (cond.ff) { const m = new Float32Array(G.npts); idx.forEach(h => { const a = hours[h].ff; for (let i = 0; i < G.npts; i++) if (a[i] > m[i]) m[i] = a[i]; }); o.ff = m; }
+        if (params.stpe) HZ.forEach(hz => { o["cig_" + hz] = cig(G, hz, o[hz], idx, cov, P); });
         return o;
     });
     return { hours, periods, noRefc: refcList.every(r => !r || !r.some(v => isFinite(v))) };
+}
+
+// Conditional intensity groups (SPC-style CIG1-3) for a period: the strongest environment in hours with storms nearby,
+// capped by the period probability (SPC draws higher levels only inside higher probabilities), then smoothed into areas.
+//   tornado (reasonable max EF2/EF3/EF4): effective STP ≥ 2 / 3 / 5 (≈ median eff. STP for EF2, EF3, EF4+ tornadoes, Thompson et al. 2012),
+//        or one level lower STP with 0-1 km SRH ≥ 250 / 300 m2/s2
+//   wind (65+ kt / bow-derecho / high-end derecho): DCP ≥ 2, or eff. shear ≥ 50 kt with 0-3 km LR ≥ 6.5, or MBCP ≥ 8 /
+//        DCP ≥ 4 with eff. shear ≥ 35 kt / DCP ≥ 8 with 0-6 km shear ≥ 50 kt  (provisional)
+//   hail (2-3.5 in / > 3.5 in): SHIP ≥ 1 / SHIP ≥ 2.5 with LHP ≥ 8
+export const CIG_RULES = {
+    // strong 0-1 km SRH lifts a level when STP is modest (common with cool-season violent tornadoes, e.g. Mayfield: RAP STP 2-3, SRH1 ~300)
+    tor: { env: (P, h, i) => { const s = P("stpe", h, i), r = P("srh1", h, i);
+        return s >= 5 || (s >= 3 && r >= 300) ? 3 : s >= 3 || (s >= 2 && r >= 250) ? 2 : s >= 2 || (s >= 1.5 && r >= 250) ? 1 : 0; },
+        cap: (p) => p >= 0.15 ? 3 : p >= 0.10 ? 2 : p >= 0.05 ? 1 : 0 },
+    wind: { env: (P, h, i) => { const d = P("dcp", h, i), eb = P("ebwd", h, i), s6 = P("shr6", h, i);
+        return d >= 8 && s6 >= 50 ? 3 : d >= 4 && eb >= 35 ? 2 : d >= 2 || (eb >= 50 && P("lr03", h, i) >= 6.5) || Math.abs(P("mbcp", h, i)) >= 8 ? 1 : 0; },
+        cap: (p) => p >= 0.45 ? 3 : p >= 0.30 ? 2 : p >= 0.15 ? 1 : 0 },
+    hail: { env: (P, h, i) => { const sh = P("ship", h, i); return sh >= 2.5 && P("lhp", h, i) >= 8 ? 2 : sh >= 1 ? 1 : 0; }, cap: (p) => p >= 0.15 ? 2 : p >= 0.05 ? 1 : 0 }
+};
+function cig(G, hz, prob, idx, cov, P) {
+    const rule = CIG_RULES[hz], lev = new Float32Array(G.npts);
+    for (let i = 0; i < G.npts; i++) {
+        const cap = rule.cap(prob[i]); if (!cap) continue;
+        let e1 = 0, e2 = 0;                                  // second-highest hour: needs the environment in ≥ 2 stormy hours
+        idx.forEach(h => { if (cov[h][i] >= 0.2) { const e = rule.env(P, h, i); if (e > e1) { e2 = e1; e1 = e; } else if (e > e2) e2 = e; } });
+        lev[i] = Math.min(cap, idx.length > 1 ? e2 : e1);
+    }
+    const out = new Float32Array(G.npts);                    // smooth each level into areas (≈40 km neighborhood, majority)
+    for (let k = 1; k <= 3; k++) {
+        const ind = new Float32Array(G.npts); let any = false;
+        for (let i = 0; i < G.npts; i++) if (lev[i] >= k) { ind[i] = 1; any = true; }
+        if (!any) break;
+        const m = boxMean(G, ind, 3, 3);
+        for (let i = 0; i < G.npts; i++) if (m[i] >= 0.5 && prob[i] > 0) out[i] = k;
+    }
+    return out;
 }
 
 // The hour windows used for period products: 4-hour blocks, then the whole run

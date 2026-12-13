@@ -407,7 +407,10 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 @media (max-width: 1200px) { .cm-two { grid-template-columns: 1fr; } }
 .cm-map { position:relative; border:1px solid var(--line); border-radius:4px; overflow:hidden; background:#f6f8fa; }
 .cm-map img { display:block; width:100%; aspect-ratio: 980 / 640; object-fit:fill; }
+#cmMapImg { position:relative; z-index:3; pointer-events:none; }
+#cmFill { position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
 .cm-map canvas { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; }
+#cmCv { z-index:4; }
 .cm-legend { justify-content:flex-start; }
 .cm-ro { font-size:12.5px; } .cm-ro table { margin:6px 0 8px; } .cm-ro button { height:30px; }
 .cm-side { font-size:12.5px; }
@@ -432,7 +435,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 .snd-case-banner { background:#fff4d6; border:1px solid #ecd27a; color:#6b5300; font-weight:700; border-radius:4px; padding:4px 8px; margin:6px 0; font-size:12.5px; }
 
 #cmMapImg:not([src]) { visibility: hidden; }
-.cm-map img.radar { position:absolute; inset:0; width:100%; height:100%; opacity:.65; pointer-events:none; }
+.cm-map img.radar { position:absolute; inset:0; width:100%; height:100%; opacity:.6; pointer-events:none; z-index:1; }
 .chk-ov-why { margin-top:3px; font-size:11px; color:#5a6570; }
 .chk-ov-ing { margin-top:4px; font-size:11.5px; color:#8a4b00; font-weight:600; }
 #aboutView { padding: 14px 0 30px; }
@@ -441,6 +444,19 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 .about-doc h3 { font-size: 15px; margin: 16px 0 6px; } .about-doc table { border-collapse: collapse; margin: 8px 0 12px; font-size: 13px; width: 100%; }
 .about-doc th, .about-doc td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; } .about-doc th { background: #f2f5f8; }
 .about-doc code { background: #f2f5f8; padding: 1px 4px; border-radius: 3px; font-size: 12.5px; } .about-doc hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+#sndSkewT { position: relative; }
+.sk-lvl { font: bold 10.5px Arial; } .sk-zone { font: bold 10.5px Arial; fill: #3d4a57; opacity: .8; }
+.sk-tip { position: absolute; z-index: 5; pointer-events: none; background: rgba(255,255,255,.96); border: 1px solid #9aa5b1; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.15); padding: 4px 6px; font: 11.5px Arial; width: 200px; }
+.sk-tip table { border-collapse: collapse; width: 100%; } .sk-tip th { text-align: left; color: #5f6b78; font-weight: normal; padding: 1px 6px 1px 0; white-space: nowrap; } .sk-tip td { text-align: right; font-weight: bold; color: #14243a; white-space: nowrap; }
+.snd-zones { display: flex; gap: 12px; align-items: center; margin: 2px 0 4px; font-size: 12px; color: #3d4a57; } .snd-zones label { display: flex; gap: 4px; align-items: center; cursor: pointer; }
+.hd-swv { font: 11px Arial; }
+.chk-season { float: right; font-size: 12px; color: #3d4a57; display: flex; gap: 6px; align-items: center; } .chk-season select { font-size: 12px; }
+.cig-leg { margin-left: 10px; font-size: 11.5px; color: #3d4a57; display: inline-flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.cig-chip { display: inline-block; width: 18px; height: 12px; border: 1px solid #111; margin-left: 6px; }
+.cig-chip.cig1 { background: repeating-linear-gradient(45deg, #fff 0 4px, #222 4px 5px); border-style: dashed; }
+.cig-chip.cig2 { background: repeating-linear-gradient(45deg, transparent 0 3px, #222 3px 4px), repeating-linear-gradient(-45deg, #fff 0 3px, #222 3px 4px); border-style: dashed; }
+.cig-chip.cig3 { background: repeating-linear-gradient(45deg, transparent 0 2px, #111 2px 3.4px), repeating-linear-gradient(-45deg, #fff 0 2px, #111 2px 3.4px); border-width: 2px; }
+.cm-hind { background:#fff6e0; border-left:3px solid #e0a100; padding:4px 8px; margin-bottom:6px; }
 </style>
 </head>
 <body class="severe-mode">
@@ -452,7 +468,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.1 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.3 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -630,6 +646,10 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
           <button class="time-btn" id="sndTNext" title="Next hour">▶</button>
           <span class="tlabel" id="sndTimeLabel"></span>
         </div>
+        <div class="snd-zones"><span class="lab">Overlays</span>
+          <label title="Environmental temperature −10 to −30 °C"><input type="checkbox" id="sndHGZ"> Hail growth zone</label>
+          <label title="Dendritic growth zone, environmental temperature −12 to −18 °C"><input type="checkbox" id="sndDGZ"> DGZ</label>
+          <span class="cmeta">Always shown: freezing level, −10 °C, −20 °C, PBL top, omega (model profiles). Hover the skew-T for level stats.</span></div>
         <div class="snd-plots">
           <div id="sndSkewT"></div>
           <div><div id="sndHodo"></div><div class="pp-note">Click the hodograph to set a custom storm motion. Dashed cyan = effective inflow layer.</div></div>
@@ -659,7 +679,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
         </div>
         <div class="cm-two">
           <div>
-            <div class="cm-map"><img id="cmMapImg" alt=""><img id="cmRadarImg" class="radar" alt="" style="display:none"><canvas id="cmCv"></canvas></div><div class="cmeta" id="cmRadarNote"></div>
+            <div class="cm-map"><img id="cmRadarImg" class="radar" alt="" style="display:none"><canvas id="cmFill"></canvas><img id="cmMapImg" alt=""><canvas id="cmCv"></canvas></div><div class="cmeta" id="cmRadarNote"></div>
             <div class="legend-row cm-legend" id="cmLegend"></div>
             <div id="cmRepNote" class="cmeta" style="margin-top:4px"></div>
             <div id="cmStatus" class="snd-status"></div>
@@ -705,7 +725,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 </tr>
 <tr>
 <td><strong>Contour Model</strong></td>
-<td>Gridded severe-weather probabilities (any severe, tornado, hail, wind) plus a flash-flood score, built every hour from the latest RAP. It also has saved <strong>past cases</strong> with storm reports, SPC's outlook, radar, and a <strong>Scorecard</strong> that verifies the model against SPC every day.</td>
+<td>Gridded severe-weather probabilities (any severe, tornado, hail, wind) with SPC-style intensity (CIG) hatching, plus a flash-flood score, built every hour from the latest RAP. It also has saved <strong>past cases</strong> (including hindcasts of older events) with storm reports, SPC's outlook, radar, and a <strong>Scorecard</strong> that verifies the model against SPC every day.</td>
 </tr>
 <tr>
 <td><strong>About</strong></td>
@@ -766,9 +786,24 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <td>Long archive</td>
 </tr>
 <tr>
-<td>IEM NEXRAD composite WMS-T (<code>/cgi-bin/wms/nexrad/n0q-t.cgi</code>, layer <code>nexrad-n0q-wmst</code>)</td>
+<td>IEM NEXRAD composite WMS-T (<code>/cgi-bin/wms/nexrad/n0q-t.cgi</code>, layer <code>nexrad-n0q-wmst</code>; <code>n0r-t.cgi</code> / <code>nexrad-n0r-wmst</code> before Feb 2011)</td>
 <td>Radar overlay on past cases and past hours</td>
-<td>Every 5 min since 2011-02-16</td>
+<td>n0q every 5 min since 2011-02-16; n0r (5 dBZ steps) since 1995</td>
+</tr>
+<tr>
+<td>NCEI RUC analyses (<code>model-ruc252anl</code>, 20 km, GRIB1, hourly)</td>
+<td>Hindcast cases from Jan 2005 to Apr 2012 (before the RAP archive)</td>
+<td>2005-01-01 to 2012-05-01</td>
+</tr>
+<tr>
+<td>NCEI North American Regional Reanalysis (<code>model-narr-a-files</code>, grid 221, 32 km, 3-hourly)</td>
+<td>Hindcast cases before 2005</td>
+<td>1979 on</td>
+</tr>
+<tr>
+<td>IEM N0R national radar mosaics (<code>/archive/data/YYYY/MM/DD/GIS/uscomp/n0r_*.png</code>)</td>
+<td>Storm placement for hindcast cases (the old analyses have no reflectivity)</td>
+<td>1995 on</td>
 </tr>
 <tr>
 <td>NWS map services (<code>mapservices.weather.noaa.gov</code>)</td>
@@ -825,6 +860,101 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
   - effective STP ≥ 1 with ESRH ≥ 150 and shear ≥ 39 kt, or
   - an HSLC setup: MLCAPE &lt; 1000, shear ≥ 35 kt and SHERBE ≥ 1.</p>
 <p><strong>SHERBE</strong> (Sherburn &amp; Parker 2014) = (0–3 km lapse rate / 5.2 °C km⁻¹) × (effective bulk shear / 27 m s⁻¹). Values ≥ 1 flag HSLC severe potential. The spreadsheet's verdict text itself is not changed.</p>
+<p><strong>Season thresholds</strong> (the <em>Thresholds</em> menu in the checklist header: <em>Auto</em>, <em>Warm season</em>, <em>Transition</em>, <em>Cool</em>). <strong>Warm season is the spreadsheet exactly.</strong> Auto picks by month: Nov–Feb cool, Mar/Apr/Oct transition, May–Sep warm. The choice is remembered in the browser, and the threat boxes and the copied summary say which set was used. Only the <strong>instability</strong> gates (and the DCAPE gates of the wind sheet) are lowered; shear, helicity, lapse-rate and composite rows keep the spreadsheet's values, because cool-season severe weather is driven by strong shear and forcing, not by CAPE.</p>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Warm (spreadsheet)</th>
+<th>Transition</th>
+<th>Cool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CAPE rows (Quick Meso, hail tri-level, wet microburst SBCAPE)</td>
+<td>as in sheet</td>
+<td>× 0.7</td>
+<td>× 0.4</td>
+</tr>
+<tr>
+<td>DCAPE rows (Quick Meso, QLCS)</td>
+<td>as in sheet</td>
+<td>× 0.75</td>
+<td>× 0.5</td>
+</tr>
+<tr>
+<td>Tornado "High": MLCAPE</td>
+<td>≥ 1500</td>
+<td>≥ 1000</td>
+<td>≥ 500</td>
+</tr>
+<tr>
+<td>Hail "severe": MUCAPE / 700–500 mb lapse rate</td>
+<td>≥ 1000 / ≥ 6.0</td>
+<td>≥ 750 / ≥ 6.0</td>
+<td>≥ 500 / ≥ 5.5</td>
+</tr>
+<tr>
+<td>Wind "QLCS favorable": DCAPE / MUCAPE / effective shear</td>
+<td>≥ 900 / ≥ 2000 / ≥ 20 kt</td>
+<td>≥ 650 / ≥ 1000 / ≥ 30 kt</td>
+<td>≥ 400 / ≥ 250 / ≥ 35 kt</td>
+</tr>
+</tbody>
+</table>
+<p>Where the cool-season numbers come from:
+- <strong>HSLC definition</strong> (Sherburn &amp; Parker 2014; Schneider et al. 2006): SBCAPE ≤ 500 J/kg, MUCAPE ≤ 1000 J/kg and 0–6 km shear ≥ 35 kt. That is where the cool-season wind gates (MUCAPE ≥ 250 with stronger shear) and the higher effective-shear requirement come from.
+- <strong>Weak-CAPE tornadoes</strong> (Guyer &amp; Dean 2010): more than half of tornadoes in their weak-instability sample had MLCAPE under 250 J/kg.
+- <strong>Cool-season significant tornadoes</strong> (Guyer et al. 2006, Gulf Coast states): F2+ environments typically had MLCAPE of roughly 900–1700 J/kg, well below warm-season Plains values. So the cool tornado gate is 500 J/kg (a third of the sheet's 1500) and the transition gate 1000.
+- <strong>Hail</strong> in the cool season is mostly marginal-to-severe with lower freezing levels, so the MUCAPE gate halves and the lapse-rate gate eases to 5.5 °C/km.</p>
+<p>On the Mayfield profile (MLCAPE ~1480, ESRH ~445, effective STP ~3), <em>Warm</em> reads tornado <strong>Low</strong> (1484 &lt; 1500), while <em>Transition</em> and <em>Cool</em> read <strong>High</strong>. <em>Cool</em> also reads "Strong winds from QLCS favorable" (DCAPE 622 ≥ 400). The contour model always uses the warm-season (spreadsheet) gates, because its probability model was fitted on them; its time-of-year terms handle the season instead.</p>
+<h3>3.4 Skew-T overlays, hover readout and omega</h3>
+<ul>
+<li><strong>Always drawn</strong>: the freezing level (0 °C, blue), −10 °C (teal), −20 °C (purple) and the <strong>PBL top</strong> (brown), each labelled in kft AGL. The PBL top is the first level where the virtual potential temperature exceeds the surface value by 0.5 K (a parcel-method mixed-layer depth).</li>
+<li><strong>Toggles</strong> (above the plots): the <strong>hail growth zone</strong> (−10 to −30 °C, green band) and the <strong>dendritic growth zone</strong> (−12 to −18 °C, blue band).</li>
+<li><strong>Hover</strong>: move the mouse over the skew-T for that pressure level's height AGL, temperature, dewpoint, RH, wet-bulb, θe, mixing ratio, wind, omega and the parcel's temperature and buoyancy.</li>
+<li><strong>Omega</strong>: model vertical velocity in µb/s (negative = rising), drawn as bars on the right edge, red for rising and blue for sinking, scaled to the profile's strongest value. BUFKIT supplies OMEG directly. For Open-Meteo profiles, <code>vertical_velocity</code> is converted to µb/s (from Pa/s, or from m/s through ω = −ρgw). RAOBs and VADs have no omega.</li>
+</ul>
+<h3>3.5 Streamwise vorticity (hodograph box and parameter panel)</h3>
+<p>Horizontal vorticity is ω = k × ∂<strong>V</strong>/∂z. The part along the storm-relative inflow, ω_s = ω · (<strong>V</strong> − <strong>C</strong>) / |<strong>V</strong> − <strong>C</strong>|, is the streamwise vorticity that a storm's updraft tilts into rotation. It is computed every 10 m from the interpolated wind profile, using the storm motion selected for the hodograph (Bunkers right by default, left, mean wind or custom), so it changes when you change the motion. Shown for <strong>0–500 m</strong> and <strong>0–1 km</strong>: the layer-mean ω_s and the <strong>streamwiseness</strong> (Σω_s / Σ|ω|: ≥ 80% highly streamwise, 50–80% mostly, &lt; 50% crosswise-dominated).</p>
+<table>
+<thead>
+<tr>
+<th>Tier (0–500 m mean ω_s)</th>
+<th>s⁻¹</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Weak</td>
+<td>&lt; 0.010</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Marginal</td>
+<td>0.010–0.015</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Favorable</td>
+<td>≥ 0.015</td>
+<td>Goldacker &amp; Parker (2021): low-level updraft and mesocyclone strengthening once 0–500 m streamwise vorticity exceeds ~0.015 s⁻¹ (with 0–500 m SRH ≳ 110 m²/s²)</td>
+</tr>
+<tr>
+<td>Strong</td>
+<td>≥ 0.025</td>
+<td>About the level of the VORTEX2 tornadic composite (Coffer &amp; Parker 2017, 2018; Parker 2014), whose 0–500 m SRH was roughly double the nontornadic composite's. This value is derived from those composites, not quoted from a paper.</td>
+</tr>
+<tr>
+<td>Extreme</td>
+<td>≥ 0.040</td>
+<td>Top of the observed range in strongly forced outbreaks</td>
+</tr>
+</tbody>
+</table>
+<p>As a check, the mean streamwise vorticity times the storm-relative inflow speed times the layer depth is about the layer's SRH.</p>
 <hr />
 <h2>4. Contour Model</h2>
 <h3>4.1 Pipeline (GitHub Actions, every hour at :50)</h3>
@@ -910,7 +1040,74 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 </table>
 <p><strong>"If storms form"</strong> shows the hourly probability with coverage set to 100%. <strong>"If a supercell forms"</strong> maps SPC's conditional table (the SHARPpy/SPC sounding inset, from Thompson et al. 2012): the chance of an EF2+ tornado given a right-moving supercell, by effective-STP band (6% below 0.1 … 25% for 2–4, 32% for 4–6 … 58% above 10). It is shown where STP ≥ 0.5, and it is the closest thing to "how dangerous is this environment" for a tornado day. <strong>Smoothing</strong>: the checklist fields are smoothed with a 30 km Gaussian before use; coverage is already a 100 km neighborhood mean.</p>
 <p>Hourly numbers are naturally small, because a report near one point within one particular hour is rare. Compare <strong>period</strong> maps with SPC's outlook, not hourly ones.</p>
-<h3>4.5 Flash flood score</h3>
+<h3>4.5 Conditional intensity groups (CIG hatching)</h3>
+<p>SPC replaced its "significant severe" (SIGN) hatching with <strong>Conditional Intensity Groups</strong> on March 2, 2026. A CIG says how intense the hazard could reasonably get <em>if</em> it occurs; the probability contours still say how likely it is. The definitions:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>CIG1</th>
+<th>CIG2</th>
+<th>CIG3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tornado</td>
+<td>reasonable maximum EF2</td>
+<td>EF3</td>
+<td>EF4+</td>
+</tr>
+<tr>
+<td>Wind</td>
+<td>peak gusts 65+ kt (74+ mph)</td>
+<td>bow echo or derecho possible</td>
+<td>high-end derecho</td>
+</tr>
+<tr>
+<td>Hail</td>
+<td>2–3.5 in</td>
+<td>&gt; 3.5 in</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>On SPC's outlook</strong> (case product <em>SPC 1300Z outlook</em>), SPC's own CIG1/2/3 areas are hatched, and on cases before March 2026 the old SIGN area is hatched and labelled as such.</p>
+<p><strong>On the model's period maps</strong> (4-hour and whole-day tornado, wind and hail), the model draws its own CIG areas. For each point, the hours with storms nearby (coverage ≥ 20%) are checked against the rules below. The level is the <strong>second-highest</strong> hour's level, so it takes at least two stormy hours, and it is capped by the period probability the way SPC caps it (tornado CIG1/2/3 need 5/10/15%; wind 15/30/45%; hail 5/15%). It is then smoothed into areas (about 40 km, majority of points).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>CIG1</th>
+<th>CIG2</th>
+<th>CIG3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tornado</td>
+<td>effective STP ≥ 2, or STP ≥ 1.5 with 0–1 km SRH ≥ 250</td>
+<td>STP ≥ 3, or STP ≥ 2 with SRH ≥ 250</td>
+<td>STP ≥ 5, or STP ≥ 3 with SRH ≥ 300</td>
+</tr>
+<tr>
+<td>Wind</td>
+<td>DCP ≥ 2, or effective shear ≥ 50 kt with 0–3 km lapse rate ≥ 6.5, or |MBCP| ≥ 8</td>
+<td>DCP ≥ 4 with effective shear ≥ 35 kt</td>
+<td>DCP ≥ 8 with 0–6 km shear ≥ 50 kt</td>
+</tr>
+<tr>
+<td>Hail</td>
+<td>SHIP ≥ 1</td>
+<td>SHIP ≥ 2.5 with LHP ≥ 8</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>The STP steps are close to the median effective STP of EF2, EF3 and EF4+ tornadoes in Thompson et al. (2012). The SRH alternative exists because cool-season violent tornadoes often come with modest STP and very strong low-level shear: along the Mayfield track the RAP had STP 2–3.7 with 0–1 km SRH 280–350. These rules are <strong>provisional</strong>: they have not yet been fitted to report magnitudes the way the probabilities were. The point readout lists the CIG at the clicked point for period maps.</p>
+<p><strong>Hatching</strong>: CIG1 single diagonal lines with a dashed outline; CIG2 cross-hatching; CIG3 denser, darker cross-hatching with a solid outline. Each level is hatched only in its own band, so patterns do not pile up.</p>
+<p><strong>Map layering</strong>: radar at the bottom, then the probability fills as <strong>one</strong> semi-transparent layer (nested contours no longer stack into opaque blocks), then the state, county and CWA lines and labels, then the contour outlines, hatching, reports and the clicked point on top.</p>
+<h3>4.6 Flash flood score</h3>
 <p>A <strong>checklist score, not a calibrated probability</strong>. It is the weighted mean of the share of favorable rows in the Flash Flood sheet's Section 1 (precipitation efficiency: PW against the monthly climatology, warm-cloud depth, CAPE shape, NCAPE, low and mid-level RH; weight 60%) and Section 2 (slow storm motion from the cloud-layer mean wind and the Corfidi vectors; 40%). Section 3 needs FFG, AWIPS and local knowledge, and is left out.
 - <strong>Products</strong>: the score × storm coverage, and the score "if storms form".
 - <strong>Periods</strong>: show the worst hour.
@@ -973,6 +1170,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <li><strong>Small sample.</strong> Eleven days is enough for broad calibration, not fine detail. Expect it to keep improving as cases are added.</li>
 <li><strong>RAP-only.</strong> The model sees one RAP run. Convective mode, timing errors and mesoscale boundaries the RAP misses are invisible to it.</li>
 <li><strong>Coverage depends on RAP reflectivity.</strong> If the RAP has no storms, probabilities are low no matter how good the environment is. The "if storms form" products show the environment alone.</li>
+<li><strong>Hindcast cases</strong> (before 2012, see 6) are excluded from fitting: they use analyses and observed radar, so they are not forecasts.</li>
 </ul>
 <h3>5.3 Scorecard (daily, automatic)</h3>
 <p>Each day the model's 13Z–12Z forecast (09Z RAP) and SPC's 1300Z Day 1 are scored against <strong>practically perfect</strong> fields (Hitchens et al. 2013 method: reports on an ~80 km grid smoothed with a σ = 120 km Gaussian, approximately the chance of a report within 25 mi). The Scorecard shows:
@@ -996,6 +1194,12 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <li><strong>Radar</strong> (checkbox): the NEXRAD base-reflectivity composite from IEM's archive at the hour shown, under the contours. Single hours only.</li>
 <li><strong>Click any point</strong>: "Open sounding + checklist here" loads the Soundings tab at that place and case time.</li>
 </ul>
+<p><strong>Hindcast cases (before the RAP archive).</strong> NCEI's RAP archive starts in May 2012, so older events are run from older analyses instead (<code>model/hist_fetch.py</code>; <code>"source"</code> in <code>presets.json</code>, or chosen by date):
+- <strong>2005 to April 2012</strong>: RUC hourly analyses, 20 km (NCEI <code>model-ruc252anl</code>), e.g. Nov 6 2005 (Evansville) and Apr 27 2011.
+- <strong>Before 2005</strong>: the North American Regional Reanalysis, 32 km and 3-hourly, interpolated to hourly in time, e.g. May 3 1999. NARR skips some pressure levels (675, 625 … hPa), which are filled in log-pressure.
+- These models have no simulated reflectivity, so <strong>storms are placed with the observed NEXRAD mosaic</strong> (IEM's N0R composites around each hour; a model grid cell takes the strongest echo in it, and counts as ≥ 35 dBZ only when at least 4 radar pixels are).</p>
+<p>That makes them <strong>hindcasts</strong>: the environment the atmosphere actually had, with storms where they actually were. They are good for studying an event and practising with the checklist, but their scores are not comparable with SPC's forecasts, and they are left out of calibration fitting. The case box marks them as analyses. Winds from all the Lambert-grid models (RAP, RUC, NARR) are rotated from grid-relative to earth-relative.</p>
+<p><strong>Running cases safely.</strong> <code>run_case.sh</code> skips an event that is already saved, and if another run saved a case first it re-applies its own on top and pushes again. <em>Run preset cases</em> runs one at a time; if an older preset run is still going when a new one starts, the new one leaves the calibration days to it.</p>
 <hr />
 <h2>7. Repository layout</h2>
 <table>
@@ -1020,7 +1224,15 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 </tr>
 <tr>
 <td><code>model/rap_fetch.py</code>, <code>build_profiles.py</code></td>
-<td>Download and regrid RAP.</td>
+<td>Download and regrid RAP (and the older RUC/NARR GRIB1 analyses).</td>
+</tr>
+<tr>
+<td><code>model/hist_fetch.py</code></td>
+<td>Downloads RUC or NARR analyses and the radar mosaics for hindcast cases.</td>
+</tr>
+<tr>
+<td><code>model/case_index.py</code>, <code>preset_field.py</code></td>
+<td>Small helpers for <code>run_case.sh</code> (case index entry; reading one preset field).</td>
 </tr>
 <tr>
 <td><code>model/run_model.mjs</code>, <code>model_worker.mjs</code>, <code>lib/</code></td>
@@ -1061,6 +1273,13 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <li>Sherburn, K. D., and M. D. Parker, 2014: Climatology and ingredients of significant severe convection in high-shear, low-CAPE environments (SHERB). <em>Wea. Forecasting.</em></li>
 <li>Hitchens, N. M., H. E. Brooks, and M. P. Kay, 2013: Objective limits on forecasting skill of rare events (practically perfect forecasts). <em>Wea. Forecasting.</em></li>
 <li>SHARPpy (Blumberg et al. 2017) and MetPy: reference implementations for the sounding parameters.</li>
+<li>Schneider, R. S., A. R. Dean, S. J. Weiss, and P. D. Bothwell, 2006: Analysis of estimated environments for 2004 and 2005 severe convective storm reports. <em>23rd Conf. Severe Local Storms.</em> (HSLC definition)</li>
+<li>Guyer, J. L., D. A. Imy, A. Kis, and K. Venable, 2006: Cool season significant (F2–F5) tornadoes in the Gulf Coast states. <em>23rd Conf. Severe Local Storms.</em></li>
+<li>Guyer, J. L., and A. R. Dean, 2010: Tornadoes within weak CAPE environments across the continental United States. <em>25th Conf. Severe Local Storms.</em></li>
+<li>Parker, M. D., 2014: Composite VORTEX2 supercell environments from near-storm soundings. <em>Mon. Wea. Rev.</em></li>
+<li>Coffer, B. E., and M. D. Parker, 2017: Simulated supercells in nontornadic and tornadic VORTEX2 environments. <em>Mon. Wea. Rev.</em>; 2018: Is there a "tipping point" between simulated nontornadic and tornadic supercells in VORTEX2 environments? <em>Mon. Wea. Rev.</em></li>
+<li>Goldacker, N. A., and M. D. Parker, 2021: Low-level updraft intensification in response to environmental wind profiles. <em>J. Atmos. Sci.</em></li>
+<li>Storm Prediction Center, 2026: Conditional Intensity Groups in the convective outlooks (effective March 2, 2026).</li>
 </ul>
 <hr />
 <h2>9. Change log (what was built)</h2>
@@ -1072,6 +1291,11 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <li><strong>Model</strong>: recalibrated (35 dBZ / 100 km storm coverage), then the <strong>ingredients model</strong> fitted to the 11 notable events, with saved cases re-derived on every deploy. Added time-of-year terms (kept per hazard only where they improve leave-one-out skill: tornado for now) and 12 cool-season calibration days.</li>
 <li><strong>Checklist</strong>: failed-condition and HSLC/ingredients notes on the threat boxes.</li>
 <li><strong>Page</strong>: radar overlay for past hours, "if storms form", "EF2+ if a supercell forms" and raw-checklist products, finer hourly color steps, the base map retries automatically, and this About page.</li>
+<li><strong>Dec 13 2026</strong>:</li>
+<li><strong>Soundings</strong>: freezing level, −10 °C, −20 °C and PBL lines; hail-growth and dendritic-growth zone toggles; hover readout for any level; omega; streamwise vorticity (0–500 m and 0–1 km, tiered) in the hodograph and the parameter panel.</li>
+<li><strong>Checklist</strong>: warm / transition / cool threshold sets (Auto by month or chosen), warm = the spreadsheet.</li>
+<li><strong>Contour Model</strong>: map layers reordered so the county and state lines sit on top of the fills; CIG1–3 intensity hatching on the model's period maps and on SPC's outlook (SIGN before March 2026).</li>
+<li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 </ul></div></div>
 
   <!-- ===================== DISCUSSIONS VIEW ===================== -->
@@ -3897,6 +4121,50 @@ const SND = (() => {
         }
         return tot;
     }
+    // Streamwise horizontal vorticity in a layer, relative to a storm motion (all m/s, m).
+    // Horizontal vorticity ω = k × ∂V/∂z = (−∂v/∂z, ∂u/∂z); streamwise part = ω · (V − C)/|V − C|.
+    // Returns the layer means (s⁻¹), the largest streamwise value, and streamwiseness = Σω_s / Σ|ω| (Coffer & Parker 2017; Nixon & Allen 2022).
+    function streamwise(prof, storm, h0, h1, dz = 10) {
+        if (!storm || !prof.hasWind) return null;
+        let sS = 0, sM = 0, n = 0, mx = -Infinity;
+        for (let h = h0; h < h1 - 1e-6; h += dz) {
+            const a = uvAt(prof, h), b = uvAt(prof, Math.min(h + dz, h1));
+            if (!a || !b) continue;
+            const d = Math.min(h + dz, h1) - h; if (d <= 0) continue;
+            const wx = -(b[1] - a[1]) / d, wy = (b[0] - a[0]) / d;
+            const um = (a[0] + b[0]) / 2 - storm[0], vm = (a[1] + b[1]) / 2 - storm[1], sr = Math.hypot(um, vm);
+            if (sr < 0.1) continue;
+            const ws = (wx * um + wy * vm) / sr;
+            sS += ws; sM += Math.hypot(wx, wy); n++; if (ws > mx) mx = ws;
+        }
+        return n ? { ws: sS / n, wh: sM / n, frac: sM > 0 ? sS / sM : null, max: mx, h0, h1 } : null;
+    }
+    // Top of the boundary layer: first level where θv exceeds the surface θv by 0.5 K (parcel method, as in SHARPpy's pbl_top)
+    function pblTop(prof) {
+        if (!prof.hasThermo) return null;
+        const th = (i) => { const t = prof.t[i], td = prof.td[i]; if (!isNum(t)) return null; const w = isNum(td) ? satMix(td, prof.p[i]) : 0; return theta(t, prof.p[i]) * (1 + 0.61 * w); };
+        const t0 = th(0); if (!isNum(t0)) return null;
+        for (let i = 1; i < prof.p.length; i++) {
+            const v = th(i); if (!isNum(v)) continue;
+            if (v > t0 + 0.5) {
+                const v0 = th(i - 1) ?? t0, f = (t0 + 0.5 - v0) / ((v - v0) || 1);
+                const h = prof.h[i - 1] + Math.max(0, Math.min(1, f)) * (prof.h[i] - prof.h[i - 1]);
+                return { h, p: pAtH(prof, h) };
+            }
+        }
+        return null;
+    }
+    // Lowest height above the surface where the environmental temperature falls to tc (°C); null if never
+    function tempLevel(prof, tc) {
+        if (!prof.hasThermo) return null;
+        if (isNum(prof.t[0]) && prof.t[0] <= tc) return { h: 0, p: prof.psfc, atSfc: true };
+        for (let i = 1; i < prof.p.length; i++) {
+            const a = prof.t[i - 1], b = prof.t[i];
+            if (!isNum(a) || !isNum(b)) continue;
+            if (a > tc && b <= tc) { const f = (a - tc) / (a - b); const h = prof.h[i - 1] + f * (prof.h[i] - prof.h[i - 1]); return { h, p: Math.exp(Math.log(prof.p[i - 1]) + f * (Math.log(prof.p[i]) - Math.log(prof.p[i - 1]))) }; }
+        }
+        return null;
+    }
     function criticalAngle(prof, storm) {
         const s = uvAt(prof, 0), t = uvAt(prof, 500);
         if (!s || !t || !storm) return null;
@@ -3999,6 +4267,7 @@ const SND = (() => {
             out.mean06 = layerMean(prof, b, 6000, true);
             out.sr46 = (() => { const m = layerMean(prof, 4000, 6000); return m && storm ? Math.hypot(m[0] - storm[0], m[1] - storm[1]) : null; })();
             out.crit = criticalAngle(prof, storm);
+            if (!opts.fast) { out.swv500 = b < 500 ? streamwise(prof, storm, b, 500) : null; out.swv1 = b < 1000 ? streamwise(prof, storm, b, 1000) : null; }
             if (out.eff && out.mu && out.mu.hel) {
                 out.esrh = srh(prof, out.eff.hbot, out.eff.htop, storm);
                 const top = out.eff.hbot + (out.mu.hel - out.eff.hbot) / 2;
@@ -4375,7 +4644,7 @@ const SND = (() => {
     }
 
     return { makeProfile, analyze, liftParcel, tdFromW, sbParcel, mlParcel, muParcel, effectiveLayer, bunkers, srh, shear, layerMean,
-        uvAt, atP, atH, hAtP, pAtH, grid, theta, thetaE, satMix, satVap, virtK, wetBulb, moistLift, lclTemp, tdFromRH,
+        uvAt, atP, atH, hAtP, pAtH, grid, streamwise, pblTop, tempLevel, theta, thetaE, satMix, satVap, virtK, wetBulb, moistLift, lclTemp, tdFromRH,
         lapseRate, precipWater, dcape, layerMeanP, heatIndexF, parseVWP, parseBufkit, vwpProfile, stdPressure, KT, ZK, KAPPA, Rd, Cp, EPS, isNum };
 })();
 if (typeof module !== "undefined") module.exports = SND;
@@ -4493,18 +4762,33 @@ const MESOCHK = (() => {
     let autos = {};
     const yn = (key, auto) => { autos[key] = auto ? "yes" : "no"; const v = inp[key]; return v === "yes" ? true : v === "no" ? false : auto; };
     let monthOverride = null;
+    // Seasonal thresholds. Warm = the office spreadsheet, unchanged. Transition and cool lower the instability gates
+    // (CAPE, DCAPE), keeping the shear/SRH gates, following cool-season / high-shear-low-CAPE work: HSLC = SBCAPE ≤ 500,
+    // MUCAPE ≤ 1000, 0-6 km shear ≥ 35 kt (Sherburn & Parker 2014); most weak-CAPE tornadoes have MLCAPE ≤ 500
+    // (Guyer & Dean 2010); cool-season Gulf Coast F2+ tornadoes typically MLCAPE ~900-1700 (Guyer et al. 2006).
+    // capeF/dcapeF scale the CAPE-category rows; the other values are the overall-formula and key-row gates.
+    const SEASONS = {
+        warm: { name: "Warm season", capeF: 1, dcapeF: 1, torMl: 1500, hailMu: 1000, hailLr: 6.0, windDcape: 900, windMu: 2000, windEb: 20 },
+        transition: { name: "Transition season", capeF: 0.7, dcapeF: 0.75, torMl: 1000, hailMu: 750, hailLr: 6.0, windDcape: 650, windMu: 1000, windEb: 30 },
+        cool: { name: "Cool season", capeF: 0.4, dcapeF: 0.5, torMl: 500, hailMu: 500, hailLr: 5.5, windDcape: 400, windMu: 250, windEb: 35 }
+    };
+    const seasonOfMonth = (m) => [11, 12, 1, 2].includes(m) ? "cool" : [3, 4, 10].includes(m) ? "transition" : "warm";
+    let seasonPref = "auto";
+    try { seasonPref = localStorage.getItem("spcMesoChkSeason") || "auto"; } catch (e) { /* ignore */ }
     const month = () => monthOverride || new Date().getUTCMonth() + 1;
     const monthName = (f) => new Date(Date.UTC(2000, month() - 1, 15)).toLocaleString("en-US", { month: f, timeZone: "UTC" });
 
     function build(P, A, opts = {}) {
         autos = {};
         monthOverride = opts.month || null;
+        const sPick = opts.season || seasonPref, sKey = sPick !== "auto" && SEASONS[sPick] ? sPick : seasonOfMonth(month()), SE = SEASONS[sKey];
         const v = values(P, A);
         const S = [];
         const row = (label, key, val, txt, level, extra = {}) => ({ label, key, val, txt, level, src: v.src[key] || "", ...extra });
 
         // ===== QUICK MESOANALYSIS =====
-        const qmCape = (x) => !isNum(x) ? ["—", -1] : x >= 2000 ? ["Strongly unstable", 3] : x >= 1000 ? ["Moderately unstable", 2] : x >= 500 ? ["Marginally unstable", 1] : x >= 250 ? ["Limited instability", 0] : ["Stable", 0];
+        const cF = SE.capeF, dF = SE.dcapeF;
+        const qmCape = (x) => !isNum(x) ? ["—", -1] : x >= 2000 * cF ? ["Strongly unstable", 3] : x >= 1000 * cF ? ["Moderately unstable", 2] : x >= 500 * cF ? ["Marginally unstable", 1] : x >= 250 * cF ? ["Limited instability", 0] : ["Stable", 0];
         const pwQ = (() => { const t = PW_QM[month()], x = v.pw; if (!isNum(x) || x === 0) return ["—", -1]; return x >= t[0] ? ["Above 97.5th percentile", 3] : x >= t[1] ? ["Above 90th percentile", 2] : x >= t[2] ? ["Above 75th percentile", 1] : x >= t[3] ? ["Near normal", 0] : ["Below normal", 0]; })();
         const fzlQ = (() => { const x = v.fzl; if (!isNum(x) || x === 0) return ["None", -1]; const r = QM_FZL.find(([a]) => x >= a); return [`Severe indicated with 50dBZ core at or above ${r[1]} ft AGL`, 1]; })();
         const sp = (s, kind) => !isNum(s) ? "" : kind === "qlcs" ? (s >= 50 ? "Cold pool driven QLCS likely" : s >= 35 ? "Cold pool driven QLCS possible" : s >= 20 ? "Moderate storm motion" : s > 0 ? "Slow storm motion" : "")
@@ -4512,7 +4796,7 @@ const MESOCHK = (() => {
         S.push({ id: "qm", title: "Quick Mesoanalysis", groups: [
             ["Thermodynamics", [
                 row("SBCAPE (J/kg)", "sbcape", n(v.sbcape), ...qmCape(v.sbcape)), row("MLCAPE (J/kg)", "mlcape", n(v.mlcape), ...qmCape(v.mlcape)), row("MUCAPE (J/kg)", "mucape", n(v.mucape), ...qmCape(v.mucape)),
-                row("DCAPE (J/kg)", "dcape", n(v.dcape), ...(!isNum(v.dcape) ? ["—", -1] : v.dcape >= 1000 ? ["Strong downdrafts very likely", 3] : v.dcape >= 800 ? ["Strong downdrafts likely", 2] : v.dcape >= 600 ? ["Strong downdrafts possible", 1] : v.dcape >= 400 ? ["Limited downdraft strength", 0] : v.dcape > 0 ? ["Low downdraft strength", 0] : ["Stable", 0])),
+                row("DCAPE (J/kg)", "dcape", n(v.dcape), ...(!isNum(v.dcape) ? ["—", -1] : v.dcape >= 1000 * dF ? ["Strong downdrafts very likely", 3] : v.dcape >= 800 * dF ? ["Strong downdrafts likely", 2] : v.dcape >= 600 * dF ? ["Strong downdrafts possible", 1] : v.dcape >= 400 * dF ? ["Limited downdraft strength", 0] : v.dcape > 0 ? ["Low downdraft strength", 0] : ["Stable", 0])),
                 row("MLLCL (m)", "mllcl", n(v.mllcl), ...(!isNum(v.mllcl) ? ["—", -1] : v.mllcl >= 2000 ? ["Low boundary layer RH, tornadogenesis not favorable", 0] : v.mllcl >= 1250 ? ["Low boundary layer RH, tornadogenesis moderately favorable in well sheared environment", 1] : v.mllcl >= 750 ? ["High boundary layer RH, tornadogenesis moderately favorable in well sheared environment", 2] : ["High boundary layer RH, tornadogenesis highly favored in well sheared environment", 3])),
                 row("700-500 mb Lapse Rate (C/km)", "lr75", n(v.lr75, 1), ...(!isNum(v.lr75) ? ["—", -1] : v.lr75 >= 8 ? ["Strongly unstable, large hail likely", 3] : v.lr75 >= 7 ? ["Moderately unstable, large hail possible", 2] : v.lr75 >= 5.5 ? ["Limited instability, large hail unlikely", 0] : ["Stable", 0])),
                 row("0-3 km Lapse Rate (C/km)", "lr03", n(v.lr03, 1), ...(!isNum(v.lr03) ? ["—", -1] : v.lr03 >= 8 ? ["Strongly unstable in low levels, deep mixing and weakening CIN", 3] : v.lr03 >= 7 ? ["Moderately unstable in low levels, mixing increasing and CIN weakening", 2] : v.lr03 >= 5.5 ? ["Limited instability in low levels, CIN likely present", 0] : ["Stable in low levels, CIN likely present", 0])),
@@ -4555,7 +4839,7 @@ const MESOCHK = (() => {
             row("Equilibrium Level ft (MU)", "elft", comma(v.elft), "Storm-top reference", -1)
         ]], ["Critical thresholds", [
             row("Large Hail Parameter (LHP)", "lhp", n(v.lhp, 1), ...hailSz(!isNum(v.lhp) ? 0 : v.lhp >= 8 ? 3 : v.lhp >= 5 ? 2 : v.lhp >= 4 ? 1 : 0)),
-            row("Most Unstable CAPE (MUCAPE)", "mucape", n(v.mucape), ...hailSz(tri(v.mucape, 1600, 1850, 3000) || 0)),
+            row("Most Unstable CAPE (MUCAPE)", "mucape", n(v.mucape), ...hailSz(tri(v.mucape, 1600 * cF, 1850 * cF, 3000 * cF) || 0)),
             row("Effective Bulk Shear (EBWD) kt", "ebwd", n(v.ebwd), ...hailSz(tri(v.ebwd, 30, 40, 46) || 0)),
             row("Significant Hail Parameter (SHIP)", "ship", n(v.ship, 1), isNum(v.ship) && v.ship > 1 ? "A SHIP value greater than 1 is indicative of a greater potential for significant hail" : "", isNum(v.ship) && v.ship > 1 ? 2 : 0),
             row("700-500 mb Lapse Rate", "lr75", n(v.lr75, 1), ...hailSz(!isNum(v.lr75) ? 0 : v.lr75 >= 7 ? 3 : v.lr75 >= 6.5 ? 2 : 0))
@@ -4569,8 +4853,8 @@ const MESOCHK = (() => {
             ["Wet microburst", [
                 row("Microburst Composite (MBCP)", "mbcp", n(mb), ...(!isNum(mb) ? ["—", -1] : mb >= 9 ? ["Microbursts are Likely", 3] : mb >= 5 ? ["Chance of a Microburst", 2] : mb >= 3 ? ["Slight Chance of a Microburst", 1] : ["Microbursts Unlikely", 0])),
                 row("0-3 km Max Theta-e Difference (K)", "tediff", n(v.tediff), ...fav(isNum(v.tediff) ? v.tediff > 25 : null)),
-                row("Surface Based CAPE (SBCAPE)", "sbcape", n(v.sbcape), ...fav(isNum(v.sbcape) ? v.sbcape >= 3100 : null)),
-                row("Downdraft CAPE (DCAPE)", "dcape", n(v.dcape), ...fav(isNum(v.dcape) ? v.dcape >= 900 : null)),
+                row("Surface Based CAPE (SBCAPE)", "sbcape", n(v.sbcape), ...fav(isNum(v.sbcape) ? v.sbcape >= 3100 * cF : null)),
+                row("Downdraft CAPE (DCAPE)", "dcape", n(v.dcape), ...fav(isNum(v.dcape) ? v.dcape >= SE.windDcape : null)),
                 row("Precipitable Water (PW) in", "pw", n(v.pw, 2), ...fav(isNum(v.pw) ? v.pw >= 1.5 : null)),
                 row("0-3 km Lapse Rate", "lr03", n(v.lr03, 1), ...fav(isNum(v.lr03) ? v.lr03 >= 8.4 : null))
             ]],
@@ -4583,10 +4867,10 @@ const MESOCHK = (() => {
             ]],
             ["QLCS / derecho / cold-pool driven", [
                 row("Derecho Composite Parameter (DCP)", "dcp", n(v.dcp, 1), ...fav(isNum(v.dcp) ? v.dcp >= 2 : null)),
-                row("Downdraft CAPE (DCAPE)", "dcape", n(v.dcape), ...fav(isNum(v.dcape) ? v.dcape >= 980 : null)),
+                row("Downdraft CAPE (DCAPE)", "dcape", n(v.dcape), ...fav(isNum(v.dcape) ? v.dcape >= 980 * dF : null)),
                 row("0-6 km Mean Wind kt", "mean06", n(v.mean06), ...fav(isNum(v.mean06) ? v.mean06 >= 16 : null)),
-                row("Most Unstable CAPE (MUCAPE)", "mucape", n(v.mucape), ...fav(isNum(v.mucape) ? v.mucape >= 2000 : null)),
-                row("Effective Bulk Shear (EBWD) kt", "ebwd", n(v.ebwd), ...fav(isNum(v.ebwd) ? v.ebwd >= 20 : null))
+                row("Most Unstable CAPE (MUCAPE)", "mucape", n(v.mucape), ...fav(isNum(v.mucape) ? v.mucape >= SE.windMu : null)),
+                row("Effective Bulk Shear (EBWD) kt", "ebwd", n(v.ebwd), ...fav(isNum(v.ebwd) ? v.ebwd >= SE.windEb : null))
             ]]
         ] });
 
@@ -4608,7 +4892,7 @@ const MESOCHK = (() => {
                 row("Effective Bulk Shear (EBWD) kt", "ebwd", n(v.ebwd), ...fav(isNum(v.ebwd) ? v.ebwd >= 40 : null)),
                 row("Effective SRH (ESRH)", "esrh", n(v.esrh), ...esrhTxt),
                 row("100 mb Mean Parcel LCL (MLLCL) m", "mllcl", n(v.mllcl), ...fav(isNum(v.mllcl) ? v.mllcl < 1000 : null)),
-                row("100 mb Mean Parcel CAPE (MLCAPE)", "mlcape", n(v.mlcape), ...fav(isNum(v.mlcape) ? v.mlcape >= 1500 : null)),
+                row("100 mb Mean Parcel CAPE (MLCAPE)", "mlcape", n(v.mlcape), ...fav(isNum(v.mlcape) ? v.mlcape >= SE.torMl : null)),
                 row("100 mb Mean Parcel CIN (MLCIN)", "mlcin", n(v.mlcin), ...fav(isNum(v.mlcin) ? v.mlcin > -50 : null))
             ]],
             ["QLCS / cold-pool driven", [
@@ -4672,16 +4956,17 @@ const MESOCHK = (() => {
 
         // ===== OVERALL THREATS (Quick Mesoanalysis K22-K24) =====
         const ov = {};
+        ov.season = { key: sKey, auto: sPick === "auto", ...SE };
         if (!isNum(v.sbcape) || v.sbcape < 50) { ov.hail = ov.wind = ov.tor = ["None", 0]; }
         else {
             const sh = v.ship, eb = v.ebwd, lr = v.lr75, mu = v.mucape;
             ov.hail = sh > 8 && eb >= 46 && lr >= 7 && mu >= 3000 ? ["Environment supportive of giant (>4 inch) hail", 3]
                 : sh > 1 && eb >= 39 && lr >= 6.5 && mu >= 1850 ? ["Environment supportive of significant (>2 inch) hail", 3]
-                : sh > 0 && eb >= 29 && lr >= 6 && mu >= 1000 ? ["Environment supportive of severe (>1 inch) hail", 2] : ["Any hail would most likely be sub-severe", 0];
+                : sh > 0 && eb >= 29 && lr >= SE.hailLr && mu >= SE.hailMu ? ["Environment supportive of severe (>1 inch) hail", 2] : ["Any hail would most likely be sub-severe", 0];
             const m83 = v.m850300 ? v.m850300.spd : null;
-            ov.wind = v.dcape >= 900 && eb >= 20 && m83 >= 35 && mu >= 2000 ? ["Strong winds from cold-pool driven QLCS favorable", 3]
+            ov.wind = v.dcape >= SE.windDcape && eb >= SE.windEb && m83 >= 35 && mu >= SE.windMu ? [sKey === "warm" ? "Strong winds from cold-pool driven QLCS favorable" : "Strong winds from QLCS favorable", 3]
                 : Math.abs(v.mbcp || 0) >= 5 && eb <= 20 && v.pw >= 1.5 && v.sbcape >= 3000 && v.dcape >= 900 ? ["High wet microburst downdraft potential", 3] : ["Overall low damaging wind potential", 0];
-            ov.tor = v.stpe > 1 && eb >= 39 && v.esrh >= 150 && v.mlcape >= 1500 ? ["High mesocyclonic tornado threat", 3] : ["Low mesocyclonic tornado threat", 0];
+            ov.tor = v.stpe > 1 && eb >= 39 && v.esrh >= 150 && v.mlcape >= SE.torMl ? ["High mesocyclonic tornado threat", 3] : ["Low mesocyclonic tornado threat", 0];
         }
         ov.ff = [`Precip. efficiency ${pe}/5 · ${motion.toLowerCase()} storm motion`, pe >= 4 && motion === "Slow" ? 3 : pe >= 3 ? 2 : 0];
         // Why the spreadsheet's formula (K22-K24) landed where it did, plus an ingredients note when its warm-season gates
@@ -4689,19 +4974,19 @@ const MESOCHK = (() => {
         if (isNum(v.sbcape) && v.sbcape >= 50) {
             const n0 = (x, d = 0) => isNum(x) ? x.toFixed(d) : "—";
             const miss = (L) => L.filter(([ok]) => !ok).map(([, t]) => t);
-            const why = (L) => { const m = miss(L); return m.length ? `Spreadsheet formula not met: ${m.join(", ")}` : ""; };
+            const why = (L) => { const m = miss(L); return m.length ? `${sKey === "warm" ? "Spreadsheet formula" : SE.name + " thresholds"} not met: ${m.join(", ")}` : ""; };
             const m83 = v.m850300 ? v.m850300.spd : null;
             if (ov.tor[1] === 0) ov.tor[2] = why([[v.stpe > 1, `eff. STP ${n0(v.stpe, 1)} (needs > 1)`], [v.ebwd >= 39, `eff. shear ${n0(v.ebwd)} kt (needs ≥ 39)`],
-                [v.esrh >= 150, `ESRH ${n0(v.esrh)} m²/s² (needs ≥ 150)`], [v.mlcape >= 1500, `MLCAPE ${n0(v.mlcape)} J/kg (needs ≥ 1500)`]]);
+                [v.esrh >= 150, `ESRH ${n0(v.esrh)} m²/s² (needs ≥ 150)`], [v.mlcape >= SE.torMl, `MLCAPE ${n0(v.mlcape)} J/kg (needs ≥ ${SE.torMl})`]]);
             if (ov.hail[1] === 0) ov.hail[2] = why([[v.ship > 0, `SHIP ${n0(v.ship, 1)} (needs > 0)`], [v.ebwd >= 29, `eff. shear ${n0(v.ebwd)} kt (needs ≥ 29)`],
-                [v.lr75 >= 6, `700-500 mb lapse rate ${n0(v.lr75, 1)} °C/km (needs ≥ 6)`], [v.mucape >= 1000, `MUCAPE ${n0(v.mucape)} J/kg (needs ≥ 1000)`]]);
-            if (ov.wind[1] === 0) ov.wind[2] = why([[v.dcape >= 900, `DCAPE ${n0(v.dcape)} J/kg (needs ≥ 900)`], [v.ebwd >= 20, `eff. shear ${n0(v.ebwd)} kt (needs ≥ 20)`],
-                [m83 >= 35, `850-300 mb mean wind ${n0(m83)} kt (needs ≥ 35)`], [v.mucape >= 2000, `MUCAPE ${n0(v.mucape)} J/kg (needs ≥ 2000)`]]);
+                [v.lr75 >= SE.hailLr, `700-500 mb lapse rate ${n0(v.lr75, 1)} °C/km (needs ≥ ${SE.hailLr})`], [v.mucape >= SE.hailMu, `MUCAPE ${n0(v.mucape)} J/kg (needs ≥ ${SE.hailMu})`]]);
+            if (ov.wind[1] === 0) ov.wind[2] = why([[v.dcape >= SE.windDcape, `DCAPE ${n0(v.dcape)} J/kg (needs ≥ ${SE.windDcape})`], [v.ebwd >= SE.windEb, `eff. shear ${n0(v.ebwd)} kt (needs ≥ ${SE.windEb})`],
+                [m83 >= 35, `850-300 mb mean wind ${n0(m83)} kt (needs ≥ 35)`], [v.mucape >= SE.windMu, `MUCAPE ${n0(v.mucape)} J/kg (needs ≥ ${SE.windMu})`]]);
             // SHERBE (Sherburn & Parker 2014): (0-3 km lapse rate / 5.2) × (effective bulk shear / 27 m/s); ≥ 1 flags HSLC severe potential
             const sherbe = isNum(v.lr03) && isNum(v.ebwd) ? Math.max(0, v.lr03) / 5.2 * (v.ebwd * 0.5144) / 27 : null;
             const hslc = isNum(v.mlcape) && v.mlcape < 1000 && v.ebwd >= 35;
             if (ov.tor[1] === 0 && v.stpe >= 1 && v.esrh >= 150 && v.ebwd >= 39)
-                ov.tor[3] = `Ingredients view: eff. STP ${n0(v.stpe, 1)}, ESRH ${n0(v.esrh)}, eff. shear ${n0(v.ebwd)} kt and LCL ${n0(v.mllcl)} m support tornadic supercells; the formula's MLCAPE ≥ 1500 gate excludes many cool-season tornado days.`;
+                ov.tor[3] = `Ingredients view: eff. STP ${n0(v.stpe, 1)}, ESRH ${n0(v.esrh)}, eff. shear ${n0(v.ebwd)} kt and LCL ${n0(v.mllcl)} m support tornadic supercells${sKey === "warm" ? "; the warm-season MLCAPE ≥ 1500 gate excludes many cool-season tornado days (try the Cool or Transition thresholds)" : ""}.`;
             if (hslc && sherbe >= 1) {
                 const t = `High-shear / low-CAPE setup: SHERBE ${n0(sherbe, 1)} (≥ 1 flags HSLC severe potential, Sherburn & Parker 2014).`;
                 ov.wind[3] = `${t} Damaging winds possible with any organized convection; the formula's DCAPE/MUCAPE gates are warm-season values.`;
@@ -4731,7 +5016,11 @@ const MESOCHK = (() => {
             return `<td class="val"><select data-k="${r.input}" title="${r.auto || ""}">${opts.map(o => `<option value="${o}"${cur === o ? " selected" : ""}>${o === "auto" ? `auto (${autos[r.input] || r.val})` : o}</option>`).join("")}</select></td>`;
         };
         const ovBox = (t, o) => `<div class="chk-ov ${LVL[Math.max(o[3] ? 2 : 0, o[1])]}"><div class="chk-ov-t">${t}</div><div>${o[0]}</div>${o[2] ? `<div class="chk-ov-why">${escapeHtml(o[2])}</div>` : ""}${o[3] ? `<div class="chk-ov-ing">⚠ ${escapeHtml(o[3])}</div>` : ""}</div>`;
-        let h = `<div class="chk-head"><div><b>${escapeHtml(P.label)}</b> · ${escapeHtml(P.when || "")}${spcOn ? ` · <span class="chk-src">SPC</span> mesoanalysis values used for ${spcOn} fields (pulled ${zuluStamp(spcPull.t)})` : ""}</div>
+        const se = ov.season;
+        const seasonSel = `<label class="chk-season" title="Warm = the office spreadsheet. Transition/Cool lower the CAPE and DCAPE gates (HSLC literature); shear and SRH gates are unchanged.">Thresholds
+            <select id="chkSeason">${[["auto", `Auto (${se.auto ? se.name.toLowerCase() : SEASONS[seasonOfMonth(month())].name.toLowerCase()}, ${monthName("short")})`], ["warm", "Warm season (spreadsheet)"], ["transition", "Transition season"], ["cool", "Cool season"]]
+                .map(([k, l]) => `<option value="${k}"${seasonPref === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>`;
+        let h = `<div class="chk-head">${seasonSel}<div><b>${escapeHtml(P.label)}</b> · ${escapeHtml(P.when || "")}${spcOn ? ` · <span class="chk-src">SPC</span> mesoanalysis values used for ${spcOn} fields (pulled ${zuluStamp(spcPull.t)})` : ""}</div>
             <div class="chk-actions"><button id="chkSpc" title="Pull SPC's own mesoanalysis values for this point (current hour) — what the spreadsheet's RAP Data tab used">Use SPC mesoanalysis (now)</button>
             <button id="chkCopy" title="Copy a text summary for the event log">Copy summary</button><button id="chkCsv">Download CSV</button><button id="chkReset" title="Clear your manual answers">Reset answers</button></div></div>
             <div class="chk-ovrow">${ovBox("Hail", ov.hail)}${ovBox("Wind", ov.wind)}${ovBox("Tornado", ov.tor)}${ovBox("Flash flood", ov.ff)}</div>
@@ -4747,6 +5036,7 @@ const MESOCHK = (() => {
         h += `</div><div class="pp-note">Thresholds and wording are from the office's Mesoanalysis Parameters Workspace. Values are computed from the loaded profile with SPC/SHARPpy definitions; “auto” answers can be overridden and are remembered in this browser. NST is approximate (sounding has no surface vorticity).</div>`;
         box.innerHTML = h;
         box.querySelectorAll("[data-k]").forEach(e => e.addEventListener("change", () => { inp[e.dataset.k] = e.value; saveInp(); render(box, P, A, onChange); }));
+        $("chkSeason").onchange = (e) => { seasonPref = e.target.value; try { localStorage.setItem("spcMesoChkSeason", seasonPref); } catch (x) { /* ignore */ } render(box, P, A, onChange); };
         $("chkReset").onclick = () => { inp = {}; saveInp(); render(box, P, A, onChange); };
         $("chkCopy").onclick = () => { const t = textSummary(P, S, ov); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => msg("Summary copied."), () => { msg("Copy blocked by the browser — text shown below."); $("chkMsg").innerHTML += `<pre class="chk-pre">${escapeHtml(t)}</pre>`; }); };
         $("chkCsv").onclick = () => downloadCsv(P, S, ov);
@@ -4760,6 +5050,7 @@ const MESOCHK = (() => {
     function textSummary(P, S, ov) {
         const L = [`MESOANALYSIS CHECKLIST — ${P.label} — ${P.when || ""}`, `Generated ${new Date().toISOString().slice(0, 16)}Z`, "",
             `OVERALL: Hail: ${ov.hail[0]} | Wind: ${ov.wind[0]} | Tornado: ${ov.tor[0]} | Flash flood: ${ov.ff[0]}`,
+            `THRESHOLDS: ${ov.season ? ov.season.name + (ov.season.auto ? " (auto by month)" : " (chosen)") : "Warm season"}`,
             ...["tor", "wind"].filter(k => ov[k][3]).map(k => `NOTE (${k === "tor" ? "Tornado" : "Wind"}): ${ov[k][3]}`)];
         S.forEach(sec => { L.push("", `== ${sec.title.toUpperCase()} ==`); sec.groups.forEach(([g, rows]) => { L.push(`-- ${g}`); rows.forEach(r => L.push(`${r.label}: ${r.val}${r.txt ? ` — ${r.txt}` : ""}`)); }); });
         return L.join("\n");
@@ -4852,11 +5143,11 @@ const SNDV = (() => {
 
     const S = {
         point: null, scope: "region", model: "bk:RAP", profiles: [], primary: null,
-        motion: "rm", custom: null, parcel: "ml", nextId: 1, frame: null, mapToken: 0, panel: "spc"
+        motion: "rm", custom: null, parcel: "ml", nextId: 1, frame: null, mapToken: 0, panel: "spc", hgz: false, dgz: false, season: "auto"
     };
     try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || "{}"), { profiles: [], primary: null, custom: null }); } catch (e) { /* ignore */ }
     if (!/^(om|bk):/.test(S.model || "")) S.model = OM_MODELS[S.model] ? "om:" + S.model : "bk:RAP";
-    const save = () => { try { localStorage.setItem(SKEY, JSON.stringify({ point: S.point, scope: S.scope, model: S.model, motion: S.motion === "custom" ? "rm" : S.motion, parcel: S.parcel, panel: S.panel })); } catch (e) { /* ignore */ } };
+    const save = () => { try { localStorage.setItem(SKEY, JSON.stringify({ point: S.point, scope: S.scope, model: S.model, motion: S.motion === "custom" ? "rm" : S.motion, parcel: S.parcel, panel: S.panel, hgz: S.hgz, dgz: S.dgz, season: S.season })); } catch (e) { /* ignore */ } };
 
     // ---------- small helpers ----------
     const el = (tag, attrs = {}, html) => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); if (html !== undefined) e.innerHTML = html; return e; };
@@ -5034,7 +5325,7 @@ const SNDV = (() => {
         const ck = `${key}|${lat.toFixed(2)}|${lon.toFixed(2)}|${caseT ? caseT.getTime() : Math.floor(nowMs() / 1800000)}`;
         if (omCache.has(ck)) return omCache.get(ck);
         const vars = ["temperature_2m", "dew_point_2m", "wind_speed_10m", "wind_direction_10m", "surface_pressure"];
-        OM_LEVELS.forEach(L => vars.push(`temperature_${L}hPa`, `relative_humidity_${L}hPa`, `wind_speed_${L}hPa`, `wind_direction_${L}hPa`, `geopotential_height_${L}hPa`));
+        OM_LEVELS.forEach(L => vars.push(`temperature_${L}hPa`, `relative_humidity_${L}hPa`, `wind_speed_${L}hPa`, `wind_direction_${L}hPa`, `geopotential_height_${L}hPa`, `vertical_velocity_${L}hPa`));
         let saved = null;
         try { saved = localStorage.getItem("sndOmId_" + key); } catch (e) { /* ignore */ }
         const ids = saved ? [saved, ...m.ids.filter(i => i !== saved)] : m.ids;
@@ -5088,7 +5379,10 @@ const SNDV = (() => {
             const g = (n) => (H[`${n}_${L}hPa`] || [])[i];
             const z = g("geopotential_height"), t = g("temperature");
             if (!isNum(psfc) || L >= psfc - 2 || !isNum(z) || !isNum(t) || z <= elev + 5) return;
-            lv.push({ p: L, z, t, td: SND.tdFromRH(t, g("relative_humidity")), wd: g("wind_direction"), ws: g("wind_speed") });
+            // omega in µb/s (negative = rising), from Open-Meteo's vertical velocity (Pa/s or m/s, per hourly_units)
+            let om = g("vertical_velocity"); const unit = ((P.raw.hourly_units || {})[`vertical_velocity_${L}hPa`] || "").toLowerCase();
+            if (isNum(om)) om = /pa/.test(unit) ? om * 10 : -om * (L * 100 / (SND.Rd * (t + SND.ZK))) * 9.81 * 10;
+            lv.push({ p: L, z, t, td: SND.tdFromRH(t, g("relative_humidity")), wd: g("wind_direction"), ws: g("wind_speed"), omeg: isNum(om) ? om : null });
         });
         return SND.makeProfile(lv, { source: "model" });
     }
@@ -5330,6 +5624,15 @@ const SNDV = (() => {
             <defs><clipPath id="skclip"><rect x="${SK.L}" y="${SK.T}" width="${SK.pw}" height="${SK.ph}"/></clipPath></defs>
             <rect x="${SK.L}" y="${SK.T}" width="${SK.pw}" height="${SK.ph}" fill="#fff" stroke="#9aa5b1"/>
             <g clip-path="url(#skclip)">${skewBackground()}`;
+        const P0 = primary(), prof0 = P0 && P0.visible && P0.prof && P0.prof.hasThermo ? P0.prof : null;
+        const zoneBand = (lo, hi, fill, lab) => {                      // shade between two environmental-temperature levels
+            const a = SND.tempLevel(prof0, lo), b = SND.tempLevel(prof0, hi);
+            if (!a || a.atSfc && !b) return "";
+            const y0 = yP(a.p), y1 = b ? yP(b.p) : SK.T;
+            return `<rect x="${SK.L}" y="${y1.toFixed(1)}" width="${SK.pw}" height="${(y0 - y1).toFixed(1)}" fill="${fill}"/><text x="${SK.L + 46}" y="${(y1 + 12).toFixed(1)}" class="sk-zone" text-anchor="start">${lab}</text>`;
+        };
+        if (prof0 && S.hgz) s += zoneBand(-10, -30, "rgba(46,160,67,.11)", "Hail growth zone (−10 to −30 °C)");
+        if (prof0 && S.dgz) s += zoneBand(-12, -18, "rgba(31,119,180,.15)", "DGZ (−12 to −18 °C)");
         // overlays first (thin), primary last
         vis.filter(q => q !== P).forEach(q => {
             const g = SND.grid(q.prof);
@@ -5351,7 +5654,27 @@ const SNDV = (() => {
             s += `<path d="${path(g.p.map((p, i) => [xT(g.t[i], p), yP(p)]))}" stroke="#d62728" stroke-width="2.6" fill="none"/>`;
             s += `<path d="${path(g.p.map((p, i) => [xT(g.td[i], p), yP(p)]))}" stroke="#2ca02c" stroke-width="2.6" fill="none"/>`;
             if (par) s += `<path d="${path(par.pts.map(q => [xT(q.tp - 273.15, q.p), yP(q.p)]))}" stroke="#14243a" stroke-width="1.4" fill="none" stroke-dasharray="6 4"/>`;
+            // level lines: freezing level, −10 °C, −20 °C (environment) and the boundary-layer top
+            const kft = (h) => `${(h * 3.28084 / 1000).toFixed(1)}k ft`;
+            const lvLine = (lv, lab, col, dash) => {
+                if (!lv) return; const y = yP(lv.p).toFixed(1);
+                s += `<path d="M${SK.L},${y}H${SK.L + SK.pw}" stroke="${col}" stroke-width="1.2" stroke-dasharray="${dash}"/>`
+                    + `<text x="${SK.L + SK.pw - 6}" y="${(+y - 3).toFixed(1)}" class="sk-lvl" fill="${col}" text-anchor="end">${lab} ${lv.atSfc ? "sfc" : kft(lv.h)}</text>`;
+            };
+            lvLine(SND.tempLevel(P.prof, 0), "FZL", "#1f5fbf", "7 4");
+            lvLine(SND.tempLevel(P.prof, -10), "−10 °C", "#0f8a8a", "4 4");
+            lvLine(SND.tempLevel(P.prof, -20), "−20 °C", "#7b4fd0", "4 4");
+            const pbl = SND.pblTop(P.prof);
+            if (pbl && pbl.p) s += `<path d="M${SK.L},${yP(pbl.p).toFixed(1)}H${SK.L + SK.pw * 0.55}" stroke="#a0522d" stroke-width="1.4" stroke-dasharray="2 3"/><text x="${SK.L + SK.pw * 0.55 + 4}" y="${(yP(pbl.p) + 4).toFixed(1)}" class="sk-lvl" fill="#a0522d">PBL ${Math.round(pbl.h)} m</text>`;
+            // omega strip (BUFKIT OMEG / Open-Meteo vertical velocity), µb/s: rising (negative) to the left in red, sinking to the right in blue
+            const om = P.prof.omeg || [], okIdx = om.map((o, i) => isNum(o) && P.prof.p[i] >= SK.pt ? i : -1).filter(i => i >= 0);
+            if (okIdx.length >= 3) {
+                const mx = Math.max(2, ...okIdx.map(i => Math.abs(om[i]))), x0 = SK.L + SK.pw - 44, sc = 34 / mx;
+                s += `<path d="M${x0},${SK.T}V${SK.T + SK.ph}" stroke="#c8cdd3" stroke-width="1"/><text x="${x0}" y="${SK.T + 22}" class="sk-lvl" fill="#5f6b78" text-anchor="middle">ω µb/s (±${mx.toFixed(0)})</text>`;
+                okIdx.forEach(i => { const y = yP(P.prof.p[i]), w = -om[i] * sc; s += `<rect x="${(w >= 0 ? x0 - w : x0).toFixed(1)}" y="${(y - 1.6).toFixed(1)}" width="${Math.abs(w).toFixed(1)}" height="3.2" fill="${w >= 0 ? "#d62728" : "#1f77b4"}" opacity=".75"/>`; });
+            }
         }
+        s += `<g id="skHover" style="display:none"><path id="skHoverLine" d="" stroke="#14243a" stroke-width="0.8" stroke-dasharray="3 2"/></g>`;
         s += `</g>`;
         // pressure labels
         [1000, 850, 700, 500, 300, 200, 100].forEach(p => s += `<text x="${SK.L - 5}" y="${(yP(p) + 4).toFixed(1)}" class="sk-lab" text-anchor="end">${p}</text>`);
@@ -5388,7 +5711,41 @@ const SNDV = (() => {
             });
         }
         s += `<text x="${SK.L + SK.pw / 2}" y="${SK.H - 2}" class="sk-lab" text-anchor="middle">°C</text></svg>`;
-        $("sndSkewT").innerHTML = s;
+        $("sndSkewT").innerHTML = s + `<div class="sk-tip" id="skTip" style="display:none"></div>`;
+        wireSkewHover();
+    }
+    // Hover readout: stats at the pressure level under the mouse
+    function wireSkewHover() {
+        const box = $("sndSkewT"), svg = box.querySelector("svg"), tip = $("skTip"), g = $("skHover"), line = $("skHoverLine");
+        if (!svg) return;
+        const hide = () => { tip.style.display = "none"; g.style.display = "none"; };
+        svg.addEventListener("mouseleave", hide);
+        svg.addEventListener("mousemove", (ev) => {
+            const P = primary(); if (!P || !P.prof) return hide();
+            const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * SK.W, y = (ev.clientY - r.top) / r.height * SK.H;
+            if (x < SK.L || x > SK.L + SK.pw || y < SK.T || y > SK.T + SK.ph) return hide();
+            const p = SK.pb / Math.exp((SK.T + SK.ph - y) / SK.ph * Math.log(SK.pb / SK.pt)), prof = P.prof;
+            if (p > prof.psfc + 0.5) return hide();
+            const t = SND.atP(prof, "t", p), td = SND.atP(prof, "td", p), h = SND.hAtP(prof, p), uv = isNum(h) ? SND.uvAt(prof, h) : null;
+            const om = prof.omeg && prof.omeg.some(isNum) ? SND.atP(prof, "omeg", p) : null;
+            const rh = isNum(t) && isNum(td) ? 100 * SND.satVap(td) / SND.satVap(t) : null;
+            const tw = isNum(t) && isNum(td) ? SND.wetBulb(t, td, p) : null, te = isNum(t) && isNum(td) ? SND.thetaE(t, td, p) : null;
+            const w = isNum(td) ? SND.satMix(td, p) * 1000 : null;
+            const A = P.an, par = A && (S.parcel === "fc" ? A.spc && A.spc.fc : A[S.parcel]);
+            let pt = null;
+            if (par && par.pts) { for (let k = 1; k < par.pts.length; k++) { const a = par.pts[k - 1], b = par.pts[k]; if (a.p >= p && b.p <= p) { const f = Math.log(a.p / p) / Math.log(a.p / b.p); pt = a.tp + f * (b.tp - a.tp) - SND.ZK; break; } } }
+            const wd = uv ? dirSpd(kt(uv[0]), kt(uv[1])) : null;
+            const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+            tip.innerHTML = `<table>${row("Pressure", `${p.toFixed(0)} mb`)}${row("Height AGL", isNum(h) ? `${Math.round(h)} m · ${Math.round(h * 3.28084).toLocaleString()} ft` : "—")}
+                ${row("Temp / Dewpt", `${fmt(t, 1)} / ${fmt(td, 1)} °C`)}${row("RH", isNum(rh) ? `${rh.toFixed(0)}%` : "—")}${row("Wet bulb", `${fmt(tw, 1)} °C`)}
+                ${row("θe", isNum(te) ? `${te.toFixed(0)} K` : "—")}${row("Mixing ratio", isNum(w) ? `${w.toFixed(1)} g/kg` : "—")}
+                ${row("Wind", wd ? `${pad3(wd.dir)}° / ${Math.round(wd.spd)} kt` : "—")}${om !== null ? row("Omega", `${om.toFixed(1)} µb/s ${om < -0.5 ? "(rising)" : om > 0.5 ? "(sinking)" : ""}`) : ""}
+                ${pt !== null && isNum(t) ? row(`${S.parcel.toUpperCase()} parcel`, `${pt.toFixed(1)} °C (${pt - t >= 0 ? "+" : ""}${(pt - t).toFixed(1)})`) : ""}</table>`;
+            g.style.display = ""; line.setAttribute("d", `M${SK.L},${y.toFixed(1)}H${SK.L + SK.pw}`);
+            tip.style.display = "block";
+            const bx = box.getBoundingClientRect(), left = ev.clientX - bx.left + 14, top = ev.clientY - bx.top + 10;
+            tip.style.left = `${Math.min(left, bx.width - 215)}px`; tip.style.top = `${Math.min(top, bx.height - 200)}px`;
+        });
     }
 
     // =================================================================
@@ -5431,6 +5788,18 @@ const SNDV = (() => {
             }
             if (st) s += `<circle cx="${X(st[0]).toFixed(1)}" cy="${Y(st[1]).toFixed(1)}" r="6" fill="#b3261e" opacity=".85"/>`;
         }
+        // streamwise vorticity for the selected storm motion
+        if (P && P.visible && P.an && (P.an.swv500 || P.an.swv1)) {
+            const A = P.an, lines = [[`Streamwise vorticity · ${motionName()}`, "#14243a", true]];
+            [["0-500 m", A.swv500], ["0-1 km", A.swv1]].forEach(([nm, v]) => {
+                if (!v) return; const [, tier, col] = swvTier(v.ws);
+                lines.push([`${nm}: ${v.ws.toFixed(3)} s⁻¹ · ${Math.round(100 * v.frac)}% ${tier}`, col, true]);
+            });
+            if (A.swv500) lines.push([`0-500 m: ${swFrac(A.swv500.frac)}${isNum(A.srh500) ? ` · SRH ${Math.round(A.srh500)}` : ""}`, "#5f6b78", false]);
+            let yy = 14;
+            s += `<rect x="4" y="3" width="214" height="${lines.length * 13 + 5}" fill="rgba(255,255,255,.88)" stroke="#d5dae0" rx="3"/>`;
+            lines.forEach(([t, col, b]) => { s += `<text x="9" y="${yy}" class="hd-swv" fill="${col}" font-weight="${b ? "bold" : "normal"}">${t}</text>`; yy += 13; });
+        }
         // legend
         let ly = 16;
         BANDS.forEach(([h0, h1, col]) => { s += `<rect x="${HD.S - 70}" y="${ly - 7}" width="12" height="4" fill="${col}"/><text x="${HD.S - 54}" y="${ly}" class="sk-lab">${h0 / 1000}-${h1 / 1000} km</text>`; ly += 13; });
@@ -5460,6 +5829,13 @@ const SNDV = (() => {
     const SHIP_CLIMO = [["< 2 in", [0.2, 0.3, 0.9, 1.2]], [">= 2 in", [1.1, 1.4, 2.8, 4.0]]];                            // SPC (R. Jewell); low, box, box, high
     const HAZ_COLOR = { "PDS TOR": "#ff00ff", "TOR": "#d00000", "MRGL TOR": "#e05050", "SVR": "#e6a800", "MRGL SVR": "#1a5cff",
         "FLASH FLOOD": "#00a000", "BLIZZARD": "#3fa7d6", "EXCESSIVE HEAT": "#c0392b", "NONE": "#8a96a3" };
+    // Streamwise vorticity tiers, 0-500 m layer mean (s⁻¹). 0.015 s⁻¹ (with 0-500 m SRH ≥ 110 m²/s²) is where simulated
+    // low-level updrafts begin responding strongly (Goldacker & Parker 2021); ~0.025 s⁻¹ matches the tornadic VORTEX2
+    // composite (0-500 m SRH ~160 m²/s², Coffer & Parker 2017/2018) vs ~0.013 s⁻¹ nontornadic.
+    const SWV_TIERS = [[0.040, "Extreme", "#b0129b"], [0.025, "Strong", "#d00000"], [0.015, "Favorable", "#e67e22"], [0.010, "Marginal", "#b8a400"], [-1e9, "Weak", "#7a8794"]];
+    const swvTier = (x) => SWV_TIERS.find(([t]) => isNum(x) && x >= t) || [null, "—", "#7a8794"];
+    const swFrac = (f) => !isNum(f) ? "" : f >= 0.8 ? "highly streamwise" : f >= 0.5 ? "mostly streamwise" : f >= 0 ? "crosswise-dominated" : "anti-streamwise";
+    const motionName = () => ({ rm: "Bunkers right", lm: "Bunkers left", mean: "0-6 km mean wind", custom: "custom motion" })[S.motion] || "storm motion";
     const ftAGL = (m) => isNum(m) ? `${Math.round(m * 3.28084)}'` : "—";
     const mAGL = (m) => isNum(m) ? `${Math.round(m)}m` : "—";
     const vecStr = (v) => v && isNum(v.spd) ? `${pad3(v.dir)}/${Math.round(v.spd)}` : "—";
@@ -5533,6 +5909,7 @@ const SNDV = (() => {
                     <div class="spc-sub">.....Storm Motion Vectors.....</div>
                     <div>Bunkers Right = ${vecStr(X.rm)} kt</div><div>Bunkers Left = ${vecStr(X.lm)} kt</div>
                     <div>Corfidi Downshear = ${vecStr(X.corfidiDown)} kt</div><div>Corfidi Upshear = ${vecStr(X.corfidiUp)} kt</div>
+                    ${A.swv500 || A.swv1 ? `<div class="spc-sub">.....Streamwise Vorticity.....</div>${[["0-500m", A.swv500], ["0-1km", A.swv1]].filter(([, v]) => v).map(([nm, v]) => { const [, tier, col] = swvTier(v.ws); return `<div>${nm} = ${v.ws.toFixed(3)} s⁻¹ (${Math.round(100 * v.frac)}%) <b style="color:${col}">${tier}</b></div>`; }).join("")}` : ""}
                     ${S.motion !== "rm" ? `<div class="spc-note">SRH/SRW use: ${S.motion === "lm" ? "Bunkers left" : S.motion === "mean" ? "0-6 km mean wind" : "custom"} ${vecStr(X.storm)} kt</div>` : ""}
                   </div>
                   <div class="spc-barbs-w">${barbs}<div><span style="color:#d00000">1km</span> &amp; <span style="color:#1a5cff">6km</span> AGL<br>Wind Barbs</div></div>
@@ -5627,6 +6004,9 @@ const SNDV = (() => {
             b.onclick = () => { S.scope = v; save(); renderMap(); };
             $("sndScope").appendChild(b);
         });
+        $("sndHGZ").checked = !!S.hgz; $("sndDGZ").checked = !!S.dgz;
+        $("sndHGZ").onchange = (e) => { S.hgz = e.target.checked; save(); renderPlots(); };
+        $("sndDGZ").onchange = (e) => { S.dgz = e.target.checked; save(); renderPlots(); };
         [["sb", "SB"], ["ml", "ML"], ["fc", "FCST"], ["mu", "MU"]].forEach(([v, l]) => { const b = el("button", { "data-v": v, title: "Parcel drawn on the skew-T" }, l); b.onclick = () => { S.parcel = v; save(); renderPlots(); }; $("sndParcel").appendChild(b); });
         [["rm", "Right"], ["lm", "Left"], ["mean", "Mean"], ["custom", "Custom"]].forEach(([v, l]) => {
             const b = el("button", { "data-v": v, title: v === "custom" ? "Click the hodograph to place a storm motion" : `Bunkers ${l.toLowerCase()} mover` }, l);
@@ -5731,11 +6111,11 @@ const CMV = (() => {
     };
     const REFC = { th: [20, 30, 40, 50, 60], col: ["#02fd02", "#01c501", "#fdf802", "#fd9500", "#fd0000"] };
     function productList() {
-        const L = [["Probability (with RAP storm coverage)", [["prob_any", "Any severe"], ["prob_tor", "Tornado"], ["prob_hail", "Hail"], ["prob_wind", "Wind"]]],
+        const L = [[S.meta && S.meta.analysis ? "Probability (storm coverage from observed radar)" : "Probability (with RAP storm coverage)", [["prob_any", "Any severe"], ["prob_tor", "Tornado"], ["prob_hail", "Hail"], ["prob_wind", "Wind"]]],
             ...(INGR() ? [["If storms form (storm coverage = 100%)", [["ifst_tor", "Tornado"], ["ifst_hail", "Hail"], ["ifst_wind", "Wind"]]],
                           ["Office checklist (share of favorable items, raw)", [["cond_tor", "Tornado checklist"], ["cond_hail", "Hail checklist"], ["cond_wind", "Wind checklist"]]]]
                         : [["If storms form (storm coverage = 100%)", [["cond_tor", "Tornado"], ["cond_hail", "Hail"], ["cond_wind", "Wind"]]]]),
-            ["Storms", [["storm", "Storm coverage (RAP)"], ["refc", "RAP composite reflectivity"]]]];
+            ["Storms", [["storm", S.meta && S.meta.analysis ? "Storm coverage (observed radar)" : "Storm coverage (RAP)"], ["refc", S.meta && S.meta.analysis ? "Composite reflectivity (observed N0R mosaic)" : "RAP composite reflectivity"]]]];
         if (S.meta && S.meta.params && S.meta.params.some(p => p.name === "stpe"))
             L.splice(2, 0, ["If a supercell forms (SPC climatology)", [["ef2_stpe", "EF2+ tornado chance from effective STP"]]]);
         if (S.meta && S.meta.ff) L.splice(2, 0, ["Flash flood (Flash Flood sheet score, not a probability)", [["prob_ff", "Flash flood score × storm coverage"], ["cond_ff", "Flash flood score (if storms form)"]]]);
@@ -5780,10 +6160,11 @@ const CMV = (() => {
         const b = $("cmCase");
         if (!S.meta || !S.meta.case) { b.innerHTML = ""; return; }
         const ce = (S.cases || []).find(c => c.id === S.run), ffr = ((S.reports && S.reports.reports) || []).filter(r => r.type === "ff");
-        const note = (ce && ce.note ? `<div class="cmeta"><b>${escapeHtml(ce.label)}</b> — ${escapeHtml(ce.note)}</div>` : "") +
+        const hind = S.meta.analysis ? `<div class="cmeta cm-hind"><b>Hindcast.</b> No RAP archive before May 2012, so this case uses the ${escapeHtml(S.meta.model || "older")} for the environment and the observed NEXRAD mosaic to place storms. It shows the environment the atmosphere actually had, with storms where they were, so the probabilities are not a forecast and the scores below aren't comparable with SPC's.</div>` : "";
+        const note = hind + (ce && ce.note ? `<div class="cmeta"><b>${escapeHtml(ce.label)}</b> — ${escapeHtml(ce.note)}</div>` : "") +
             (ffr.length ? `<div class="cmeta">◆ Flash flood reports (IEM LSRs, 12Z–12Z): <b>${ffr.length}</b>${ffr.some(r => r.wfo === "JKL") ? ` · JKL: <b>${ffr.filter(r => r.wfo === "JKL").length}</b>` : ""}. Compare with the <i>Flash flood score</i> products (Product menu).</div>` : "");
         const sc = S.caseScore, pct = (x) => isNum(x) ? `${(x * 100).toFixed(0)}%` : "—";
-        if (!sc || sc.status !== "ok") { b.innerHTML = note + `<div class="cmeta">Case scores: ${escapeHtml(sc ? sc.status : "not available")}</div>`; return; }
+        if (!sc || sc.status !== "ok") { b.innerHTML = note + `<div class="cmeta">Case scores: ${S.meta.analysis ? "not computed (SPC's report files or outlook archive don't go back this far)" : escapeHtml(sc ? sc.status : "not available")}</div>`; return; }
         const nm = { any: "Any severe", tor: "Tornado", hail: "Hail", wind: "Wind" };
         b.innerHTML = note + `<h4>Case verification (${escapeHtml(sc.day)}, 12Z–12Z)</h4><table class="snd-kv"><tr><th></th><th>Reports</th><th>Model / SPC / PP max</th><th>vs SPC</th></tr>` +
             ["any", "tor", "hail", "wind"].map(h => { const x = sc.hazards[h]; if (!x) return ""; const v = x.bss_model_vs_spc;
@@ -5802,11 +6183,11 @@ const CMV = (() => {
             return out;
         }
         const isPeriod = time.startsWith("p");
-        if (isPeriod && !name.startsWith("prob_")) name = "prob_any";
+        if (isPeriod && !/^(prob_|cig_)/.test(name)) name = "prob_any";
         const k = `${S.meta.cycle}|${time}|${name}`;
         if (cache.has(k)) return cache.get(k);
         const p = (async () => {
-            const u8 = /^(prob_|cond_|ifst_|storm)/.test(name);
+            const u8 = /^(prob_|cond_|ifst_|cig_|storm)/.test(name);
             const gz = S.meta.gz ? ".gz" : "";
             const r = await fetch(`${BASE}${time}/${name}.${u8 ? "u8" : "i16"}${gz}?c=${encodeURIComponent(S.meta.cycle)}`);
             if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
@@ -5875,38 +6256,66 @@ const CMV = (() => {
         const isPer = S.time.startsWith("p");
         const name = isPer && !/^(prob_|spc_)/.test(S.product) ? "prob_any" : S.product;
         $("cmTitle").textContent = `${labelOf(name)}`;
-        $("cmSub").textContent = `${timeLabel(S.time)} · RAP ${fmtCycle(M.cycle)} · updated ${zuluStamp(new Date(M.generated))}`;
+        $("cmSub").textContent = M.analysis ? `${timeLabel(S.time)} · hindcast: ${M.model} + observed radar (not a forecast)`
+            : `${timeLabel(S.time)} · RAP ${fmtCycle(M.cycle)} · updated ${zuluStamp(new Date(M.generated))}`;
         if (name.startsWith("spc_")) { await drawSpc(name); legend(name); return; }
         let F;
         try { F = await loadField(S.time, name); } catch (e) { box.innerHTML = `<span class="fetch-error">Couldn't load ${escapeHtml(name)}: ${escapeHtml(e.message)}</span>`; return; }
         if (tok !== S.tok) return;
         S.field = { name, F };
+        S.cigF = null;
+        const cm = /^prob_(tor|hail|wind)$/.exec(name);
+        if (cm && isPer && M.cig) { try { const C = await loadField(S.time, "cig_" + cm[1]); S.cigF = { name, F: C }; } catch (e) { /* none */ } }
+        if (tok !== S.tok) return;
         draw(F, name);
         legend(name);
         $("cmProduct").value = S.product;
         $("cmScope").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S.scope));
     }
+    // Layers: radar (bottom) → contour fills (one semi-transparent layer) → map lines/labels → outlines, hatching, reports (top)
+    function layers() {
+        const cv = $("cmCv"), fv = $("cmFill"); cv.width = fv.width = MW; cv.height = fv.height = MH;
+        const c = cv.getContext("2d"), fc = fv.getContext("2d"); c.clearRect(0, 0, MW, MH); fc.clearRect(0, 0, MW, MH);
+        const off = document.createElement("canvas"); off.width = MW; off.height = MH;
+        return { c, fc, off, oc: off.getContext("2d") };
+    }
+    const flushFill = (L, alpha) => { L.fc.globalAlpha = alpha; L.fc.drawImage(L.off, 0, 0); L.fc.globalAlpha = 1; };
+    // SPC-style intensity hatching inside a path: CIG1 single diagonal, CIG2 cross-hatch, CIG3 dense bold cross-hatch
+    function hatch(c, tracePath, level, outline = tracePath) {
+        c.save(); tracePath(); c.clip("evenodd");
+        const sp = level >= 3 ? 8 : level === 2 ? 10 : 12, dirs = level >= 2 ? [1, -1] : [1];
+        c.strokeStyle = level >= 3 ? "rgba(0,0,0,.7)" : "rgba(15,15,15,.6)"; c.lineWidth = level >= 3 ? 1.3 : 1;
+        c.beginPath();
+        dirs.forEach(d => { for (let k = -MH; k < MW + MH; k += sp) { if (d > 0) { c.moveTo(k, 0); c.lineTo(k + MH, MH); } else { c.moveTo(k + MH, 0); c.lineTo(k, MH); } } });
+        c.stroke(); c.restore();
+        c.save(); outline(); c.strokeStyle = "#111"; c.lineWidth = level >= 3 ? 2.2 : 1.4; c.setLineDash(level >= 3 ? [] : [6, 3]); c.stroke(); c.restore();
+    }
     function draw(F, name) {
-        const cv = $("cmCv"); cv.width = MW; cv.height = MH;
-        const c = cv.getContext("2d"), g = S.meta.grid, f = S.frame, sc = scaleFor(name);
-        c.clearRect(0, 0, MW, MH);
+        const L = layers(), c = L.c, g = S.meta.grid, f = S.frame, sc = scaleFor(name);
         const vals = new Float64Array(F.length);
         const flip = name === "mlcin";                                  // shade CIN by magnitude
         for (let i = 0; i < F.length; i++) vals[i] = isNum(F[i]) ? (flip ? -F[i] : F[i]) : -1e9;
         const bands = d3.contours().size([g.nlon, g.nlat]).thresholds(sc.th)(vals);
         const pt = ([x, y]) => [f.px(g.lon0 + (x - 0.5) * g.res), f.py(g.lat0 + (y - 0.5) * g.res)];
-        bands.forEach((b, k) => {
+        const trace = (cx, b) => { cx.beginPath(); b.coordinates.forEach(poly => poly.forEach(ring => ring.forEach((q, i) => { const [x, y] = pt(q); i ? cx.lineTo(x, y) : cx.moveTo(x, y); }))); };
+        bands.forEach((b, k) => {                                    // fills: each band painted over the last at full strength...
             if (!b.coordinates.length) return;
-            c.beginPath();
-            b.coordinates.forEach(poly => poly.forEach(ring => ring.forEach((q, i) => { const [x, y] = pt(q); i ? c.lineTo(x, y) : c.moveTo(x, y); })));
-            c.globalAlpha = isProb(name) ? 0.55 : 0.5;
-            c.fillStyle = sc.col[k];
-            c.fill("evenodd");
-            c.globalAlpha = 1;
-            c.lineWidth = isProb(name) ? 2 : 1;
-            c.strokeStyle = sc.col[k];
-            c.stroke();
+            trace(L.oc, b); L.oc.fillStyle = sc.col[k]; L.oc.fill("evenodd");
         });
+        flushFill(L, isProb(name) ? 0.5 : 0.45);                     // ...then the whole stack made semi-transparent once
+        bands.forEach((b, k) => {                                    // crisp outlines on top of the map lines
+            if (!b.coordinates.length) return;
+            trace(c, b); c.lineWidth = isProb(name) ? 1.8 : 1; c.strokeStyle = sc.col[k]; c.stroke();
+        });
+        if (S.cigF && S.cigF.name === name) {                         // conditional intensity hatching (periods)
+            const cb = d3.contours().size([g.nlon, g.nlat]).thresholds([0.5, 1.5, 2.5])(Float64Array.from(S.cigF.F, v => isNum(v) ? v : 0));
+            const ring = (b) => b.coordinates.forEach(poly => poly.forEach(r => r.forEach((q, i) => { const [x, y] = pt(q); i ? c.lineTo(x, y) : c.moveTo(x, y); })));
+            cb.forEach((b, k) => {                                   // each level hatched only in its own band (≥k minus ≥k+1), so patterns don't pile up
+                if (!b.coordinates.length) return;
+                const nx = cb[k + 1];
+                hatch(c, () => { c.beginPath(); ring(b); if (nx) ring(nx); }, k + 1, () => trace(c, b));
+            });
+        }
         // domain outline
         c.setLineDash([6, 4]); c.strokeStyle = "rgba(20,36,58,.6)"; c.lineWidth = 1.5;
         const x0 = f.px(g.lon0), x1 = f.px(g.lon0 + (g.nlon - 1) * g.res), y0 = f.py(g.lat0), y1 = f.py(g.lat0 + (g.nlat - 1) * g.res);
@@ -5929,12 +6338,13 @@ const CMV = (() => {
         if (t > Date.now() - 10 * 60e3) return off("No radar yet for this time (forecast hour).");
         t = Math.floor(t / 300e3) * 300e3;
         const R = 6378137, e = S.frame.ext, iso = new Date(t).toISOString().slice(0, 16) + ":00Z";
-        const q = new URLSearchParams({ SERVICE: "WMS", VERSION: "1.1.1", REQUEST: "GetMap", LAYERS: "nexrad-n0q-wmst", STYLES: "", SRS: "EPSG:3857",
+        const old = t < Date.UTC(2011, 1, 16);                      // before Feb 2011 IEM has only the 5 dBZ N0R composite
+        const q = new URLSearchParams({ SERVICE: "WMS", VERSION: "1.1.1", REQUEST: "GetMap", LAYERS: old ? "nexrad-n0r-wmst" : "nexrad-n0q-wmst", STYLES: "", SRS: "EPSG:3857",
             BBOX: [e[0] * R, e[1] * R, e[2] * R, e[3] * R].map(v => v.toFixed(0)).join(","), WIDTH: MW, HEIGHT: MH, FORMAT: "image/png", TRANSPARENT: "TRUE", TIME: iso });
         img.style.display = "block";
         img.onerror = () => off("Radar image unavailable (IEM).");
-        img.src = `${IEM_WMS_T}?${q}`;
-        note.textContent = `Radar: NEXRAD base reflectivity composite ${iso.slice(11, 16)}Z ${iso.slice(0, 10)} (Iowa Environmental Mesonet)`;
+        img.src = `${old ? IEM_WMS_T.replace("n0q-t", "n0r-t") : IEM_WMS_T}?${q}`;
+        note.textContent = `Radar: NEXRAD base reflectivity composite${old ? " (older N0R, 5 dBZ steps)" : ""} ${iso.slice(11, 16)}Z ${iso.slice(0, 10)} (Iowa Environmental Mesonet)`;
     }
     function frameWindow() {
         if (!S.meta) return null;
@@ -5965,28 +6375,42 @@ const CMV = (() => {
         $("cmRepNote").innerHTML = `Storm reports ${w ? `within ±1 h / period` : "for the day"}: <b style="color:${REP_COL.tor}">▲ ${n("tor")} tornado</b> · <b style="color:${REP_COL.hail}">● ${n("hail")} hail</b> · <b style="color:${REP_COL.wind}">■ ${n("wind")} wind</b>${rp.some(r => r.type === "ff") ? ` · <b style="color:${REP_COL.ff}">◆ ${n("ff")} flash flood</b>` : ""} (SPC filtered${rp.some(r => r.type === "ff") ? " + IEM flash flood LSRs" : ""}, day ${escapeHtml(S.reports.day || "")})`;
     }
     async function drawSpc(name) {
-        const cv = $("cmCv"); cv.width = MW; cv.height = MH;
-        const c = cv.getContext("2d"), f = S.frame, kind = name.slice(4), sc = kind === "torn" ? PROB_TOR : PROB;
-        c.clearRect(0, 0, MW, MH);
+        const L = layers(), c = L.c, f = S.frame, kind = name.slice(4), sc = kind === "torn" ? PROB_TOR : PROB;
         let gj = null;
         try { const r = await fetch(`${BASE}spc_${kind}.geojson`); if (r.ok) gj = await r.json(); } catch (e) { /* none */ }
         if (!gj) { $("cmStatus").innerHTML = "SPC's outlook for this case wasn't saved (it may not be in SPC's archive)."; drawReports(c); return; }
-        const feats = (gj.features || []).map(ft => { const p = ft.properties || {}; let dn = parseFloat(p.DN ?? p.dn ?? String(p.LABEL || "").replace("%", "")); if (dn > 0 && dn < 1) dn *= 100; return { ft, dn, sig: /SIG/i.test(String(p.LABEL || "")) }; })
-            .filter(o => isNum(o.dn) && !o.sig).sort((a, b) => a.dn - b.dn);
-        feats.forEach(({ ft, dn }) => {
-            const g = ft.geometry || {}, polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
-            const k = sc.th.findIndex(t => t >= dn); const col = sc.col[k < 0 ? sc.col.length - 1 : k];
-            c.beginPath();
-            polys.forEach(poly => poly.forEach(ring => ring.forEach(([lo, la], i) => { const x = f.px(lo), y = f.py(la); i ? c.lineTo(x, y) : c.moveTo(x, y); })));
-            c.globalAlpha = 0.5; c.fillStyle = col; c.fill("evenodd"); c.globalAlpha = 1; c.strokeStyle = col; c.lineWidth = 2; c.stroke();
+        const all = (gj.features || []).map(ft => { const p = ft.properties || {}, lab = String(p.LABEL || ""); let dn = parseFloat(p.DN ?? p.dn ?? lab.replace("%", ""));
+            if (dn > 0 && dn < 1) dn *= 100; const ci = /CIG\s*([123])/i.exec(lab); return { ft, dn, cig: ci ? +ci[1] : /SIG/i.test(lab) ? 1 : 0 }; });
+        const feats = all.filter(o => isNum(o.dn) && !o.cig).sort((a, b) => a.dn - b.dn), cigs = all.filter(o => o.cig).sort((a, b) => a.cig - b.cig);
+        const tr = (cx, ft) => { const g = ft.geometry || {}, polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+            cx.beginPath(); polys.forEach(poly => poly.forEach(ring => ring.forEach(([lo, la], i) => { const x = f.px(lo), y = f.py(la); i ? cx.lineTo(x, y) : cx.moveTo(x, y); }))); };
+        feats.forEach(({ ft, dn }) => { const k = sc.th.findIndex(t => t >= dn); L.oc.fillStyle = sc.col[k < 0 ? sc.col.length - 1 : k]; tr(L.oc, ft); L.oc.fill("evenodd"); });
+        flushFill(L, 0.5);
+        feats.forEach(({ ft, dn }) => { const k = sc.th.findIndex(t => t >= dn); tr(c, ft); c.strokeStyle = sc.col[k < 0 ? sc.col.length - 1 : k]; c.lineWidth = 2; c.stroke(); });
+        cigs.forEach(({ ft, cig }) => {
+            const hi = cigs.filter(o => o.cig > cig);                // cut out higher-level areas drawn inside this one
+            hatch(c, () => { tr(c, ft); hi.forEach(o => { const g = o.ft.geometry || {}, polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+                polys.forEach(poly => poly.forEach(r => r.forEach(([lo, la], i) => { const x = f.px(lo), y = f.py(la); i ? c.lineTo(x, y) : c.moveTo(x, y); }))); }); }, cig, () => tr(c, ft));
         });
+        S.spcCig = cigs.length ? Math.max(...cigs.map(o => o.cig)) : 0;
+        S.spcSign = cigs.some(o => /SIG/i.test(String((o.ft.properties || {}).LABEL || "")));
         S.field = { name, F: null };
         drawReports(c);
     }
     function legend(name) {
         const sc = name === "spc_torn" ? PROB_TOR : name.startsWith("spc_") ? PROB : scaleFor(name), pm = S.meta.params.find(p => p.name === name);
         const unit = isProb(name) || name.startsWith("spc_") ? "%" : pm ? pm.units : name === "refc" ? "dBZ" : "";
-        $("cmLegend").innerHTML = sc.th.map((t, k) => `<span class="legend-chip" style="background:${sc.col[k]};color:${k > 1 ? "#fff" : "#222"}">${name === "mlcin" ? "≤ -" : "≥ "}${t}${unit === "%" ? "%" : ""}</span>`).join("") + (unit && unit !== "%" ? ` <span class="cmeta">${unit}</span>` : "");
+        $("cmLegend").innerHTML = sc.th.map((t, k) => `<span class="legend-chip" style="background:${sc.col[k]};color:${k > 1 ? "#fff" : "#222"}">${name === "mlcin" ? "≤ -" : "≥ "}${t}${unit === "%" ? "%" : ""}</span>`).join("") + (unit && unit !== "%" ? ` <span class="cmeta">${unit}</span>` : "")
+            + cigLegend(name);
+    }
+    // SPC conditional intensity groups: what each level means (SPC 2026 definitions)
+    const CIG_TEXT = { tor: ["EF2+", "EF3+", "EF4+"], wind: ["65+ kt gusts", "bow echo / derecho", "high-end derecho"], hail: ["2–3.5 in", "> 3.5 in"] };
+    function cigLegend(name) {
+        const hz = /^prob_(tor|hail|wind)$/.exec(name) ? name.slice(5) : name === "spc_torn" ? "tor" : name === "spc_hail" ? "hail" : name === "spc_wind" ? "wind" : null;
+        const shown = name.startsWith("spc_") ? S.spcCig : S.cigF && S.cigF.name === name ? 3 : 0;
+        if (!hz || !shown) return "";
+        if (name.startsWith("spc_") && S.spcSign) return ` <span class="cig-leg"><b>Intensity</b><span class="cig-chip cig1"></span>SIGN — SPC's pre-March 2026 hatched area (≈ CIG1: ${CIG_TEXT[hz][0]})</span>`;
+        return ` <span class="cig-leg"><b>Intensity</b>${CIG_TEXT[hz].slice(0, shown).map((t, k) => `<span class="cig-chip cig${k + 1}"></span>CIG${k + 1} ${t}`).join(" ")}${name.startsWith("spc_") ? " (SPC)" : " (model; reasonable max if storms occur)"}</span>`;
     }
     const labelOf = (n) => { const L = productList().flatMap(([g, it]) => it.map(([k, l]) => [k, g.startsWith("Param") ? l : `${l} — ${g.split(" (")[0].toLowerCase()}`])); const x = L.find(([k]) => k === n); return x ? x[1] : n; };
     const fmtCycle = (iso) => { const d = new Date(iso); return `${String(d.getUTCHours()).padStart(2, "0")}Z ${d.toISOString().slice(5, 10)}`; };
@@ -6038,11 +6462,13 @@ const CMV = (() => {
         const want = ["prob_any", "prob_tor", "prob_hail", "prob_wind", "cond_tor", "cond_hail", "cond_wind", "storm", "ef2_stpe"].concat(S.meta.ff ? ["prob_ff", "cond_ff"] : []).concat(INGR() ? ["ifst_tor", "ifst_hail", "ifst_wind"] : []);
         const pars = ["mlcape", "mucape", "mlcin", "mllcl", "esrh", "ebwd", "stpe", "scp", "ship", "dcape", "lr75", "pw", "dcp", "lhp"];
         const v = {};
-        await Promise.all((t ? want.concat(pars) : want.filter(n => n.startsWith("prob_"))).map(async n => { try { v[n] = (await loadField(S.time, n))[k]; } catch (e) { v[n] = NaN; } }));
+        const cigN = !t && S.meta.cig ? ["cig_tor", "cig_hail", "cig_wind"] : [];
+        await Promise.all((t ? want.concat(pars) : want.filter(n => n.startsWith("prob_")).concat(cigN)).map(async n => { try { v[n] = (await loadField(S.time, n))[k]; } catch (e) { v[n] = NaN; } }));
         const f = (x, d = 0) => isNum(x) ? x.toFixed(d) : "—";
         const pl = (n) => S.meta.params.find(p => p.name === n);
         $("cmReadout").innerHTML = `<div class="cm-ro"><b>${lat.toFixed(2)}, ${lon.toFixed(2)}</b> · ${escapeHtml(timeLabel(S.time))}
             <table class="snd-kv"><tr><th>Any severe / Tor / Hail / Wind</th><td>${f(v.prob_any)}% / ${f(v.prob_tor)}% / ${f(v.prob_hail)}% / ${f(v.prob_wind)}%</td></tr>
+            ${cigN.length ? `<tr><th>Intensity group: Tor / Hail / Wind</th><td>${["cig_tor", "cig_hail", "cig_wind"].map(n => isNum(v[n]) && v[n] > 0 ? "CIG" + v[n] : "—").join(" / ")}</td></tr>` : ""}
             ${S.meta.ff ? `<tr><th>Flash flood score${t ? " × coverage / if storms form" : ""}</th><td>${f(v.prob_ff)}%${t ? ` / ${f(v.cond_ff)}%` : ""}</td></tr>` : ""}
             ${t ? (INGR() ? `<tr><th>If storms form: Tor / Hail / Wind</th><td>${f(v.ifst_tor, 1)}% / ${f(v.ifst_hail, 1)}% / ${f(v.ifst_wind, 1)}%</td></tr><tr><th>EF2+ tornado if a supercell forms (STP table)</th><td>${isNum(v.ef2_stpe) ? f(v.ef2_stpe) + "%" : "— (STP < 0.5)"}</td></tr><tr><th>Office checklist share: Tor / Hail / Wind</th><td>${f(v.cond_tor)}% / ${f(v.cond_hail)}% / ${f(v.cond_wind)}%</td></tr>`
                          : `<tr><th>If storms form: Tor / Hail / Wind</th><td>${f(v.cond_tor)}% / ${f(v.cond_hail)}% / ${f(v.cond_wind)}%</td></tr>`) + `<tr><th>Storm coverage</th><td>${f(v.storm)}%</td></tr>

@@ -1,7 +1,7 @@
 """Fetch SPC filtered storm reports for one convective day (12Z-12Z), plus flash flood Local Storm
 Reports from the IEM archive, and write them as JSON for the map overlay.   python model/reports.py --day today --out <dir>/reports.json
                        python model/reports.py --day 20240520 --out <dir>/reports.json"""
-import argparse, csv, datetime as dt, io, json, sys
+import argparse, csv, datetime as dt, gzip, io, json, re, sys
 import requests
 
 URL = "https://www.spc.noaa.gov/climo/reports/{d}_rpts_filtered_{k}.csv"
@@ -66,6 +66,50 @@ def flash_floods(start, bbox=(-102.0, 28.0, -72.0, 46.0)):
     return out
 
 
+SE_DIR = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/"
+SE_TYPES = {"Tornado": "tor", "Hail": "hail", "Thunderstorm Wind": "wind", "Flash Flood": "ff"}
+TZ_OFF = {"EST": -5, "EDT": -4, "CST": -6, "CDT": -5, "MST": -7, "MDT": -6, "PST": -8, "PDT": -7, "AST": -4, "AKST": -9, "HST": -10}
+
+
+def storm_events(start, bbox=(-102.0, 28.0, -72.0, 46.0)):
+    """Fallback for days before SPC's online report CSVs: NCEI Storm Events (Storm Data) for the 12Z-12Z day.
+    Only events with a begin latitude/longitude are used (all tornadoes; many older hail/wind reports are county-only)."""
+    t0 = dt.datetime(start.year, start.month, start.day, 12, tzinfo=dt.timezone.utc)
+    t1 = t0 + dt.timedelta(days=1)
+    try:
+        idx = requests.get(SE_DIR, timeout=60, headers={"User-Agent": "spc-meso-dashboard"}).text
+    except requests.RequestException:
+        return None
+    out = []
+    for yr in sorted({t0.year, t1.year}):
+        names = sorted(set(re.findall(rf"StormEvents_details-ftp_v1\.0_d{yr}_c\d+\.csv\.gz", idx)))
+        if not names:
+            continue
+        try:
+            raw = gzip.decompress(requests.get(SE_DIR + names[-1], timeout=180, headers={"User-Agent": "spc-meso-dashboard"}).content).decode("latin-1")
+        except (requests.RequestException, OSError):
+            continue
+        for r in csv.DictReader(io.StringIO(raw)):
+            kind = SE_TYPES.get(r.get("EVENT_TYPE", ""))
+            if not kind:
+                continue
+            try:
+                lat, lon = float(r["BEGIN_LAT"]), float(r["BEGIN_LON"])
+                ym, d, hm = r["BEGIN_YEARMONTH"], int(r["BEGIN_DAY"]), int(r["BEGIN_TIME"])
+                tz = r.get("CZ_TIMEZONE", "").upper()
+                m = re.search(r"([+-]\d+)", tz)
+                off = int(m.group(1)) if m else TZ_OFF.get(re.sub(r"[^A-Z]", "", tz), -6)
+                t = dt.datetime(int(ym[:4]), int(ym[4:]), d, hm // 100, hm % 100, tzinfo=dt.timezone(dt.timedelta(hours=off))).astimezone(dt.timezone.utc)
+            except (ValueError, KeyError, TypeError):
+                continue
+            if not (t0 <= t < t1 and bbox[0] <= lon <= bbox[2] and bbox[1] <= lat <= bbox[3]):
+                continue
+            mag = r.get("TOR_F_SCALE") if kind == "tor" else r.get("MAGNITUDE", "")
+            out.append({"type": kind, "time": t.strftime("%Y-%m-%dT%H:%M:00Z"), "mag": str(mag or ""),
+                        "loc": f"{r.get('BEGIN_LOCATION') or r.get('CZ_NAME', '')}, {r.get('STATE', '')}".strip(", "), "lat": lat, "lon": lon})
+    return out or None
+
+
 def collect(day):
     """All three report types with full UTC timestamps (convective day starts 12Z on `start`)."""
     start = dt.datetime.now(dt.timezone.utc).date() if day == "today" else day
@@ -75,7 +119,10 @@ def collect(day):
     for k, h in KINDS.items():
         rows = fetch(day, k)
         if rows is None:
-            return None
+            if day in ("today", "yesterday"):
+                return None
+            se = storm_events(start)          # older days: NCEI Storm Events instead
+            return {"day": f"{start:%Y%m%d}", "reports": se, "source": "NCEI Storm Events"} if se else None
         for r in rows:
             hh, mm = int(r["t"][:2] or 0), int(r["t"][2:4] or 0)
             d = start + dt.timedelta(days=1) if hh < 12 else start

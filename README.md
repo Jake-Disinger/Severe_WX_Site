@@ -15,7 +15,7 @@ This page is generated from the same file as the repository's `README.md`, so th
 |---|---|
 | **Severe / Winter / Hydro / Discussions** | The original dashboard: SPC mesoanalysis images, outlooks, watches/warnings and discussions for the selected sector and WFO. Unchanged. |
 | **Soundings** | Observed (RAOB), radar-derived (VAD) and model soundings and hodographs for any point and time, an SPC-style parameter panel, and the **office mesoanalysis checklist** filled in automatically. Works for live data and past cases. |
-| **Contour Model** | Gridded severe-weather probabilities (any severe, tornado, hail, wind) plus a flash-flood score, built every hour from the latest RAP. It also has saved **past cases** with storm reports, SPC's outlook, radar, and a **Scorecard** that verifies the model against SPC every day. |
+| **Contour Model** | Gridded severe-weather probabilities (any severe, tornado, hail, wind) with SPC-style intensity (CIG) hatching, plus a flash-flood score, built every hour from the latest RAP. It also has saved **past cases** (including hindcasts of older events) with storm reports, SPC's outlook, radar, and a **Scorecard** that verifies the model against SPC every day. |
 | **About** | This document. |
 
 Everything runs in the browser, so nothing needs to be installed. A GitHub Action builds the contour model; the page only reads its output.
@@ -34,7 +34,10 @@ Everything runs in the browser, so nothing needs to be installed. A GitHub Actio
 | SPC storm reports (filtered CSVs) | Verification, report overlays | All past days |
 | SPC Day 1 1300Z probabilistic outlook GeoJSON | Scorecard comparison, case overlays | Archive by year |
 | IEM Local Storm Reports (`/geojson/lsr.geojson`) | Flash flood reports | Long archive |
-| IEM NEXRAD composite WMS-T (`/cgi-bin/wms/nexrad/n0q-t.cgi`, layer `nexrad-n0q-wmst`) | Radar overlay on past cases and past hours | Every 5 min since 2011-02-16 |
+| IEM NEXRAD composite WMS-T (`/cgi-bin/wms/nexrad/n0q-t.cgi`, layer `nexrad-n0q-wmst`; `n0r-t.cgi` / `nexrad-n0r-wmst` before Feb 2011) | Radar overlay on past cases and past hours | n0q every 5 min since 2011-02-16; n0r (5 dBZ steps) since 1995 |
+| NCEI RUC analyses (`model-ruc252anl`, 20 km, GRIB1, hourly) | Hindcast cases from Jan 2005 to Apr 2012 (before the RAP archive) | 2005-01-01 to 2012-05-01 |
+| NCEI North American Regional Reanalysis (`model-narr-a-files`, grid 221, 32 km, 3-hourly) | Hindcast cases before 2005 | 1979 on |
+| IEM N0R national radar mosaics (`/archive/data/YYYY/MM/DD/GIS/uscomp/n0r_*.png`) | Storm placement for hindcast cases (the old analyses have no reflectivity) | 1995 on |
 | NWS map services (`mapservices.weather.noaa.gov`) | Base maps (states, counties, CWAs) | — |
 | SPC `getPointValues.php` | Optional "Use SPC mesoanalysis (now)" in the checklist | Current hour only; often blocked by the browser |
 
@@ -85,6 +88,43 @@ These are warm-season gates. Cool-season, high-shear / low-CAPE (HSLC) outbreaks
   - an HSLC setup: MLCAPE < 1000, shear ≥ 35 kt and SHERBE ≥ 1.
 
 **SHERBE** (Sherburn & Parker 2014) = (0–3 km lapse rate / 5.2 °C km⁻¹) × (effective bulk shear / 27 m s⁻¹). Values ≥ 1 flag HSLC severe potential. The spreadsheet's verdict text itself is not changed.
+
+**Season thresholds** (the *Thresholds* menu in the checklist header: *Auto*, *Warm season*, *Transition*, *Cool*). **Warm season is the spreadsheet exactly.** Auto picks by month: Nov–Feb cool, Mar/Apr/Oct transition, May–Sep warm. The choice is remembered in the browser, and the threat boxes and the copied summary say which set was used. Only the **instability** gates (and the DCAPE gates of the wind sheet) are lowered; shear, helicity, lapse-rate and composite rows keep the spreadsheet's values, because cool-season severe weather is driven by strong shear and forcing, not by CAPE.
+
+| Gate | Warm (spreadsheet) | Transition | Cool |
+|---|---|---|---|
+| CAPE rows (Quick Meso, hail tri-level, wet microburst SBCAPE) | as in sheet | × 0.7 | × 0.4 |
+| DCAPE rows (Quick Meso, QLCS) | as in sheet | × 0.75 | × 0.5 |
+| Tornado "High": MLCAPE | ≥ 1500 | ≥ 1000 | ≥ 500 |
+| Hail "severe": MUCAPE / 700–500 mb lapse rate | ≥ 1000 / ≥ 6.0 | ≥ 750 / ≥ 6.0 | ≥ 500 / ≥ 5.5 |
+| Wind "QLCS favorable": DCAPE / MUCAPE / effective shear | ≥ 900 / ≥ 2000 / ≥ 20 kt | ≥ 650 / ≥ 1000 / ≥ 30 kt | ≥ 400 / ≥ 250 / ≥ 35 kt |
+
+Where the cool-season numbers come from:
+- **HSLC definition** (Sherburn & Parker 2014; Schneider et al. 2006): SBCAPE ≤ 500 J/kg, MUCAPE ≤ 1000 J/kg and 0–6 km shear ≥ 35 kt. That is where the cool-season wind gates (MUCAPE ≥ 250 with stronger shear) and the higher effective-shear requirement come from.
+- **Weak-CAPE tornadoes** (Guyer & Dean 2010): more than half of tornadoes in their weak-instability sample had MLCAPE under 250 J/kg.
+- **Cool-season significant tornadoes** (Guyer et al. 2006, Gulf Coast states): F2+ environments typically had MLCAPE of roughly 900–1700 J/kg, well below warm-season Plains values. So the cool tornado gate is 500 J/kg (a third of the sheet's 1500) and the transition gate 1000.
+- **Hail** in the cool season is mostly marginal-to-severe with lower freezing levels, so the MUCAPE gate halves and the lapse-rate gate eases to 5.5 °C/km.
+
+On the Mayfield profile (MLCAPE ~1480, ESRH ~445, effective STP ~3), *Warm* reads tornado **Low** (1484 < 1500), while *Transition* and *Cool* read **High**. *Cool* also reads "Strong winds from QLCS favorable" (DCAPE 622 ≥ 400). The contour model always uses the warm-season (spreadsheet) gates, because its probability model was fitted on them; its time-of-year terms handle the season instead.
+
+### 3.4 Skew-T overlays, hover readout and omega
+- **Always drawn**: the freezing level (0 °C, blue), −10 °C (teal), −20 °C (purple) and the **PBL top** (brown), each labelled in kft AGL. The PBL top is the first level where the virtual potential temperature exceeds the surface value by 0.5 K (a parcel-method mixed-layer depth).
+- **Toggles** (above the plots): the **hail growth zone** (−10 to −30 °C, green band) and the **dendritic growth zone** (−12 to −18 °C, blue band).
+- **Hover**: move the mouse over the skew-T for that pressure level's height AGL, temperature, dewpoint, RH, wet-bulb, θe, mixing ratio, wind, omega and the parcel's temperature and buoyancy.
+- **Omega**: model vertical velocity in µb/s (negative = rising), drawn as bars on the right edge, red for rising and blue for sinking, scaled to the profile's strongest value. BUFKIT supplies OMEG directly. For Open-Meteo profiles, `vertical_velocity` is converted to µb/s (from Pa/s, or from m/s through ω = −ρgw). RAOBs and VADs have no omega.
+
+### 3.5 Streamwise vorticity (hodograph box and parameter panel)
+Horizontal vorticity is ω = k × ∂**V**/∂z. The part along the storm-relative inflow, ω_s = ω · (**V** − **C**) / |**V** − **C**|, is the streamwise vorticity that a storm's updraft tilts into rotation. It is computed every 10 m from the interpolated wind profile, using the storm motion selected for the hodograph (Bunkers right by default, left, mean wind or custom), so it changes when you change the motion. Shown for **0–500 m** and **0–1 km**: the layer-mean ω_s and the **streamwiseness** (Σω_s / Σ|ω|: ≥ 80% highly streamwise, 50–80% mostly, < 50% crosswise-dominated).
+
+| Tier (0–500 m mean ω_s) | s⁻¹ | Basis |
+|---|---|---|
+| Weak | < 0.010 | — |
+| Marginal | 0.010–0.015 | — |
+| Favorable | ≥ 0.015 | Goldacker & Parker (2021): low-level updraft and mesocyclone strengthening once 0–500 m streamwise vorticity exceeds ~0.015 s⁻¹ (with 0–500 m SRH ≳ 110 m²/s²) |
+| Strong | ≥ 0.025 | About the level of the VORTEX2 tornadic composite (Coffer & Parker 2017, 2018; Parker 2014), whose 0–500 m SRH was roughly double the nontornadic composite's. This value is derived from those composites, not quoted from a paper. |
+| Extreme | ≥ 0.040 | Top of the observed range in strongly forced outbreaks |
+
+As a check, the mean streamwise vorticity times the storm-relative inflow speed times the layer depth is about the layer's SRH.
 
 ---
 
@@ -145,7 +185,32 @@ The coefficients cᵢ come from L2-regularized logistic regression (C = 0.05 on 
 
 Hourly numbers are naturally small, because a report near one point within one particular hour is rare. Compare **period** maps with SPC's outlook, not hourly ones.
 
-### 4.5 Flash flood score
+### 4.5 Conditional intensity groups (CIG hatching)
+SPC replaced its "significant severe" (SIGN) hatching with **Conditional Intensity Groups** on March 2, 2026. A CIG says how intense the hazard could reasonably get *if* it occurs; the probability contours still say how likely it is. The definitions:
+
+| | CIG1 | CIG2 | CIG3 |
+|---|---|---|---|
+| Tornado | reasonable maximum EF2 | EF3 | EF4+ |
+| Wind | peak gusts 65+ kt (74+ mph) | bow echo or derecho possible | high-end derecho |
+| Hail | 2–3.5 in | > 3.5 in | — |
+
+**On SPC's outlook** (case product *SPC 1300Z outlook*), SPC's own CIG1/2/3 areas are hatched, and on cases before March 2026 the old SIGN area is hatched and labelled as such.
+
+**On the model's period maps** (4-hour and whole-day tornado, wind and hail), the model draws its own CIG areas. For each point, the hours with storms nearby (coverage ≥ 20%) are checked against the rules below. The level is the **second-highest** hour's level, so it takes at least two stormy hours, and it is capped by the period probability the way SPC caps it (tornado CIG1/2/3 need 5/10/15%; wind 15/30/45%; hail 5/15%). It is then smoothed into areas (about 40 km, majority of points).
+
+| | CIG1 | CIG2 | CIG3 |
+|---|---|---|---|
+| Tornado | effective STP ≥ 2, or STP ≥ 1.5 with 0–1 km SRH ≥ 250 | STP ≥ 3, or STP ≥ 2 with SRH ≥ 250 | STP ≥ 5, or STP ≥ 3 with SRH ≥ 300 |
+| Wind | DCP ≥ 2, or effective shear ≥ 50 kt with 0–3 km lapse rate ≥ 6.5, or \|MBCP\| ≥ 8 | DCP ≥ 4 with effective shear ≥ 35 kt | DCP ≥ 8 with 0–6 km shear ≥ 50 kt |
+| Hail | SHIP ≥ 1 | SHIP ≥ 2.5 with LHP ≥ 8 | — |
+
+The STP steps are close to the median effective STP of EF2, EF3 and EF4+ tornadoes in Thompson et al. (2012). The SRH alternative exists because cool-season violent tornadoes often come with modest STP and very strong low-level shear: along the Mayfield track the RAP had STP 2–3.7 with 0–1 km SRH 280–350. These rules are **provisional**: they have not yet been fitted to report magnitudes the way the probabilities were. The point readout lists the CIG at the clicked point for period maps.
+
+**Hatching**: CIG1 single diagonal lines with a dashed outline; CIG2 cross-hatching; CIG3 denser, darker cross-hatching with a solid outline. Each level is hatched only in its own band, so patterns do not pile up.
+
+**Map layering**: radar at the bottom, then the probability fills as **one** semi-transparent layer (nested contours no longer stack into opaque blocks), then the state, county and CWA lines and labels, then the contour outlines, hatching, reports and the clicked point on top.
+
+### 4.6 Flash flood score
 A **checklist score, not a calibrated probability**. It is the weighted mean of the share of favorable rows in the Flash Flood sheet's Section 1 (precipitation efficiency: PW against the monthly climatology, warm-cloud depth, CAPE shape, NCAPE, low and mid-level RH; weight 60%) and Section 2 (slow storm motion from the cloud-layer mean wind and the Corfidi vectors; 40%). Section 3 needs FFG, AWIPS and local knowledge, and is left out.
 - **Products**: the score × storm coverage, and the score "if storms form".
 - **Periods**: show the worst hour.
@@ -183,6 +248,7 @@ What the fitted weights say:
 - **Small sample.** Eleven days is enough for broad calibration, not fine detail. Expect it to keep improving as cases are added.
 - **RAP-only.** The model sees one RAP run. Convective mode, timing errors and mesoscale boundaries the RAP misses are invisible to it.
 - **Coverage depends on RAP reflectivity.** If the RAP has no storms, probabilities are low no matter how good the environment is. The "if storms form" products show the environment alone.
+- **Hindcast cases** (before 2012, see 6) are excluded from fitting: they use analyses and observed radar, so they are not forecasts.
 
 ### 5.3 Scorecard (daily, automatic)
 Each day the model's 13Z–12Z forecast (09Z RAP) and SPC's 1300Z Day 1 are scored against **practically perfect** fields (Hitchens et al. 2013 method: reports on an ~80 km grid smoothed with a σ = 120 km Gaussian, approximately the chance of a report within 25 mi). The Scorecard shows:
@@ -209,6 +275,15 @@ The same scoring is used in each past case's verification box ("vs SPC" = Brier 
 - **Radar** (checkbox): the NEXRAD base-reflectivity composite from IEM's archive at the hour shown, under the contours. Single hours only.
 - **Click any point**: "Open sounding + checklist here" loads the Soundings tab at that place and case time.
 
+**Hindcast cases (before the RAP archive).** NCEI's RAP archive starts in May 2012, so older events are run from older analyses instead (`model/hist_fetch.py`; `"source"` in `presets.json`, or chosen by date):
+- **2005 to April 2012**: RUC hourly analyses, 20 km (NCEI `model-ruc252anl`), e.g. Nov 6 2005 (Evansville) and Apr 27 2011.
+- **Before 2005**: the North American Regional Reanalysis, 32 km and 3-hourly, interpolated to hourly in time, e.g. May 3 1999. NARR skips some pressure levels (675, 625 … hPa), which are filled in log-pressure.
+- These models have no simulated reflectivity, so **storms are placed with the observed NEXRAD mosaic** (IEM's N0R composites around each hour; a model grid cell takes the strongest echo in it, and counts as ≥ 35 dBZ only when at least 4 radar pixels are).
+
+That makes them **hindcasts**: the environment the atmosphere actually had, with storms where they actually were. They are good for studying an event and practising with the checklist, but their scores are not comparable with SPC's forecasts, and they are left out of calibration fitting. The case box marks them as analyses. Winds from all the Lambert-grid models (RAP, RUC, NARR) are rotated from grid-relative to earth-relative.
+
+**Running cases safely.** `run_case.sh` skips an event that is already saved, and if another run saved a case first it re-applies its own on top and pushes again. *Run preset cases* runs one at a time; if an older preset run is still going when a new one starts, the new one leaves the calibration days to it.
+
 ---
 
 ## 7. Repository layout
@@ -218,7 +293,9 @@ The same scoring is used in each past case's verification box ("vs SPC" = Brier 
 | `index.html` | The whole site (single file; the dashboard plus the Soundings, Contour Model and About views; d3-contour inlined). |
 | `model/config.json` | Domain, hours, checklist groups, storm coverage, calibration (all tunable). |
 | `model/presets.json` | Notable events and calibration days. |
-| `model/rap_fetch.py`, `build_profiles.py` | Download and regrid RAP. |
+| `model/rap_fetch.py`, `build_profiles.py` | Download and regrid RAP (and the older RUC/NARR GRIB1 analyses). |
+| `model/hist_fetch.py` | Downloads RUC or NARR analyses and the radar mosaics for hindcast cases. |
+| `model/case_index.py`, `preset_field.py` | Small helpers for `run_case.sh` (case index entry; reading one preset field). |
 | `model/run_model.mjs`, `model_worker.mjs`, `lib/` | Per-point sounding analysis and checklist (the same JS as the page). |
 | `model/calib.mjs` | Storm coverage and probability calibration (shared by new runs and saved cases). |
 | `model/fit_calibration.py` | Fits the calibration to saved cases. |
@@ -236,6 +313,13 @@ The same scoring is used in each past case's verification box ("vs SPC" = Brier 
 - Sherburn, K. D., and M. D. Parker, 2014: Climatology and ingredients of significant severe convection in high-shear, low-CAPE environments (SHERB). *Wea. Forecasting.*
 - Hitchens, N. M., H. E. Brooks, and M. P. Kay, 2013: Objective limits on forecasting skill of rare events (practically perfect forecasts). *Wea. Forecasting.*
 - SHARPpy (Blumberg et al. 2017) and MetPy: reference implementations for the sounding parameters.
+- Schneider, R. S., A. R. Dean, S. J. Weiss, and P. D. Bothwell, 2006: Analysis of estimated environments for 2004 and 2005 severe convective storm reports. *23rd Conf. Severe Local Storms.* (HSLC definition)
+- Guyer, J. L., D. A. Imy, A. Kis, and K. Venable, 2006: Cool season significant (F2–F5) tornadoes in the Gulf Coast states. *23rd Conf. Severe Local Storms.*
+- Guyer, J. L., and A. R. Dean, 2010: Tornadoes within weak CAPE environments across the continental United States. *25th Conf. Severe Local Storms.*
+- Parker, M. D., 2014: Composite VORTEX2 supercell environments from near-storm soundings. *Mon. Wea. Rev.*
+- Coffer, B. E., and M. D. Parker, 2017: Simulated supercells in nontornadic and tornadic VORTEX2 environments. *Mon. Wea. Rev.*; 2018: Is there a "tipping point" between simulated nontornadic and tornadic supercells in VORTEX2 environments? *Mon. Wea. Rev.*
+- Goldacker, N. A., and M. D. Parker, 2021: Low-level updraft intensification in response to environmental wind profiles. *J. Atmos. Sci.*
+- Storm Prediction Center, 2026: Conditional Intensity Groups in the convective outlooks (effective March 2, 2026).
 
 ---
 
@@ -247,3 +331,8 @@ The same scoring is used in each past case's verification box ("vs SPC" = Brier 
   - **Model**: recalibrated (35 dBZ / 100 km storm coverage), then the **ingredients model** fitted to the 11 notable events, with saved cases re-derived on every deploy. Added time-of-year terms (kept per hazard only where they improve leave-one-out skill: tornado for now) and 12 cool-season calibration days.
   - **Checklist**: failed-condition and HSLC/ingredients notes on the threat boxes.
   - **Page**: radar overlay for past hours, "if storms form", "EF2+ if a supercell forms" and raw-checklist products, finer hourly color steps, the base map retries automatically, and this About page.
+- **Dec 13 2026**:
+  - **Soundings**: freezing level, −10 °C, −20 °C and PBL lines; hail-growth and dendritic-growth zone toggles; hover readout for any level; omega; streamwise vorticity (0–500 m and 0–1 km, tiered) in the hodograph and the parameter panel.
+  - **Checklist**: warm / transition / cool threshold sets (Auto by month or chosen), warm = the spreadsheet.
+  - **Contour Model**: map layers reordered so the county and state lines sit on top of the fills; CIG1–3 intensity hatching on the model's period maps and on SPC's outlook (SIGN before March 2026).
+  - **Events**: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.

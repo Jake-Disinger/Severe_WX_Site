@@ -3,3 +3,4 @@ scipy
 pygrib
 pyproj
 requests
+pillow

@@ -66,7 +66,7 @@ parentPort.on("message", ({ buf, npts, start, end, month, lat0, lon0, res, nlon 
             const prof = SND.makeProfile(lv);
             const A = SND.analyze(prof, { fast: true });
             const lat = lat0 + Math.floor(p / nlon) * res, lon = lon0 + (p % nlon) * res;
-            const { v, S, ov } = MESOCHK.build({ lat, lon, label: "", when: "" }, A, { month });
+            const { v, S, ov } = MESOCHK.build({ lat, lon, label: "", when: "" }, A, { month, season: "warm" });   // the probability model was fitted on the spreadsheet (warm-season) thresholds
             params.forEach(name => { const x = v[name]; if (isNum(x)) out[name][k] = x; });
             const sec = (id) => S.find(s => s.id === id);
             [["tor", "tor"], ["hail", "hail"], ["wind", "wind"]].forEach(([h, id]) => {

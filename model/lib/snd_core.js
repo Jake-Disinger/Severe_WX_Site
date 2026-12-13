@@ -312,6 +312,50 @@ const SND = (() => {
         }
         return tot;
     }
+    // Streamwise horizontal vorticity in a layer, relative to a storm motion (all m/s, m).
+    // Horizontal vorticity ω = k × ∂V/∂z = (−∂v/∂z, ∂u/∂z); streamwise part = ω · (V − C)/|V − C|.
+    // Returns the layer means (s⁻¹), the largest streamwise value, and streamwiseness = Σω_s / Σ|ω| (Coffer & Parker 2017; Nixon & Allen 2022).
+    function streamwise(prof, storm, h0, h1, dz = 10) {
+        if (!storm || !prof.hasWind) return null;
+        let sS = 0, sM = 0, n = 0, mx = -Infinity;
+        for (let h = h0; h < h1 - 1e-6; h += dz) {
+            const a = uvAt(prof, h), b = uvAt(prof, Math.min(h + dz, h1));
+            if (!a || !b) continue;
+            const d = Math.min(h + dz, h1) - h; if (d <= 0) continue;
+            const wx = -(b[1] - a[1]) / d, wy = (b[0] - a[0]) / d;
+            const um = (a[0] + b[0]) / 2 - storm[0], vm = (a[1] + b[1]) / 2 - storm[1], sr = Math.hypot(um, vm);
+            if (sr < 0.1) continue;
+            const ws = (wx * um + wy * vm) / sr;
+            sS += ws; sM += Math.hypot(wx, wy); n++; if (ws > mx) mx = ws;
+        }
+        return n ? { ws: sS / n, wh: sM / n, frac: sM > 0 ? sS / sM : null, max: mx, h0, h1 } : null;
+    }
+    // Top of the boundary layer: first level where θv exceeds the surface θv by 0.5 K (parcel method, as in SHARPpy's pbl_top)
+    function pblTop(prof) {
+        if (!prof.hasThermo) return null;
+        const th = (i) => { const t = prof.t[i], td = prof.td[i]; if (!isNum(t)) return null; const w = isNum(td) ? satMix(td, prof.p[i]) : 0; return theta(t, prof.p[i]) * (1 + 0.61 * w); };
+        const t0 = th(0); if (!isNum(t0)) return null;
+        for (let i = 1; i < prof.p.length; i++) {
+            const v = th(i); if (!isNum(v)) continue;
+            if (v > t0 + 0.5) {
+                const v0 = th(i - 1) ?? t0, f = (t0 + 0.5 - v0) / ((v - v0) || 1);
+                const h = prof.h[i - 1] + Math.max(0, Math.min(1, f)) * (prof.h[i] - prof.h[i - 1]);
+                return { h, p: pAtH(prof, h) };
+            }
+        }
+        return null;
+    }
+    // Lowest height above the surface where the environmental temperature falls to tc (°C); null if never
+    function tempLevel(prof, tc) {
+        if (!prof.hasThermo) return null;
+        if (isNum(prof.t[0]) && prof.t[0] <= tc) return { h: 0, p: prof.psfc, atSfc: true };
+        for (let i = 1; i < prof.p.length; i++) {
+            const a = prof.t[i - 1], b = prof.t[i];
+            if (!isNum(a) || !isNum(b)) continue;
+            if (a > tc && b <= tc) { const f = (a - tc) / (a - b); const h = prof.h[i - 1] + f * (prof.h[i] - prof.h[i - 1]); return { h, p: Math.exp(Math.log(prof.p[i - 1]) + f * (Math.log(prof.p[i]) - Math.log(prof.p[i - 1]))) }; }
+        }
+        return null;
+    }
     function criticalAngle(prof, storm) {
         const s = uvAt(prof, 0), t = uvAt(prof, 500);
         if (!s || !t || !storm) return null;
@@ -414,6 +458,7 @@ const SND = (() => {
             out.mean06 = layerMean(prof, b, 6000, true);
             out.sr46 = (() => { const m = layerMean(prof, 4000, 6000); return m && storm ? Math.hypot(m[0] - storm[0], m[1] - storm[1]) : null; })();
             out.crit = criticalAngle(prof, storm);
+            if (!opts.fast) { out.swv500 = b < 500 ? streamwise(prof, storm, b, 500) : null; out.swv1 = b < 1000 ? streamwise(prof, storm, b, 1000) : null; }
             if (out.eff && out.mu && out.mu.hel) {
                 out.esrh = srh(prof, out.eff.hbot, out.eff.htop, storm);
                 const top = out.eff.hbot + (out.mu.hel - out.eff.hbot) / 2;
@@ -790,7 +835,7 @@ const SND = (() => {
     }
 
     return { makeProfile, analyze, liftParcel, tdFromW, sbParcel, mlParcel, muParcel, effectiveLayer, bunkers, srh, shear, layerMean,
-        uvAt, atP, atH, hAtP, pAtH, grid, theta, thetaE, satMix, satVap, virtK, wetBulb, moistLift, lclTemp, tdFromRH,
+        uvAt, atP, atH, hAtP, pAtH, grid, streamwise, pblTop, tempLevel, theta, thetaE, satMix, satVap, virtK, wetBulb, moistLift, lclTemp, tdFromRH,
         lapseRate, precipWater, dcape, layerMeanP, heatIndexF, parseVWP, parseBufkit, vwpProfile, stdPressure, KT, ZK, KAPPA, Rd, Cp, EPS, isNum };
 })();
 if (typeof module !== "undefined") module.exports = SND;

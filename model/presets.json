@@ -1,5 +1,5 @@
 {
- "_help": "Notable past events shown in the Contour Model tab's Run menu. Add or remove entries and upload this file: the 'Run preset cases' Action runs any event not already saved. date = the 12Z-12Z day (YYYYMMDD); the 09Z RAP run, hours 4-27, matches SPC's 1300Z Day 1. Optional 'product' picks the map product the case opens with (e.g. prob_ff, prob_wind). Entries with \"calib\": true are randomly chosen ordinary days (warm and cool season) used only to fit the calibration (model/fit_calibration.py); they are not shown on the site.",
+ "_help": "Notable past events shown in the Contour Model tab's Run menu. Add or remove entries and upload this file: the 'Run preset cases' Action runs any event not already saved. date = the 12Z-12Z day (YYYYMMDD); the 09Z RAP run, hours 4-27, matches SPC's 1300Z Day 1. Optional 'product' picks the map product the case opens with (e.g. prob_ff, prob_wind). Entries with \"calib\": true are randomly chosen ordinary days (warm and cool season) used only to fit the calibration (model/fit_calibration.py); they are not shown on the site. Events before May 2012 (no RAP archive) are hindcasts from older analyses: 'source' = 'ruc' (2005 to April 2012, hourly 20 km) or 'narr' (1979 on, 3-hourly 32 km), with storms placed by the observed radar mosaic; they are left out of calibration fitting.",
  "events": [
   {
    "date": "20260813",
@@ -25,9 +25,15 @@
    "note": "Repeated rounds on saturated ground; JKL Flash Flood Emergency for McKee, Sandgap and Clover Bottom, with deadly flooding in Jackson and Madison counties. Flash flood test case."
   },
   {
+   "date": "20260621",
+   "label": "Jun 21 2026 — Southern IL / SW Indiana tornadoes",
+   "product": "prob_tor",
+   "note": "Supercells along a slowly sagging boundary from late afternoon into the night. PAH confirmed 15 tornadoes in its northern counties (a June record there), including the Jefferson County IL EF3 near Mount Vernon (2 killed) and several around Newburgh in Warrick County IN; Indiana had 17 that day."
+  },
+  {
    "date": "20260617",
-   "label": "Jun 17 2026 — Ohio Valley night MCS",
-   "note": "Overnight MCS across the Ohio Valley (June 17-18) with wind damage, tornadoes and flooding. Mostly a wind case."
+   "label": "Jun 17 2026 — Effingham IL / Stinesville IN tornadoes, night MCS",
+   "note": "Afternoon-evening tornadoes including the long-track Effingham IL tornado and the Stinesville IN EF2, then an overnight MCS across the Ohio Valley (June 17-18) with wind damage and flooding."
   },
   {
    "date": "20260427",
@@ -41,8 +47,8 @@
   },
   {
    "date": "20250516",
-   "label": "May 16 2025 — St. Louis & London KY EF4",
-   "note": "Outbreak with the St. Louis EF3, the Marion IL EF4 and the Somerset-London KY EF4 (JKL) late that night."
+   "label": "May 16 2025 — London/Somerset KY EF4 (+ St. Louis, Marion IL)",
+   "note": "JKL's event: the long-track Somerset–London EF4 crossed Pulaski and Laurel counties late that night. Earlier the same day: the St. Louis EF3 and the Marion IL EF4."
   },
   {
    "date": "20250402",
@@ -58,6 +64,27 @@
    "date": "20211210",
    "label": "Dec 10 2021 — Quad-State / Mayfield KY",
    "note": "Cold-season outbreak with the long-track Mayfield KY EF4. Also tests the older RAP archive."
+  },
+  {
+   "date": "20110427",
+   "source": "ruc",
+   "product": "prob_tor",
+   "label": "Apr 27 2011 — Super Outbreak (hindcast)",
+   "note": "Hindcast from RUC 20 km analyses plus observed radar (no RAP before 2012). The biggest tornado day on record: a morning QLCS, then long-track supercells across Mississippi, Alabama, Tennessee and Georgia, with EF5s at Hackleburg–Phil Campbell, Smithville, Rainsville and Philadelphia MS and the Tuscaloosa–Birmingham EF4."
+  },
+  {
+   "date": "20051105",
+   "source": "ruc",
+   "product": "prob_tor",
+   "label": "Nov 6 2005 — Evansville IN night tornado (hindcast)",
+   "note": "Hindcast from RUC 20 km analyses plus observed radar. Cool-season overnight supercell: the F3 that struck the Eastbrook mobile home park near Evansville about 2 AM CST on Nov 6 (25 deaths). On the 12Z-12Z calendar this is the Nov 5 day."
+  },
+  {
+   "date": "19990503",
+   "source": "narr",
+   "product": "prob_tor",
+   "label": "May 3 1999 — Oklahoma/Kansas outbreak (hindcast)",
+   "note": "Hindcast from NARR 32 km analyses (3-hourly, interpolated to hourly) plus observed radar. Dozens of tornadoes across Oklahoma and Kansas, including the Bridge Creek–Moore F5 and the Haysville–Wichita F4."
   },
   {
    "date": "20250307",

@@ -209,18 +209,21 @@ def score_case(cdir, local=None):
     whole = meta["periods"][-1]
     start = _dt.datetime.fromisoformat(whole["from"].replace("Z", "+00:00"))
     day = (start - _dt.timedelta(hours=12)).date() if start.hour < 12 else start.date()
-    res = score_day(day, None, local, fdir=os.path.join(cdir, whole["id"]), fname="prob_{h}.u8", grid=meta["grid"], keep=cdir)
-    res.pop("maps", None)
-    res["period"] = whole
-    json.dump(res, open(os.path.join(cdir, "score.json"), "w"), separators=(",", ":"))
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    try:
+    try:                                        # report overlay first, so old days without SPC data still get reports
         import reports as rp
         data = rp.collect(day)
         if data:
             json.dump(data, open(os.path.join(cdir, "reports.json"), "w"), separators=(",", ":"))
     except Exception as e:                      # the overlay is optional
         print("reports overlay skipped:", e)
+    try:
+        res = score_day(day, None, local, fdir=os.path.join(cdir, whole["id"]), fname="prob_{h}.u8", grid=meta["grid"], keep=cdir)
+    except Exception as e:                      # e.g. no SPC outlook archive that far back
+        res = {"status": f"not scored ({type(e).__name__})", "hazards": {}}
+    res.pop("maps", None)
+    res["period"] = whole
+    json.dump(res, open(os.path.join(cdir, "score.json"), "w"), separators=(",", ":"))
     print(cdir, res["status"], {h: round(v["bss_model_vs_spc"], 2) if v.get("bss_model_vs_spc") is not None else None for h, v in res.get("hazards", {}).items()})
 
 

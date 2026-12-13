@@ -162,11 +162,13 @@ async function main() {
             fs.mkdirSync(d, { recursive: true });
             ["any", ...HZ].forEach(h => writeU8(path.join(d, `prob_${h}.u8`), P[h]));
             if (HAS_FF) writeU8(path.join(d, "prob_ff.u8"), P.ff);           // flash flood: worst hour
+            HZ.forEach(h => { if (P["cig_" + h]) writeU8(path.join(d, `cig_${h}.u8`), P["cig_" + h].map(v => v / 100)); });   // CIG levels 0-3
             return { id: `p${k}`, from: new Date(cycle.getTime() + fh[idx[0]] * 3600e3).toISOString(), to: new Date(cycle.getTime() + (fh[idx[idx.length - 1]] + 1) * 3600e3).toISOString() };
         });
         fs.writeFileSync(path.join(outDir, "meta.json"), JSON.stringify({
-            model: "RAP", cycle: cycle.toISOString(), generated: new Date().toISOString(), domain: cfg.domain.name, grid, hours, periods: pmeta,
-            case: mode === "case", noRefc, ff: HAS_FF,
+            model: meta.source || "RAP", analysis: !!meta.analysis, radar: meta.radar || null,
+            cycle: cycle.toISOString(), generated: new Date().toISOString(), domain: cfg.domain.name, grid, hours, periods: pmeta,
+            case: mode === "case", noRefc, ff: HAS_FF, cig: !!(D.periods[0] && D.periods[0].cig_tor),
             params: PARAMS.map(([name, label, units, scale]) => ({ name, label, units, scale })),
             config: { storm: cfg.storm, calibration: cfg.calibration, smooth_km: cfg.smooth_km }
         }));
@@ -176,6 +178,7 @@ async function main() {
         const d = path.join(outDir, day);
         fs.mkdirSync(d, { recursive: true });
         ["any", ...HZ].forEach(h => writeU8(path.join(d, `${h}.u8`), D.periods[0][h]));
+        HZ.forEach(h => { if (D.periods[0]["cig_" + h]) writeU8(path.join(d, `cig_${h}.u8`), D.periods[0]["cig_" + h].map(v => v / 100)); });
         fs.writeFileSync(path.join(d, "meta.json"), JSON.stringify({
             day, cycle: cycle.toISOString(), valid_from: new Date(cycle.getTime() + meta.fhours[0] * 3600e3).toISOString(),
             valid_to: new Date(cycle.getTime() + (meta.fhours[meta.fhours.length - 1] + 1) * 3600e3).toISOString(), grid, config: { hazards: cfg.hazards, storm: cfg.storm, calibration: cfg.calibration }

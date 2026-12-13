@@ -181,7 +181,8 @@ def main():
     ap.add_argument("--no-season", action="store_true", help="leave out the time-of-year terms")
     a = ap.parse_args()
     cfg = json.load(open(a.config))
-    ids = sorted(d for d in os.listdir(a.cases) if os.path.exists(os.path.join(a.cases, d, "meta.json")))
+    ids = sorted(d for d in os.listdir(a.cases) if os.path.exists(os.path.join(a.cases, d, "meta.json"))
+                 and not json.load(open(os.path.join(a.cases, d, "meta.json"))).get("analysis"))   # hindcasts (old analyses + observed radar) aren't forecasts
     cases = [load_case(os.path.join(a.cases, d), cfg["storm"]) for d in ids]
     print(f"{len(ids)} saved cases")
 
