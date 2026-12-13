@@ -273,6 +273,41 @@
    }
   },
   {
+   "id": "2025041509",
+   "label": "Calibration day Apr 15 2025",
+   "cycle": "2025-04-15T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "hidden": true,
+   "note": "",
+   "product": "",
+   "from": "2025-04-15T13:00:00.000Z",
+   "to": "2025-04-16T13:00:00.000Z",
+   "created": "2026-12-13T05:34Z",
+   "scores": {
+    "tor": {
+     "vs_spc": null,
+     "skill": null,
+     "reports": 0
+    },
+    "hail": {
+     "vs_spc": null,
+     "skill": null,
+     "reports": 0
+    },
+    "wind": {
+     "vs_spc": -0.5208668081428891,
+     "skill": -0.3958063487887853,
+     "reports": 28
+    },
+    "any": {
+     "vs_spc": -0.3713242712450793,
+     "skill": -0.2585606535718421,
+     "reports": 28
+    }
+   }
+  },
+  {
    "id": "2025040209",
    "label": "Apr 2 2025 \u2014 Mid-South / Ohio Valley high risk",
    "cycle": "2025-04-02T09:00:00.000Z",
