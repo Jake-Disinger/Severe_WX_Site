@@ -16,6 +16,11 @@ permissions:
   contents: write
   actions: write
 
+# One preset run at a time; a newer one waits (the list is worked out when it starts, so nothing is run twice)
+concurrency:
+  group: preset-cases
+  cancel-in-progress: false
+
 jobs:
   list:
     runs-on: ubuntu-latest
@@ -24,6 +29,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: l
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: echo "todo=$(python3 model/presets.py ${{ github.event.inputs.rerun == 'yes' && '--all' || '' }})" >> "$GITHUB_OUTPUT"
 
   case:
@@ -52,6 +59,7 @@ jobs:
           CASE_PRESET: "1"
           CASE_NOTE: ${{ matrix.ev.note }}
           CASE_PRODUCT: ${{ matrix.ev.product }}
+          CASE_SOURCE: ${{ matrix.ev.source }}
         run: bash model/run_case.sh "${{ matrix.ev.id }}" "${{ matrix.ev.hours }}" "${{ matrix.ev.label }}"
 
   publish:

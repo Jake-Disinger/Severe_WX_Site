@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       date:
-        description: "Date of the RAP run (YYYYMMDD)"
+        description: "Date of the RAP run (YYYYMMDD). Before May 2012: the 12Z-12Z day, run from RUC (2005-2012) or NARR (older) analyses"
         required: true
       cycle:
         description: "RAP cycle hour (UTC). 03/09/15/21 run to 51 h; other hours to 21 h"
@@ -24,7 +24,7 @@ permissions:
 jobs:
   case:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,6 +37,8 @@ jobs:
           node-version: "20"
       - run: pip install -r model/requirements.txt
       - name: Run and score the case
+        env:
+          CASE_FORCE: "1"          # re-run even if this case is already saved
         run: bash model/run_case.sh "${{ github.event.inputs.date }}${{ github.event.inputs.cycle }}" "${{ github.event.inputs.hours }}" "${{ github.event.inputs.label }}"
       - name: Publish (redeploy the site)
         env:
