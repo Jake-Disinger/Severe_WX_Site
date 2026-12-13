@@ -900,6 +900,43 @@
      "reports": 420
     }
    }
+  },
+  {
+   "id": "2011042709",
+   "label": "Apr 27 2011 \u2014 Super Outbreak (hindcast)",
+   "cycle": "2011-04-27T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "hidden": false,
+   "analysis": true,
+   "model": "RUC 20 km analysis",
+   "note": "Hindcast from RUC 20 km analyses plus observed radar (no RAP before 2012). The biggest tornado day on record: a morning QLCS, then long-track supercells across Mississippi, Alabama, Tennessee and Georgia, with EF5s at Hackleburg\u2013Phil Campbell, Smithville, Rainsville and Philadelphia MS and the Tuscaloosa\u2013Birmingham EF4.",
+   "product": "prob_tor",
+   "from": "2011-04-27T13:00:00.000Z",
+   "to": "2011-04-28T13:00:00.000Z",
+   "created": "2026-12-13T08:52Z",
+   "scores": {
+    "tor": {
+     "vs_spc": null,
+     "skill": 0.6667762769661169,
+     "reports": 292
+    },
+    "hail": {
+     "vs_spc": null,
+     "skill": 0.5543063159715258,
+     "reports": 207
+    },
+    "wind": {
+     "vs_spc": null,
+     "skill": 0.6104609008421693,
+     "reports": 438
+    },
+    "any": {
+     "vs_spc": null,
+     "skill": 0.8167460615226075,
+     "reports": 937
+    }
+   }
   }
  ]
 }
