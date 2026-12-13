@@ -307,6 +307,41 @@
    }
   },
   {
+   "id": "2025030709",
+   "label": "Calibration day Mar 7 2025",
+   "cycle": "2025-03-07T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "hidden": true,
+   "note": "",
+   "product": "",
+   "from": "2025-03-07T13:00:00.000Z",
+   "to": "2025-03-08T13:00:00.000Z",
+   "created": "2026-12-13T05:18Z",
+   "scores": {
+    "tor": {
+     "vs_spc": null,
+     "skill": null,
+     "reports": 0
+    },
+    "hail": {
+     "vs_spc": 0.1574192754615772,
+     "skill": 0.1574192754615772,
+     "reports": 14
+    },
+    "wind": {
+     "vs_spc": 0.03890657032646039,
+     "skill": 0.03890657032646039,
+     "reports": 13
+    },
+    "any": {
+     "vs_spc": 0.13379383758094943,
+     "skill": 0.13379383758094943,
+     "reports": 27
+    }
+   }
+  },
+  {
    "id": "2024031409",
    "label": "Mar 14 2024 \u2014 Indiana/Ohio EF3s, Plains hail",
    "cycle": "2024-03-14T09:00:00.000Z",
