@@ -207,6 +207,43 @@
    }
   },
   {
+   "id": "2026062109",
+   "label": "Jun 21 2026 \u2014 Southern IL / SW Indiana tornadoes",
+   "cycle": "2026-06-21T09:00:00.000Z",
+   "hours": "4-27",
+   "preset": true,
+   "hidden": false,
+   "analysis": false,
+   "model": "https://noaa-rap-pds.s3.amazonaws.com",
+   "note": "Supercells along a slowly sagging boundary from late afternoon into the night. PAH confirmed 15 tornadoes in its northern counties (a June record there), including the Jefferson County IL EF3 near Mount Vernon (2 killed) and several around Newburgh in Warrick County IN; Indiana had 17 that day.",
+   "product": "prob_tor",
+   "from": "2026-06-21T13:00:00.000Z",
+   "to": "2026-06-22T13:00:00.000Z",
+   "created": "2026-12-13T08:31Z",
+   "scores": {
+    "tor": {
+     "vs_spc": 0.037151827290924144,
+     "skill": 0.2349031719642103,
+     "reports": 70
+    },
+    "hail": {
+     "vs_spc": -0.3879492013921326,
+     "skill": 0.30842759478933535,
+     "reports": 23
+    },
+    "wind": {
+     "vs_spc": -0.5164761651928669,
+     "skill": 0.1902031251499885,
+     "reports": 152
+    },
+    "any": {
+     "vs_spc": -0.5176613262544019,
+     "skill": 0.3695187970936188,
+     "reports": 245
+    }
+   }
+  },
+  {
    "id": "2026061709",
    "label": "Jun 17 2026 \u2014 Ohio Valley night MCS",
    "cycle": "2026-06-17T09:00:00.000Z",
