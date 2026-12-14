@@ -457,34 +457,67 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 .cig-chip.cig2 { background: repeating-linear-gradient(45deg, transparent 0 3px, #222 3px 4px), repeating-linear-gradient(-45deg, #fff 0 3px, #222 3px 4px); border-style: dashed; }
 .cig-chip.cig3 { background: repeating-linear-gradient(45deg, transparent 0 2px, #111 2px 3.4px), repeating-linear-gradient(-45deg, #fff 0 2px, #111 2px 3.4px); border-width: 2px; }
 .cm-hind { background:#fff6e0; border-left:3px solid #e0a100; padding:4px 8px; margin-bottom:6px; }
-/* ---------- Radar view ---------- */
-#radarView { padding: 6px 4px 12px; }
-.rd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; }
-.rd-bar label { display: inline-flex; align-items: center; gap: 4px; }
-.rd-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid #c9d3de; border-radius: 6px; overflow: hidden; }
-.rd-seg button { border: 0; border-right: 1px solid #dde3ea; background: #fff; padding: 4px 8px; font-size: 12.5px; cursor: pointer; min-width: 34px; }
+/* ---------- Radar view: full-screen GR2/AWIPS-style workspace ---------- */
+body.rd-full { overflow: hidden; }
+body.rd-full > *:not(#radarHost) { }
+#radarView { position: fixed; inset: 0; z-index: 900; background: #0c1118; color: #d8e0e8; font: 12.5px system-ui, sans-serif;
+  display: grid; grid-template-columns: 132px 1fr 236px; grid-template-rows: 38px 1fr 30px;
+  grid-template-areas: "top top top" "left map right" "bot bot bot"; }
+#radarView select, #radarView input[type=date], #radarView input[type=time], #radarView input[type=number] { background: #1a2330; color: #e6edf4; border: 1px solid #344356; border-radius: 4px; padding: 2px 4px; font-size: 12px; }
+#radarView label { display: flex; align-items: center; gap: 5px; margin: 3px 0; }
+.rd-top { grid-area: top; display: flex; align-items: center; gap: 9px; padding: 0 8px; background: #121a24; border-bottom: 1px solid #263243; flex-wrap: nowrap; overflow: hidden; }
+.rd-top label { margin: 0; white-space: nowrap; }
+.rd-back { background: #24344a; color: #fff; border: 1px solid #3a5272; border-radius: 4px; padding: 4px 9px; cursor: pointer; font-weight: 600; }
+.rd-brand { font-weight: 800; letter-spacing: .08em; color: #8fb7e6; }
+.rd-btn { background: #1f2c3c; color: #fff; border: 1px solid #3a4b61; border-radius: 4px; padding: 2px 9px; cursor: pointer; }
+.rd-seg { display: inline-flex; border: 1px solid #344356; border-radius: 5px; overflow: hidden; }
+.rd-seg button { border: 0; border-right: 1px solid #2b394b; background: #18222e; color: #cfd8e2; padding: 4px 9px; font-size: 12px; cursor: pointer; }
 .rd-seg button:last-child { border-right: 0; }
-.rd-seg button.on { background: #1b2a3a; color: #fff; }
-.rd-seg button:disabled { color: #b5bec8; cursor: default; }
-.rd-lbl { color: #5a6775; font-weight: 600; font-size: 12px; }
-.rd-sub { display: inline-flex; align-items: center; gap: 5px; }
-.rd-status { color: #3d4a57; font-size: 12px; }
-.rd-status.err { color: #b3261e; }
-.rd-opts { color: #3d4a57; }
-.rd-hint { color: #7a8794; font-size: 11.5px; margin-left: auto; }
-#rdFrame { width: 160px; }
-.rd-wrap { position: relative; background: #05080d; border-radius: 6px; overflow: hidden; touch-action: none; user-select: none; }
+.rd-seg button.on { background: #2f6fb3; color: #fff; }
+.rd-sub { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+#rdFrame { width: 130px; }
+.rd-clock { font: 600 12.5px ui-monospace, monospace; color: #9fe39b; white-space: nowrap; }
+.rd-status { color: #9fb0c3; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+.rd-status.err { color: #ff8a80; }
+.rd-left, .rd-right { background: #111821; overflow-y: auto; padding: 6px 7px; }
+.rd-left { grid-area: left; border-right: 1px solid #263243; }
+.rd-right { grid-area: right; border-left: 1px solid #263243; }
+.rd-h { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #7f93aa; margin: 8px 0 4px; }
+.rd-list { display: flex; flex-direction: column; gap: 2px; }
+.rd-list button { text-align: left; background: #18222e; color: #d6dee8; border: 1px solid #263243; border-radius: 4px; padding: 4px 7px; font-size: 12px; cursor: pointer; }
+.rd-list button.on { background: #2f6fb3; border-color: #4d8fd6; color: #fff; }
+.rd-list button:disabled { color: #4f5d6d; cursor: default; }
+.rd-list button small { color: #8ea2b8; margin-left: 4px; }
+.rd-list button.on small { color: #dbe9f8; }
+.rd-checks label { margin: 2px 0; }
+.rd-right label > select { flex: 1; min-width: 0; }
+.rd-right label > input[type=range] { flex: 1; min-width: 0; }
+.rd-right label { white-space: nowrap; }
+.rd-imp input { width: 120px; font-size: 11px; }
+.rd-info { background: #0c131b; border: 1px solid #243041; border-radius: 4px; padding: 6px; font-size: 12px; line-height: 1.35; min-height: 40px; }
+.rd-info b { color: #fff; }
+.rd-wlist { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; }
+.rd-wlist div { padding: 3px 5px; border-left: 4px solid #888; background: #141d28; cursor: pointer; font-size: 11.5px; }
+.rd-note { color: #f0c27a; font-size: 11px; line-height: 1.35; margin-top: 3px; }
+.rd-note:empty { display: none; }
+.rd-dim { color: #6f8297; font-size: 11.5px; }
+.rd-keys { color: #6f8297; font-size: 11px; margin-top: 10px; line-height: 1.4; }
+.rd-wrap { grid-area: map; position: relative; overflow: hidden; background: #05080d; touch-action: none; user-select: none; }
 .rd-wrap canvas { position: absolute; left: 0; top: 0; }
 #rdOv { cursor: crosshair; }
-.rd-title { position: absolute; left: 8px; top: 6px; color: #e8eef5; font: 600 13px system-ui; text-shadow: 0 1px 2px #000; pointer-events: none; }
-.rd-read { position: absolute; left: 8px; bottom: 6px; color: #e8eef5; font: 12px ui-monospace, monospace; background: rgba(0,0,0,.55); padding: 3px 7px; border-radius: 4px; pointer-events: none; }
-.rd-legend { position: absolute; right: 10px; bottom: 8px; width: 330px; pointer-events: none; color: #e8eef5; font: 11px system-ui; background: rgba(0,0,0,.5); padding: 4px 8px 3px; border-radius: 4px; }
-.rd-lg-bar { height: 10px; border-radius: 2px; }
-.rd-lg-ticks { position: relative; height: 13px; }
-.rd-lg-ticks span { position: absolute; transform: translateX(-50%); }
-.rd-lg-unit { text-align: center; color: #c5d0db; }
+.rd-title { position: absolute; left: 8px; top: 6px; color: #eef3f8; font: 600 13px system-ui; background: rgba(8,12,18,.72); padding: 3px 8px; border-radius: 4px; pointer-events: none; }
+.rd-title:empty { display: none; }
+.rd-attr { position: absolute; right: 0; bottom: 0; color: #c9d2db; font-size: 10px; background: rgba(8,12,18,.6); padding: 1px 6px; border-top-left-radius: 4px; pointer-events: none; }
+.rd-attr:empty { display: none; }
 .rd-drop { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: #fff; font: 600 20px system-ui; background: rgba(30,90,160,.45); border: 3px dashed #9cc7ff; }
 .rd-drop.on { display: flex; }
+.rd-bot { grid-area: bot; display: flex; align-items: center; gap: 12px; padding: 0 8px; background: #121a24; border-top: 1px solid #263243; }
+.rd-read { font: 12px ui-monospace, monospace; color: #e8eef5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.rd-legend { width: 420px; flex: none; font-size: 10.5px; }
+.rd-lg-bar { height: 9px; border-radius: 2px; }
+.rd-lg-ticks { position: relative; height: 12px; color: #c5d0db; }
+.rd-lg-ticks span { position: absolute; transform: translateX(-50%); }
+@media (max-width: 1000px) { #radarView { grid-template-columns: 104px 1fr; grid-template-areas: "top top" "left map" "bot bot"; } .rd-right { display: none; } }
 </style>
 </head>
 <body class="severe-mode">
@@ -496,7 +529,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.5 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.6 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -730,9 +763,11 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
     </div>
   </div>
 
-  <!-- ===================== RADAR VIEW ===================== -->
+  <!-- ===================== RADAR VIEW (full-screen workspace) ===================== -->
   <div id="radarView" style="display:none">
-    <div class="rd-bar">
+    <div class="rd-top">
+      <button id="rdBack" class="rd-back" title="Back to the dashboard (Esc)">◀ Dashboard</button>
+      <span class="rd-brand">RADAR</span>
       <label>Site <select id="rdSite"></select></label>
       <div class="rd-seg" id="rdMode">
         <button data-m="live" class="on" title="Newest scans from the real-time feed">Live</button>
@@ -740,37 +775,62 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
         <button data-m="event" title="Notable events">Events</button>
         <button data-m="file" title="Open Level II files from your computer">File</button>
       </div>
-      <span id="rdArch" class="rd-sub" style="display:none"><input type="date" id="rdDate"> <input type="time" id="rdTime" step="60" value="20:00"> UTC
-        <button id="rdGo">Load</button></span>
+      <span id="rdArch" class="rd-sub" style="display:none"><input type="date" id="rdDate"> <input type="time" id="rdTime" step="60" value="20:00"> UTC <button id="rdGo">Load</button></span>
       <span id="rdEvt" class="rd-sub" style="display:none"><select id="rdEvent"></select></span>
-      <span id="rdFile" class="rd-sub" style="display:none"><input type="file" id="rdFiles" multiple> or drop files on the map</span>
-      <label title="How many volume scans to keep for looping">Frames <select id="rdFrames"><option>1</option><option>4</option><option selected>6</option><option>8</option><option>12</option></select></label>
-      <button id="rdPlay" title="Loop (space)">▶</button>
+      <span id="rdFile" class="rd-sub" style="display:none"><input type="file" id="rdFiles" multiple></span>
+      <label title="Volume scans kept for looping">Frames <select id="rdFrames"><option>1</option><option>4</option><option selected>6</option><option>8</option><option>12</option></select></label>
+      <button id="rdPlay" class="rd-btn" title="Loop (space)">▶</button>
       <input type="range" id="rdFrame" min="0" max="0" value="0" title="Frame (← →)">
+      <span id="rdClock" class="rd-clock"></span>
       <span id="rdStatus" class="rd-status"></span>
     </div>
-    <div class="rd-bar">
-      <div class="rd-seg" id="rdProd"></div>
-      <span class="rd-lbl">Tilt</span><div class="rd-seg" id="rdTilt"></div>
-    </div>
-    <div class="rd-bar rd-opts">
-      <label title="Experimental: unfolds most aliased velocities, but can over-unfold next to very strong couplets"><input type="checkbox" id="rdDealias"> Dealias velocity (experimental)</label>
-      <label title="Hide ZDR, CC, PHI and KDP where reflectivity is below 5 dBZ (noise)"><input type="checkbox" id="rdDpMask" checked> Clean dual-pol</label>
-      <label title="Storm motion for SRV, direction it comes FROM">Storm motion <input type="number" id="rdMdir" value="240" min="0" max="360" step="5" style="width:52px">° /
-        <input type="number" id="rdMspd" value="30" min="0" max="120" step="1" style="width:46px"> kt</label>
-      <label><input type="checkbox" id="rdCounties" checked> Counties</label>
-      <label><input type="checkbox" id="rdRings" checked> Range rings</label>
-      <label><input type="checkbox" id="rdSmooth"> Smooth</label>
-      <span class="rd-hint">Drag to pan · wheel to zoom · ← → frames · ↑ ↓ tilts · keys 1–9 products</span>
+    <div class="rd-left">
+      <div class="rd-h">Product</div>
+      <div class="rd-list" id="rdProd"></div>
+      <div class="rd-h">Tilt</div>
+      <div class="rd-list" id="rdTilt"></div>
     </div>
     <div class="rd-wrap" id="rdWrap">
-      <canvas id="rdGL"></canvas><canvas id="rdOv"></canvas>
+      <canvas id="rdBase"></canvas><canvas id="rdGL"></canvas><canvas id="rdOv"></canvas>
       <div class="rd-title" id="rdTitle"></div>
-      <div class="rd-read" id="rdRead"></div>
-      <div class="rd-legend" id="rdLegend"></div>
       <div class="rd-drop" id="rdDrop">Drop Level II files</div>
+      <div class="rd-attr" id="rdAttr"></div>
     </div>
-    <div class="cmeta" id="rdNote">NEXRAD Level II from the NSF Unidata / NOAA archive on AWS (<code>unidata-nexrad-level2</code>, real time: <code>unidata-nexrad-level2-chunks</code>), decoded in your browser. Derived products (SRV, KDP, rotation, composite reflectivity, echo tops, VIL) are computed here from the base data; see About.</div>
+    <div class="rd-right">
+      <div class="rd-h">Map</div>
+      <label>Basemap <select id="rdBasemap">
+        <option value="dark">Dark</option><option value="light">Light</option><option value="voyager">Streets</option>
+        <option value="sat">Satellite</option><option value="relief">Terrain</option><option value="topo">Topographic</option><option value="black">Black</option></select></label>
+      <label>Radar opacity <input type="range" id="rdOpacity" min="20" max="100" value="100"></label>
+      <div class="rd-checks">
+        <label><input type="checkbox" id="rdWarn" checked> Warnings</label>
+        <label><input type="checkbox" id="rdWatch" checked> Watches</label>
+        <label><input type="checkbox" id="rdSps"> Special statements</label>
+        <label><input type="checkbox" id="rdLtg"> Lightning (GLM)</label>
+        <label><input type="checkbox" id="rdCities" checked> Cities &amp; towns</label>
+        <label><input type="checkbox" id="rdRoads"> Interstates &amp; roads</label>
+        <label><input type="checkbox" id="rdCounties" checked> Counties</label>
+        <label><input type="checkbox" id="rdSites" checked> Radar sites</label>
+        <label><input type="checkbox" id="rdRings"> Range rings</label>
+      </div>
+      <div id="rdLayerNote" class="rd-note"></div>
+      <div class="rd-h">Display</div>
+      <label>Color table <select id="rdCtab"></select></label>
+      <label class="rd-imp" title="Load a GRLevelX-style .pal color table for the current product">Import .pal <input type="file" id="rdPal" accept=".pal,.txt"></label>
+      <label><input type="checkbox" id="rdSmooth"> Smooth</label>
+      <label><input type="checkbox" id="rdDpMask" checked> Clean dual-pol (&lt; 5 dBZ)</label>
+      <label title="Experimental: can over-unfold next to very strong couplets"><input type="checkbox" id="rdDealias"> Dealias velocity (exp.)</label>
+      <label title="Storm motion for SRV (direction it comes FROM)">Storm motion <input type="number" id="rdMdir" value="240" min="0" max="360" step="5" style="width:50px">° <input type="number" id="rdMspd" value="30" min="0" max="120" style="width:42px"> kt</label>
+      <div class="rd-h">Info</div>
+      <div id="rdInfo" class="rd-info">Click a warning or watch for details. Click a radar site to switch to it.</div>
+      <div class="rd-h">Active in view</div>
+      <div id="rdWarnList" class="rd-wlist"></div>
+      <div class="rd-keys">← → frames · ↑ ↓ tilts · space loop · 1–9 products · drag pan · wheel zoom · Esc dashboard</div>
+    </div>
+    <div class="rd-bot">
+      <span id="rdRead" class="rd-read"></span>
+      <div class="rd-legend" id="rdLegend"></div>
+    </div>
   </div>
 
   <!-- ===================== ABOUT VIEW ===================== -->
@@ -797,7 +857,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 </tr>
 <tr>
 <td><strong>Radar</strong></td>
-<td>A GR2-style NEXRAD Level II viewer: live, archive, notable events or your own files; every tilt; reflectivity, velocity, SRV, spectrum width, dual-pol (ZDR, CC, KDP, PHIDP), rotation, composite reflectivity, echo tops and VIL. Hazard Services–style warning practice is next.</td>
+<td>A full-screen GR2/AWIPS-style NEXRAD Level II workspace: live, archive, notable events or your own files; every tilt; clickable radar sites, basemaps, towns, interstates, live and archived warnings/watches, GLM lightning and colour tables; reflectivity, velocity, SRV, spectrum width, dual-pol (ZDR, CC, KDP, PHIDP), rotation, composite reflectivity, echo tops and VIL. Hazard Services–style warning practice is next.</td>
 </tr>
 <tr>
 <td><strong>Contour Model</strong></td>
@@ -850,6 +910,21 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <td>NEXRAD Level II on AWS (<code>unidata-nexrad-level2</code>, real time <code>unidata-nexrad-level2-chunks</code>)</td>
 <td>Radar tab</td>
 <td>1991 on; chunks 24 h</td>
+</tr>
+<tr>
+<td>IEM storm-based warnings (<code>/geojson/sbw.geojson?ts=</code>), SPC watches (<code>/json/spcwatch.py?ts=</code>), special weather statements (<code>/geojson/sps.py?valid=</code>)</td>
+<td>Radar tab warning, watch and SPS polygons, live or at each frame's time</td>
+<td>Polygon warnings since Oct 2007</td>
+</tr>
+<tr>
+<td>SSEC RealEarth tiles (GOES GLM flash extent density)</td>
+<td>Radar tab lightning</td>
+<td>A few days</td>
+</tr>
+<tr>
+<td>CARTO basemaps (OpenStreetMap data) and Esri World Imagery / Shaded Relief / Topo / Transportation tiles</td>
+<td>Radar tab basemaps, town labels, interstates</td>
+<td>—</td>
 </tr>
 <tr>
 <td>NOAA HRRR on AWS (<code>noaa-hrrr-bdp-pds</code>), NOMADS</td>
@@ -1058,24 +1133,36 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <p>As a check, the mean streamwise vorticity times the storm-relative inflow speed times the layer depth is about the layer's SRH.</p>
 <hr />
 <h2>3B. Radar (NEXRAD Level II)</h2>
-<p>A GR2-style single-site radar viewer that runs entirely in the browser. It is the first step toward Hazard Services–style warning practice (next).</p>
+<p>A GR2/AWIPS-style radar workspace that runs entirely in the browser. Clicking <strong>Radar</strong> fills the whole window with the map, with controls around the edges: data source and loop along the top, products and tilts on the left, map layers, colour tables and warning details on the right, and the cursor readout and colour scale along the bottom. <strong>◀ Dashboard</strong> (or Esc) goes back. It is the first step toward Hazard Services–style warning practice (next).</p>
 <ul>
-<li><strong>Data</strong>: NEXRAD Level II from the NSF Unidata / NOAA archive on AWS: <code>unidata-nexrad-level2</code> for completed volumes (back to the 1990s), <code>unidata-nexrad-level2-chunks</code> for the real-time feed (each volume arrives in chunks while it is scanned; the chunk feed keeps 24 h). <strong>Live</strong> shows the newest archived volumes plus the volume in progress, refreshed every 30 s. <strong>Archive</strong> loads any date/time; <strong>Events</strong> jumps to notable tornado cases; <strong>File</strong> (or drag and drop) opens Level II files from your computer, which also works if the AWS buckets ever refuse requests from the page.</li>
+<li><strong>Data</strong>: NEXRAD Level II from the NSF Unidata / NOAA archive on AWS: <code>unidata-nexrad-level2</code> for completed volumes (back to the 1990s), <code>unidata-nexrad-level2-chunks</code> for the real-time feed (each volume arrives in chunks while it is scanned; the chunk feed keeps 24 h). <strong>Live</strong> shows the newest archived volumes plus the volume in progress, refreshed every 30 s, with the scan age in the top bar (orange when older than 15 min). <strong>Archive</strong> loads any date/time; <strong>Events</strong> jumps to notable tornado cases; <strong>File</strong> (or drag and drop) opens Level II files from your computer, which also works if the AWS buckets ever refuse requests from the page.</li>
+<li><strong>Changing radars</strong>: pick a site from the list, or click any radar square on the map. In Live mode the new site loads live; in Archive and Events it loads the same time from the new radar, keeping your map view.</li>
 <li><strong>Decoding</strong>: done in a Web Worker by <code>radar_core.js</code>. It handles bzip2-compressed Archive II records, message 31 (2008 on, dual-pol) and legacy message 1 (the 1990s–2008 format), and was checked gate for gate against MetPy's Level II reader on five sample files (1999, 2013, 2015, 2017 and 2020; mean values agree exactly). Values stay as the radar's 8/16-bit words until shown, so about 8 volumes fit in memory for looping.</li>
-<li><strong>Tilts</strong>: every elevation in the volume, with split cuts (surveillance + Doppler at the same angle) shown as one tilt and SAILS/MESO-SAILS repeats as extra entries (marked ²).</li>
+<li><strong>Tilts</strong>: every elevation in the volume, with split cuts (surveillance + Doppler at the same angle) shown as one tilt and SAILS/MESO-SAILS repeats as extra entries.</li>
 <li><strong>Base products</strong>: reflectivity, velocity, spectrum width, ZDR, CC, PHIDP. Dual-pol fields are hidden where reflectivity &lt; 5 dBZ (<em>Clean dual-pol</em>). Range-folded gates are purple.</li>
 <li><strong>Derived products</strong> (computed in the browser):</li>
-<li><strong>SRV</strong>: velocity minus the storm motion's component along each radial (set the motion in the toolbar, direction it comes from).</li>
+<li><strong>SRV</strong>: velocity minus the storm motion's component along each radial (set the motion on the right, direction it comes from).</li>
 <li><strong>KDP</strong>: from PHIDP in echo with CC ≥ 0.9 and REF ≥ 10 dBZ; PHIDP unwrapped across 360°, 5-gate median, least-squares slope over ±1.1 km, halved; −2 to 10 °/km.</li>
 <li><strong>Rotation</strong>: azimuthal shear, the velocity difference across ~2° of azimuth divided by the arc length, in echo ≥ 20 dBZ beyond 5 km, 3×5 median filtered. Differences are wrapped into ±Nyquist, so aliasing doesn't break it. A simple stand-in for MRMS's LLSD shear (shown as ×10⁻³ s⁻¹). Ground clutter near the radar can show up.</li>
 <li><strong>Composite reflectivity, echo tops (18 dBZ), VIL</strong>: from all tilts on the lowest tilt's grid with the 4/3-earth beam height; VIL = Σ 3.44×10⁻⁶ Z^(4/7) Δh with Z capped at 56 dBZ; tops and VIL within 230 km.</li>
 <li><strong>Dealiasing</strong> (option, experimental): each radial is unfolded against the previous radial and the gates inside it, starting from the smoothest radial, then gates that disagree with their neighbourhood by more than the Nyquist interval are refolded. It recovers most folded areas but can over-unfold next to very strong couplets, so raw velocity is the default.</li>
-<li><strong>Map</strong>: azimuthal-equidistant about the radar (range and azimuth are exact), US county and state lines (US Census via the <code>us-atlas</code> package), range rings every 50 km labelled in nautical miles. Readout: value, lat/lon, range (nm) and azimuth, and beam height above radar level.</li>
-<li><strong>Keys</strong>: ← → frames, ↑ ↓ tilts, space loop, 1–9 products (REF, VEL, SRV, SW, ZDR, CC, KDP, PHI, ROT).</li>
+<li><strong>Map</strong>: Web Mercator, like other web maps, so standard map tiles line up. The radar's polar data are reprojected on the graphics card pixel by pixel (great-circle range and azimuth from the radar), so range and azimuth stay exact. Drag to pan, scroll to zoom.</li>
+<li><strong>Basemaps</strong>: Dark, Light, Streets (CARTO, from OpenStreetMap), Satellite, Terrain (shaded relief) and Topographic (Esri), or plain black. Radar opacity is adjustable.</li>
+<li><strong>Cities &amp; towns</strong>: CARTO place labels drawn above the radar (more towns appear as you zoom in). <strong>Interstates &amp; roads</strong>: Esri's transportation layer.</li>
+<li><strong>Counties and states</strong>: US Census lines via the <code>us-atlas</code> package (counties appear once zoomed in). <strong>Range rings</strong> every 25 nm.</li>
+<li><strong>Radar sites</strong>: every NEXRAD, clickable (above).</li>
+<li><strong>Warnings and watches</strong> (Iowa Environmental Mesonet), each with its own switch:</li>
+<li><strong>Warnings</strong>: storm-based polygons for tornado (red), severe thunderstorm (yellow), extreme wind (magenta), flash flood (green), special marine (orange), snow squall and dust storm warnings. Emergencies, PDS and catastrophic/destructive tags get a heavier outline.</li>
+<li><strong>Watches</strong>: SPC tornado (yellow, dashed) and severe thunderstorm (pink, dashed) watches. <strong>Special weather statements</strong> with polygons are optional.</li>
+<li>In <strong>Live</strong> they refresh every 30 s. In <strong>Archive, Events and File</strong> the warnings in force at each frame's time are shown, so they step with the loop. Polygon warnings began in October 2007, so older events show watches only.</li>
+<li>Click a polygon for its type, office and number, valid times, impact tags (tornado observed/radar indicated, damage threat, hail size, wind) and a link to the full text. <strong>Active in view</strong> on the right lists everything on screen; click one to zoom to it.</li>
+<li><strong>Lightning</strong>: GOES GLM flash extent density tiles from SSEC RealEarth, shown above the radar. The tiles are only kept for a few days, so lightning works in Live mode and recent archive times; for older events the panel says so.</li>
+<li><strong>Colour tables</strong>: reflectivity (also used for composite) has NWS standard, AWIPS classic (stepped), smooth spectrum, storm-structure and grayscale-with-cores tables; velocity (also SRV) has classic and high-contrast. <strong>Import .pal</strong> loads a GRLevelX-style palette file (<code>Color:</code>, <code>Color4:</code>, <code>SolidColor:</code> lines; <code>Product:</code> and <code>Units:</code> are read, and velocity tables in mph or m/s are converted to knots). Imported tables and your choices are remembered in this browser, as are the map layers and site.</li>
+<li><strong>Keys</strong>: ← → frames, ↑ ↓ tilts, space loop, 1–9 products (REF, VEL, SRV, SW, ZDR, CC, KDP, PHI, ROT), Esc back to the dashboard. Readout: value, lat/lon, range (nm) and azimuth from the radar, and beam height above radar level.</li>
 </ul>
 <h2>4. Contour Model</h2>
 <h3>4.1 Pipeline (GitHub Actions)</h3>
-<p><strong>Hourly at :50</strong> (<code>contour-model.yml</code>): the RAP, HRRR and RRFS run side by side, each in its own job. <strong>Every 2 hours</strong> (<code>contour-6h.yml</code>): if a new ECMWF or REFS cycle (00/06/12/18Z) is out, it is run. Every model run is kept for 2 days as a GitHub Actions artifact (<code>contour-&lt;model&gt;-&lt;cycle&gt;</code>). The hourly site job then publishes the newest run of each model plus the 23 RAP runs before the newest one (<code>collect_runs.py</code>), so no model output is committed to the repository.</p>
+<p><strong>Hourly at about :50</strong> (<code>contour-model.yml</code>; each run starts the next one, because GitHub's own schedule fires unreliably): the RAP, HRRR and RRFS run side by side, each in its own job. <strong>About every 2 hours</strong> (<code>contour-6h.yml</code>, chained the same way): if a new ECMWF or REFS cycle (00/06/12/18Z) is out, it is run. Every model run is kept for 2 days as a GitHub Actions artifact (<code>contour-&lt;model&gt;-&lt;cycle&gt;</code>). The hourly site job then publishes the newest run of each model plus the 23 RAP runs before the newest one (<code>collect_runs.py</code>), so no model output is committed to the repository.</p>
 <ol>
 <li><strong>Download</strong>: <code>rap_fetch.py</code> (RAP) and <code>model_fetch.py</code> (other models) download only the needed fields, using each file's <code>.idx</code> (NCEP) or <code>.index</code> (ECMWF) inventory and HTTP byte ranges, from AWS first and NOMADS second. NOMADS requests are throttled to stay under its limit. Past cases use NCEI's RAP archive.</li>
 <li><strong><code>build_profiles.py</code></strong>: regrids the model (Lambert conformal for RAP/HRRR/RRFS, lat/lon for ECMWF) to a 0.125° lat/lon grid over 102–72°W, 28–46°N (145 × 241 = 34,945 points). It writes, for every point:
@@ -1486,6 +1573,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <li><strong>Contour Model</strong>: map layers reordered so the county and state lines sit on top of the fills; CIG1–3 intensity hatching on the model's period maps and on SPC's outlook (SIGN before March 2026).</li>
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 <li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
+<li><strong>Dec 14 2026 (V5.6)</strong>: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.</li>
 <li><strong>Dec 13 2026 (evening)</strong>:</li>
 <li><strong>Contour Model</strong>: HRRR and RRFS hourly, Euro and REFS every 6 hours (Run menu → <em>Latest runs</em>); the last 24 RAP runs can be looked back at (<em>Earlier RAP runs</em>). Runs are kept as workflow artifacts, not committed.</li>
 <li><strong>"If storms form"</strong> now assumes scattered storms (15% coverage) instead of storms everywhere, and has 4-hour and whole-period maps.</li>
@@ -3585,6 +3673,7 @@ function logoFallback(img) {
             $("btn-cm").classList.toggle("on", v === "cm");
             $("aboutView").style.display = v === "about" ? "" : "none";
             $("radarView").style.display = v === "radar" ? "" : "none";
+            document.body.classList.toggle("rd-full", v === "radar");
             $("btn-radar").classList.toggle("on", v === "radar");
             $("btn-about").classList.toggle("on", v === "about");
             MODES.forEach(m => {
@@ -7836,8 +7925,10 @@ const CMV = (() => {
 
 
 // =====================================================================================================
-// RADAR VIEW: GR2-style single-site NEXRAD Level II viewer (live, archive, notable events, local files)
-//   Data are decoded in a Web Worker (radar_core.js) and drawn with WebGL straight from the polar grid.
+// RADAR VIEW: GR2/AWIPS-style full-screen NEXRAD Level II workspace (live, archive, notable events, files)
+//   Data are decoded in a Web Worker (radar_core.js) and drawn with WebGL straight from the polar grid,
+//   reprojected on the GPU onto a Web Mercator map so standard map tiles (basemaps, roads, labels,
+//   lightning) line up underneath and on top. Warnings/watches come from the Iowa Environmental Mesonet.
 // =====================================================================================================
 const RADARV = (() => {
     const $ = (id) => document.getElementById(id);
@@ -7847,24 +7938,99 @@ const RADARV = (() => {
 
     // ------------------------------------------------------------------ products / colour tables
     const P = {
-        REF: { label: "Reflectivity", unit: "dBZ", mul: 1, vmin: -10, vmax: 80, key: "1", stops: [[-10, "#00000000"], [0, "#50505080"], [5, "#04e9e7"], [10, "#019ff4"], [15, "#0300f4"], [20, "#02fd02"], [25, "#01c501"], [30, "#008e00"], [35, "#fdf802"], [40, "#e5bc00"], [45, "#fd9500"], [50, "#fd0000"], [55, "#d40000"], [60, "#bc0000"], [65, "#f800fd"], [70, "#9854c6"], [75, "#fdfdfd"], [80, "#fdfdfd"]] },
-        VEL: { label: "Velocity", unit: "kt", mul: KT, vmin: -100, vmax: 100, key: "2", stops: [[-100, "#c8fff0"], [-80, "#00ffb4"], [-64, "#00ff00"], [-50, "#00d200"], [-36, "#00a000"], [-20, "#006e00"], [-6, "#3c5a3c"], [0, "#5a5a5a"], [6, "#5a3c3c"], [20, "#780000"], [36, "#b40000"], [50, "#ff0000"], [64, "#ff6e6e"], [80, "#ffb4b4"], [100, "#ffe6e6"]] },
-        SRV: { label: "Storm-relative velocity", unit: "kt", mul: KT, vmin: -100, vmax: 100, key: "3" },
-        SW: { label: "Spectrum width", unit: "kt", mul: KT, vmin: 0, vmax: 40, key: "4", stops: [[0, "#202020"], [5, "#606060"], [10, "#a0a0a0"], [15, "#ffff00"], [20, "#ff8000"], [30, "#ff0000"], [40, "#ff00ff"]] },
-        ZDR: { label: "Differential reflectivity", unit: "dB", mul: 1, vmin: -2, vmax: 6, key: "5", stops: [[-2, "#404040"], [-1, "#808080"], [0, "#c8c8c8"], [0.5, "#0050ff"], [1, "#00c8ff"], [1.5, "#00ff80"], [2, "#00c800"], [2.5, "#ffff00"], [3, "#ffb400"], [4, "#ff0000"], [5, "#c80064"], [6, "#ff80ff"]] },
-        CC: { label: "Correlation coefficient", unit: "", mul: 1, vmin: 0.2, vmax: 1.05, key: "6", stops: [[0.2, "#14143c"], [0.45, "#2828a0"], [0.6, "#5050ff"], [0.7, "#00c8c8"], [0.8, "#00ff00"], [0.85, "#c8ff00"], [0.9, "#ffff00"], [0.93, "#ffb400"], [0.95, "#ff6400"], [0.97, "#ff0000"], [0.99, "#c80064"], [1.0, "#ff96ff"], [1.05, "#ffffff"]] },
-        KDP: { label: "Specific differential phase", unit: "°/km", mul: 1, vmin: -1, vmax: 8, key: "7", stops: [[-1, "#404040"], [0, "#707070"], [0.5, "#00c8ff"], [1, "#00ff80"], [2, "#00c800"], [3, "#ffff00"], [4, "#ffb400"], [5, "#ff0000"], [6, "#c80064"], [8, "#ff80ff"]] },
-        PHI: { label: "Differential phase", unit: "°", mul: 1, vmin: 0, vmax: 360, key: "8", stops: [[0, "#4b0082"], [60, "#0000ff"], [120, "#00c8ff"], [180, "#00ff00"], [240, "#ffff00"], [300, "#ff8000"], [360, "#ff0000"]] },
-        ROT: { label: "Rotation (azimuthal shear)", unit: "×10⁻³ s⁻¹", mul: 1000, vmin: -20, vmax: 45, key: "9", stops: [[-20, "#5a78ff"], [-8, "#283c78"], [-3, "#00000000"], [4, "#00000000"], [8, "#646464"], [12, "#c8c800"], [18, "#ff9600"], [25, "#ff0000"], [35, "#ff00ff"], [45, "#ffffff"]] },
-        CR: { label: "Composite reflectivity", unit: "dBZ", mul: 1, vmin: -10, vmax: 80, key: "" },
-        ET: { label: "Echo tops (18 dBZ)", unit: "kft", mul: 1, vmin: 0, vmax: 70, key: "", stops: [[0, "#00000000"], [5, "#646464"], [15, "#00c8ff"], [25, "#00ff00"], [35, "#ffff00"], [45, "#ff9600"], [55, "#ff0000"], [65, "#ff00ff"], [70, "#ffffff"]] },
-        VIL: { label: "Vertically integrated liquid", unit: "kg/m²", mul: 1, vmin: 0, vmax: 80, key: "", stops: [[0, "#00000000"], [2, "#505050"], [10, "#00c8ff"], [20, "#00ff00"], [30, "#ffff00"], [40, "#ff9600"], [50, "#ff0000"], [65, "#ff00ff"], [80, "#ffffff"]] },
+        REF: { label: "Reflectivity", short: "Refl", unit: "dBZ", mul: 1, vmin: -10, vmax: 80, key: "1", stops: [[-10, "#00000000"], [0, "#50505080"], [5, "#04e9e7"], [10, "#019ff4"], [15, "#0300f4"], [20, "#02fd02"], [25, "#01c501"], [30, "#008e00"], [35, "#fdf802"], [40, "#e5bc00"], [45, "#fd9500"], [50, "#fd0000"], [55, "#d40000"], [60, "#bc0000"], [65, "#f800fd"], [70, "#9854c6"], [75, "#fdfdfd"], [80, "#fdfdfd"]] },
+        VEL: { label: "Velocity", short: "Vel", unit: "kt", mul: KT, vmin: -100, vmax: 100, key: "2", stops: [[-100, "#c8fff0"], [-80, "#00ffb4"], [-64, "#00ff00"], [-50, "#00d200"], [-36, "#00a000"], [-20, "#006e00"], [-6, "#3c5a3c"], [0, "#5a5a5a"], [6, "#5a3c3c"], [20, "#780000"], [36, "#b40000"], [50, "#ff0000"], [64, "#ff6e6e"], [80, "#ffb4b4"], [100, "#ffe6e6"]] },
+        SRV: { label: "Storm-relative velocity", short: "SRM", unit: "kt", mul: KT, vmin: -100, vmax: 100, key: "3" },
+        SW: { label: "Spectrum width", short: "Width", unit: "kt", mul: KT, vmin: 0, vmax: 40, key: "4", stops: [[0, "#202020"], [5, "#606060"], [10, "#a0a0a0"], [15, "#ffff00"], [20, "#ff8000"], [30, "#ff0000"], [40, "#ff00ff"]] },
+        ZDR: { label: "Differential reflectivity", short: "ZDR", unit: "dB", mul: 1, vmin: -2, vmax: 6, key: "5", stops: [[-2, "#404040"], [-1, "#808080"], [0, "#c8c8c8"], [0.5, "#0050ff"], [1, "#00c8ff"], [1.5, "#00ff80"], [2, "#00c800"], [2.5, "#ffff00"], [3, "#ffb400"], [4, "#ff0000"], [5, "#c80064"], [6, "#ff80ff"]] },
+        CC: { label: "Correlation coefficient", short: "CC", unit: "", mul: 1, vmin: 0.2, vmax: 1.05, key: "6", stops: [[0.2, "#14143c"], [0.45, "#2828a0"], [0.6, "#5050ff"], [0.7, "#00c8c8"], [0.8, "#00ff00"], [0.85, "#c8ff00"], [0.9, "#ffff00"], [0.93, "#ffb400"], [0.95, "#ff6400"], [0.97, "#ff0000"], [0.99, "#c80064"], [1.0, "#ff96ff"], [1.05, "#ffffff"]] },
+        KDP: { label: "Specific differential phase", short: "KDP", unit: "°/km", mul: 1, vmin: -1, vmax: 8, key: "7", stops: [[-1, "#404040"], [0, "#707070"], [0.5, "#00c8ff"], [1, "#00ff80"], [2, "#00c800"], [3, "#ffff00"], [4, "#ffb400"], [5, "#ff0000"], [6, "#c80064"], [8, "#ff80ff"]] },
+        PHI: { label: "Differential phase", short: "PHI", unit: "°", mul: 1, vmin: 0, vmax: 360, key: "8", stops: [[0, "#4b0082"], [60, "#0000ff"], [120, "#00c8ff"], [180, "#00ff00"], [240, "#ffff00"], [300, "#ff8000"], [360, "#ff0000"]] },
+        ROT: { label: "Rotation (azimuthal shear)", short: "Rotation", unit: "×10⁻³ s⁻¹", mul: 1000, vmin: -20, vmax: 45, key: "9", stops: [[-20, "#5a78ff"], [-8, "#283c78"], [-3, "#00000000"], [4, "#00000000"], [8, "#646464"], [12, "#c8c800"], [18, "#ff9600"], [25, "#ff0000"], [35, "#ff00ff"], [45, "#ffffff"]] },
+        CR: { label: "Composite reflectivity", short: "Comp", unit: "dBZ", mul: 1, vmin: -10, vmax: 80, key: "" },
+        ET: { label: "Echo tops (18 dBZ)", short: "Tops", unit: "kft", mul: 1, vmin: 0, vmax: 70, key: "", stops: [[0, "#00000000"], [5, "#646464"], [15, "#00c8ff"], [25, "#00ff00"], [35, "#ffff00"], [45, "#ff9600"], [55, "#ff0000"], [65, "#ff00ff"], [70, "#ffffff"]] },
+        VIL: { label: "Vertically integrated liquid", short: "VIL", unit: "kg/m²", mul: 1, vmin: 0, vmax: 80, key: "", stops: [[0, "#00000000"], [2, "#505050"], [10, "#00c8ff"], [20, "#00ff00"], [30, "#ffff00"], [40, "#ff9600"], [50, "#ff0000"], [65, "#ff00ff"], [80, "#ffffff"]] },
     };
     P.SRV.stops = P.VEL.stops; P.CR.stops = P.REF.stops;
     const ORDER = ["REF", "VEL", "SRV", "SW", "ZDR", "CC", "KDP", "PHI", "ROT", "CR", "ET", "VIL"];
     const VOLPROD = new Set(["CR", "ET", "VIL"]);
+    const TICK = { REF: 10, CR: 10, VEL: 20, SRV: 20, SW: 10, ZDR: 1, CC: 0.1, KDP: 1, PHI: 60, ROT: 10, ET: 10, VIL: 10 };
 
-    // Notable events (radar, start/end UTC). Times are approximate windows around the main tornadoes.
+    // Colour tables are shared by product family (REF+CR, VEL+SRV); every other product is its own family.
+    const fam = (p) => p === "CR" ? "REF" : p === "SRV" ? "VEL" : p;
+    const BUILTIN = {
+        REF: {
+            nws: { name: "NWS standard", stops: P.REF.stops },
+            awips: { name: "AWIPS classic (stepped)", solid: true, stops: [[5, "#9c9c9c"], [10, "#767676"], [15, "#ffaaaa"], [20, "#ee8c8c"], [25, "#c97070"], [30, "#00fb90"], [35, "#00bb00"], [40, "#ffff70"], [45, "#d0d060"], [50, "#ff6060"], [55, "#da0000"], [60, "#ae0000"], [65, "#0000ff"], [70, "#ffffff"], [75, "#e700ff"]] },
+            smooth: { name: "Smooth spectrum", stops: [[0, "#00000000"], [5, "#3a4a6680"], [12, "#4f8fbf"], [20, "#3fb86b"], [28, "#1f8a3a"], [35, "#e8e04a"], [42, "#f0a030"], [50, "#e03028"], [57, "#a8102a"], [63, "#e050e0"], [70, "#ffffff"], [80, "#9ff0ff"]] },
+            storm: { name: "Storm structure (muted low end)", stops: [[10, "#00000000"], [15, "#2a2a2a"], [25, "#555555"], [30, "#7a7a7a"], [35, "#1f78ff"], [40, "#00d0a0"], [45, "#ffe000"], [50, "#ff8000"], [55, "#ff0000"], [60, "#c00060"], [65, "#ff40ff"], [70, "#ffffff"], [80, "#c0ffff"]] },
+            gray: { name: "Grayscale with colour cores", stops: [[5, "#00000000"], [10, "#303030"], [30, "#a0a0a0"], [40, "#e0e0e0"], [45, "#ffff00"], [50, "#ff8000"], [55, "#ff0000"], [65, "#ff00ff"], [75, "#ffffff"]] },
+        },
+        VEL: {
+            std: { name: "Classic green/red", stops: P.VEL.stops },
+            bright: { name: "High contrast", stops: [[-100, "#ff00ff"], [-70, "#00ffff"], [-50, "#00e000"], [-30, "#008800"], [-10, "#1c3c1c"], [0, "#303030"], [10, "#3c1c1c"], [30, "#a00000"], [50, "#ff2000"], [70, "#ffd000"], [100, "#ffffff"]] },
+        },
+    };
+    const hexRGBA = (h) => { h = h.replace("#", ""); return [0, 2, 4, 6].map(i => i < h.length ? parseInt(h.slice(i, i + 2), 16) : 255); };
+    function fromStops(name, stops, solid, prod) {
+        const segs = stops.map((s, k) => ({ v: s[0], a: hexRGBA(s[1]), b: !solid && k < stops.length - 1 ? hexRGBA(stops[k + 1][1]) : null, solid: !!solid || k === stops.length - 1 }));
+        return finish({ name, segs }, prod);
+    }
+    function finish(t, prod) {
+        t.segs.sort((a, b) => a.v - b.v);
+        const p = P[prod] || P.REF, last = t.segs[t.segs.length - 1].v;
+        t.lo = t.segs[0].v; t.hi = Math.max(p.vmax, last + (t.segs.length > 1 ? (last - t.segs[t.segs.length - 2].v) : 1));
+        return t;
+    }
+    function colorAt(t, v) {
+        const s = t.segs; if (v < s[0].v) return [0, 0, 0, 0];
+        let k = 0; while (k < s.length - 1 && v >= s[k + 1].v) k++;
+        const g = s[k]; if (g.solid || k === s.length - 1) return g.a;
+        const n = s[k + 1], b = g.b || n.a, u = (v - g.v) / (n.v - g.v || 1);
+        return g.a.map((x, j) => Math.round(x + (b[j] - x) * u));
+    }
+    // GRLevelX-style .pal: Color:/Color4:/SolidColor:/SolidColor4: value r g b [a] [r2 g2 b2 [a2]], Product:, Units:
+    function parsePal(text, fallbackProd) {
+        let prod = "", units = ""; const segs = [];
+        for (let line of text.split(/\r?\n/)) {
+            line = line.replace(/;.*$/, "").trim(); if (!line) continue;
+            const m = /^([A-Za-z0-9]+)\s*:\s*(.*)$/.exec(line); if (!m) continue;
+            const key = m[1].toLowerCase(), rest = m[2].trim();
+            if (key === "product") prod = rest.toUpperCase();
+            else if (key === "units") units = rest.toLowerCase();
+            else if (/^(solid)?color4?$/.test(key)) {
+                const n = rest.split(/[\s,]+/).map(Number); if (!n.length || !isFinite(n[0])) continue;
+                const w = key.endsWith("4") ? 4 : 3, rgba = (i) => { const c = n.slice(i, i + w); return c.length === w && c.every(isFinite) ? (w === 3 ? [...c, 255] : c) : null; };
+                const a = rgba(1); if (!a) continue;
+                segs.push({ v: n[0], a, b: key.startsWith("solid") ? null : rgba(1 + w), solid: key.startsWith("solid") });
+            }
+        }
+        if (segs.length < 2) throw new Error("no Color: lines found");
+        const f = /^(BR|REF|DBZ|BZ|CZ|CR|Z)$/.test(prod) ? "REF" : /^(BV|VEL|V|SRV|SRM)$/.test(prod) ? "VEL" : /^(SW)$/.test(prod) ? "SW"
+            : /^(ZDR|DR)$/.test(prod) ? "ZDR" : /^(CC|RHO|RHOHV)$/.test(prod) ? "CC" : /^(KDP)$/.test(prod) ? "KDP" : /^(PHI|PHIDP)$/.test(prod) ? "PHI" : fam(fallbackProd);
+        const conv = /mph/.test(units) ? 0.868976 : /(mps|m\/s|ms)/.test(units) ? KT : 1;
+        if (conv !== 1 && (f === "VEL" || f === "SW")) segs.forEach(s => s.v *= conv);
+        return { fam: f, table: finish({ name: "", segs }, f) };
+    }
+    const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage may be unavailable */ } } };
+    let PALS = LS.get("rdPals", []);                              // imported: [{id, name, fam, text}]
+    const tableCache = {};
+    function tablesFor(f) {
+        const out = [];
+        const b = BUILTIN[f]; if (b) for (const [id, d] of Object.entries(b)) out.push({ id, name: d.name, make: () => fromStops(d.name, d.stops, d.solid, f) });
+        else out.push({ id: "default", name: "Default", make: () => fromStops("Default", P[f].stops, false, f) });
+        for (const p of PALS.filter(p => p.fam === f)) out.push({ id: p.id, name: p.name + " (imported)", make: () => { const t = parsePal(p.text, f).table; t.name = p.name; return t; } });
+        return out;
+    }
+    function tableFor(prod) {
+        const f = fam(prod), list = tablesFor(f), want = LS.get("rdCtab:" + f, list[0].id);
+        const d = list.find(x => x.id === want) || list[0], ck = f + "|" + d.id;
+        if (!tableCache[ck]) { try { tableCache[ck] = d.make(); } catch (e) { tableCache[ck] = list[0].make(); } }
+        return tableCache[ck];
+    }
+
+    // Notable events (radar, approximate UTC time around the main tornadoes)
     const EVENTS = [
         { label: "May 16-17 2025 — London/Somerset KY EF4 (KJKL)", site: "KJKL", t: "2025-05-17T03:50Z" },
         { label: "Dec 10-11 2021 — Mayfield KY EF4 (KPAH)", site: "KPAH", t: "2021-12-11T03:25Z" },
@@ -7875,9 +8041,8 @@ const RADARV = (() => {
         { label: "May 3 1999 — Bridge Creek–Moore F5 (KTLX)", site: "KTLX", t: "1999-05-03T23:56Z" },
     ];
 
-    const S = { site: "KJKL", mode: "live", frames: [], fi: 0, prod: "REF", tiltEl: 0.5, tiltRep: 1, view: { cx: 0, cy: 0, scale: 1.4 },
-        playing: false, timer: null, liveTimer: null, nframes: 6, inited: false, tok: 0, field: null };
-
+    const S = { site: LS.get("rdSiteSel", "KJKL"), mode: "live", frames: [], fi: 0, prod: "REF", tiltEl: 0.5, tiltRep: 1, view: { x: 0, y: 0, z: 7 },
+        playing: false, timer: null, liveTimer: null, nframes: 6, inited: false, tok: 0, field: null, radar: null };
     // ------------------------------------------------------------------ worker
     let W = null, wid = 0;
     const pend = new Map();
@@ -8061,37 +8226,75 @@ const RADARV = (() => {
         return f;
     }
     async function show() {
-        const fr = frame(); if (!fr) { draw(); return; }
+        const fr = frame(); if (!fr) { requestDraw(); return; }
         renderTilts(fr); renderProds(fr);
         const tok = ++S.drawTok;
         let f = null;
         try { f = await getField(fr, S.prod); } catch (e) { status(e.message, true); }
         if (tok !== S.drawTok) return;
         S.field = f; S.fr = fr;
-        if (!S.centered || S.centered !== fr.stid + fr.lat) { S.centered = fr.stid + fr.lat; setSite(fr); }
-        draw();
+        const lat = fr.lat != null ? fr.lat : (siteInfo(fr.stid) || siteInfo(S.site) || [0, 37, -85])[1];
+        const ckey = (fr.stid || S.site) + lat;
+        if (S.centered !== ckey) { const recenter = !S.keepView; S.centered = ckey; S.keepView = false; setSite(fr, recenter); }
+        clock(); syncWx(); syncLtg();
+        requestDraw();
     }
     S.drawTok = 0;
 
-    // ------------------------------------------------------------------ WebGL
+    // ------------------------------------------------------------------ Web Mercator map
+    const D2R = Math.PI / 180, RE = 6378137, WORLD = 2 * Math.PI * RE, RG = 6371000;
+    const merc = (lat, lon) => [lon * D2R * RE, RE * Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, lat)) * D2R / 2))];
+    const unmerc = (x, y) => [(2 * Math.atan(Math.exp(y / RE)) - Math.PI / 2) / D2R, x / RE / D2R];
+    const kpx = () => 256 * Math.pow(2, S.view.z) / WORLD;          // CSS px per mercator metre
+    const toScr = (mx, my) => { const k = kpx(); return [S.size.w / 2 + (mx - S.view.x) * k, S.size.h / 2 - (my - S.view.y) * k]; };
+    const fromScr = (px, py) => { const k = kpx(); return [S.view.x + (px - S.size.w / 2) / k, S.view.y - (py - S.size.h / 2) / k]; };
+    function rangeAz(lat, lon) {                                   // great-circle ground range (km) and azimuth from the radar
+        const r = S.radar; if (!r) return [NaN, NaN];
+        const f1 = r.lat * D2R, f = lat * D2R, dl = (lon - r.lon) * D2R;
+        const x = Math.cos(f) * Math.sin(dl), y = Math.cos(f1) * Math.sin(f) - Math.sin(f1) * Math.cos(f) * Math.cos(dl);
+        const c = Math.atan2(Math.hypot(x, y), Math.sin(f1) * Math.sin(f) + Math.cos(f1) * Math.cos(f) * Math.cos(dl));
+        return [c * RG / 1000, ((Math.atan2(x, y) / D2R) + 360) % 360];
+    }
+    function dest(lat, lon, azDeg, km) {
+        const d = km * 1000 / RG, f1 = lat * D2R, th = azDeg * D2R;
+        const f2 = Math.asin(Math.sin(f1) * Math.cos(d) + Math.cos(f1) * Math.sin(d) * Math.cos(th));
+        return [f2 / D2R, lon + Math.atan2(Math.sin(th) * Math.sin(d) * Math.cos(f1), Math.cos(d) - Math.sin(f1) * Math.sin(f2)) / D2R];
+    }
+    function setSite(fr, recenter) {
+        const si = siteInfo(fr.stid) || siteInfo(S.site);
+        const lat = fr.lat != null ? fr.lat : si ? si[1] : 37, lon = fr.lon != null ? fr.lon : si ? si[2] : -85;
+        S.radar = { lat, lon, id: fr.stid || S.site };
+        if (recenter) {
+            const [x, y] = merc(lat, lon), half = Math.min(S.size.w, S.size.h) / 2;
+            S.view.x = x; S.view.y = y;
+            S.view.z = Math.max(4, Math.min(11, Math.log2(half / (230e3 / Math.cos(lat * D2R)) * WORLD / 256)));
+        }
+    }
+
+    // ------------------------------------------------------------------ WebGL radar layer
     let gl = null, prog = null, cmapTex = {}, U = {};
     function initGL() {
         const cv = $("rdGL");
-        gl = cv.getContext("webgl2", { antialias: false, premultipliedAlpha: false });
+        gl = cv.getContext("webgl2", { antialias: false, premultipliedAlpha: false, alpha: true });
         if (!gl) { status("This browser has no WebGL2; the radar view needs it.", true); return false; }
         const vs = `#version 300 es
         in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
         const fs = `#version 300 es
         precision highp float; precision highp sampler2D;
         uniform sampler2D uData, uLut, uCmap;
-        uniform vec2 uSize, uCenter; uniform float uScale, uFirst, uGw, uNg, uNrad, uVmin, uVmax, uMul, uSec; uniform int uSmooth;
+        uniform vec2 uSize, uCenter, uRad; uniform float uK, uFirst, uGw, uNg, uNrad, uVmin, uVmax, uMul, uSec; uniform int uSmooth;
         out vec4 o;
+        const float RE = 6378137.0, RG = 6371000.0, PI = 3.14159265358979;
         float val(int g, int r) { return texelFetch(uData, ivec2(g, r), 0).r; }
         void main() {
             vec2 px = gl_FragCoord.xy;
-            float x = uCenter.x + (px.x - 0.5 * uSize.x) / uScale, y = uCenter.y + (px.y - 0.5 * uSize.y) / uScale;
-            float r = length(vec2(x, y)) * 1000.0 * uSec;
-            float az = degrees(atan(x, y)); if (az < 0.0) az += 360.0;
+            float mx = uCenter.x + (px.x - 0.5 * uSize.x) / uK, my = uCenter.y + (px.y - 0.5 * uSize.y) / uK;
+            float lat = 2.0 * atan(exp(my / RE)) - 0.5 * PI, dl = mx / RE - uRad.y;
+            float cf = cos(lat), sf = sin(lat), cf1 = cos(uRad.x), sf1 = sin(uRad.x), cdl = cos(dl);
+            float xx = cf * sin(dl), yy = cf1 * sf - sf1 * cf * cdl;
+            float c = atan(length(vec2(xx, yy)), sf1 * sf + cf1 * cf * cdl);
+            float r = c * RG * uSec;
+            float az = degrees(atan(xx, yy)); if (az < 0.0) az += 360.0;
             int ai = int(az * 10.0) % 3600;
             float row = texelFetch(uLut, ivec2(ai, 0), 0).r; if (row < 0.0) discard;
             float g = (r - uFirst) / uGw; if (g < 0.0 || g >= uNg) discard;
@@ -8107,9 +8310,10 @@ const RADARV = (() => {
                 v = s / n;
             }
             v *= uMul;
-            vec4 c = texture(uCmap, vec2(clamp((v - uVmin) / (uVmax - uVmin), 0.0, 1.0), 0.5));
-            if (c.a < 0.02) discard;
-            o = c;
+            if (v < uVmin) discard;
+            vec4 col = texture(uCmap, vec2(clamp((v - uVmin) / (uVmax - uVmin), 0.0, 1.0), 0.5));
+            if (col.a < 0.02) discard;
+            o = col;
         }`;
         const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
         prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
@@ -8117,26 +8321,20 @@ const RADARV = (() => {
         gl.useProgram(prog);
         const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
         const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-        for (const n of ["uData", "uLut", "uCmap", "uSize", "uCenter", "uScale", "uFirst", "uGw", "uNg", "uNrad", "uVmin", "uVmax", "uMul", "uSec", "uSmooth"]) U[n] = gl.getUniformLocation(prog, n);
+        for (const n of ["uData", "uLut", "uCmap", "uSize", "uCenter", "uRad", "uK", "uFirst", "uGw", "uNg", "uNrad", "uVmin", "uVmax", "uMul", "uSec", "uSmooth"]) U[n] = gl.getUniformLocation(prog, n);
         gl.uniform1i(U.uData, 0); gl.uniform1i(U.uLut, 1); gl.uniform1i(U.uCmap, 2);
         return true;
     }
-    const hexRGBA = (h) => { h = h.replace("#", ""); return [0, 2, 4, 6].map(i => i < h.length ? parseInt(h.slice(i, i + 2), 16) : 255); };
     function cmapTexture(prod) {
-        if (cmapTex[prod]) return cmapTex[prod];
-        const p = P[prod], px = new Uint8Array(256 * 4);
-        for (let i = 0; i < 256; i++) {
-            const v = p.vmin + (p.vmax - p.vmin) * i / 255; let k = 0;
-            while (k < p.stops.length - 2 && v > p.stops[k + 1][0]) k++;
-            const [v0, c0] = p.stops[k], [v1, c1] = p.stops[k + 1], t = Math.max(0, Math.min(1, (v - v0) / (v1 - v0 || 1)));
-            const a = hexRGBA(c0), b = hexRGBA(c1);
-            for (let j = 0; j < 4; j++) px[i * 4 + j] = Math.round(a[j] + (b[j] - a[j]) * t);
-        }
+        const t = tableFor(prod), ck = fam(prod) + "|" + t.name + "|" + t.lo + "|" + t.hi;
+        if (cmapTex[ck]) return { tex: cmapTex[ck], t };
+        const N = 1024, px = new Uint8Array(N * 4);
+        for (let i = 0; i < N; i++) { const c = colorAt(t, t.lo + (t.hi - t.lo) * (i + 0.5) / N); for (let j = 0; j < 4; j++) px[i * 4 + j] = c[j]; }
         const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, N, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        return cmapTex[prod] = tx;
+        cmapTex[ck] = tx; return { tex: tx, t };
     }
     function floatTex(w, h, data) {
         const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
@@ -8147,27 +8345,51 @@ const RADARV = (() => {
         return tx;
     }
 
-    // ------------------------------------------------------------------ map projection + overlays
-    // Azimuthal equidistant about the radar: x/y in km (east/north); range and azimuth are exact on this map
-    const D2R = Math.PI / 180, RKM = 6371.0;
-    let proj = null;
-    function setSite(fr) {
-        const si = siteInfo(fr.stid) || siteInfo(S.site);
-        const lat = fr.lat != null ? fr.lat : si ? si[1] : 37, lon = fr.lon != null ? fr.lon : si ? si[2] : -85;
-        const f1 = lat * D2R, sf1 = Math.sin(f1), cf1 = Math.cos(f1);
-        proj = { lat, lon, fwd: (la, lo) => {
-            const f = la * D2R, dl = (lo - lon) * D2R, sf = Math.sin(f), cf = Math.cos(f), cdl = Math.cos(dl);
-            const cc = Math.max(-1, Math.min(1, sf1 * sf + cf1 * cf * cdl)), c = Math.acos(cc), k = c < 1e-9 ? 1 : c / Math.sin(c);
-            return [RKM * k * cf * Math.sin(dl), RKM * k * (cf1 * sf - sf1 * cf * cdl)];
-        }, inv: (x, y) => {
-            const r = Math.hypot(x, y), c = r / RKM; if (r < 1e-9) return [lat, lon];
-            const sc = Math.sin(c), cc = Math.cos(c);
-            const la = Math.asin(cc * sf1 + y * sc * cf1 / r), lo = lon + Math.atan2(x * sc, r * cf1 * cc - y * sf1 * sc) / D2R;
-            return [la / D2R, lo];
-        } };
-        S.view.cx = 0; S.view.cy = 0;
-        projLines();
+    // ------------------------------------------------------------------ map tiles
+    const CARTO = (n) => ({ url: `https://{s}.basemaps.cartocdn.com/${n}/{z}/{x}/{y}.png`, max: 20, attr: "© OpenStreetMap contributors © CARTO" });
+    const ESRI = (n, max, attr) => ({ url: `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`, max, attr });
+    const BASE = {
+        dark: { ...CARTO("dark_nolabels"), dark: true }, light: { ...CARTO("light_nolabels"), dark: false }, voyager: { ...CARTO("rastertiles/voyager_nolabels"), dark: false },
+        sat: { ...ESRI("World_Imagery", 19, "Esri, Maxar, Earthstar Geographics"), dark: true }, relief: { ...ESRI("World_Shaded_Relief", 13, "Esri"), dark: false },
+        topo: { ...ESRI("World_Topo_Map", 19, "Esri, HERE, Garmin, USGS"), dark: false }, black: { url: null, dark: true, attr: "" },
+    };
+    const LABELS = { dark: CARTO("dark_only_labels"), light: CARTO("light_only_labels") };
+    const ROADS = ESRI("Reference/World_Transportation", 19, "Esri");
+    const RE_TILES = "https://realearth.ssec.wisc.edu";
+    const tiles = new Map();
+    function tileImg(url) {
+        let t = tiles.get(url);
+        if (t) { tiles.delete(url); tiles.set(url, t); return t; }
+        t = { img: new Image(), ok: false, bad: false };
+        t.img.onload = () => { t.ok = true; requestDraw(); }; t.img.onerror = () => { t.bad = true; };
+        t.img.src = url; tiles.set(url, t);
+        if (tiles.size > 900) for (const k of [...tiles.keys()].slice(0, 200)) tiles.delete(k);
+        return t;
     }
+    const tileURL = (tpl, z, x, y) => tpl.replace("{s}", "abcd"[(x + y) % 4]).replace("{z}", z).replace("{x}", x).replace("{y}", y);
+    function drawTiles(c, def, alpha) {
+        if (!def || !def.url) return;
+        const { w, h } = S.size, k = kpx(), zi = Math.max(0, Math.min(def.max, Math.round(S.view.z))), n = 1 << zi, tm = WORLD / n, sz = tm * k;
+        const [x0m, y0m] = fromScr(0, 0), [x1m, y1m] = fromScr(w, h);
+        const tx0 = Math.floor((x0m + WORLD / 2) / tm), tx1 = Math.floor((x1m + WORLD / 2) / tm);
+        const ty0 = Math.max(0, Math.floor((WORLD / 2 - y0m) / tm)), ty1 = Math.min(n - 1, Math.floor((WORLD / 2 - y1m) / tm));
+        if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 400) return;
+        c.globalAlpha = alpha == null ? 1 : alpha; c.imageSmoothingEnabled = true;
+        for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+            const xw = ((tx % n) + n) % n;
+            const [sx, sy] = toScr(tx * tm - WORLD / 2, WORLD / 2 - ty * tm);
+            const t = tileImg(tileURL(def.url, zi, xw, ty));
+            if (t.ok) { c.drawImage(t.img, sx, sy, sz + 0.5, sz + 0.5); continue; }
+            for (let up = 1; up <= 4 && zi - up >= 0; up++) {                 // stretch a loaded parent tile until this one arrives
+                const pz = zi - up, px = xw >> up, py = ty >> up, f = 1 << up;
+                const pt = tiles.get(tileURL(def.url, pz, px, py));
+                if (pt && pt.ok) { const s = 256 / f; c.drawImage(pt.img, (xw - px * f) * s, (ty - py * f) * s, s, s, sx, sy, sz + 0.5, sz + 0.5); break; }
+            }
+        }
+        c.globalAlpha = 1;
+    }
+
+    // ------------------------------------------------------------------ county / state lines (projected once)
     let topo = null, lines = null;
     async function loadTopo() {
         if (topo) return topo;
@@ -8176,69 +8398,263 @@ const RADARV = (() => {
         return topo;
     }
     function projLines() {
-        if (!topo || topo.failed || !proj) { lines = null; return; }
+        if (!topo || topo.failed) { lines = null; return; }
         const T = topo.transform, sx = T.scale[0], sy = T.scale[1], tx = T.translate[0], ty = T.translate[1];
-        const arcs = topo.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [x * sx + tx, y * sy + ty]; }); });
         const used = (obj) => { const s = new Set(); const walk = (a) => { if (typeof a === "number") s.add(a < 0 ? ~a : a); else a.forEach(walk); }; topo.objects[obj].geometries.forEach(g => walk(g.arcs)); return s; };
-        const states = used("states");
-        const out = { county: [], state: [] };
-        arcs.forEach((a, i) => {
-            const pts = []; let near = false;
-            for (const [lo, la] of a) { const p = proj.fwd(la, lo); pts.push(p); if (Math.abs(p[0]) < 900 && Math.abs(p[1]) < 900) near = true; }
-            if (near) (states.has(i) ? out.state : out.county).push(Float32Array.from(pts.flat()));
+        const states = used("states"), out = { county: [], state: [] };
+        topo.arcs.forEach((a, i) => {
+            let x = 0, y = 0; const pts = new Float64Array(a.length * 2); let bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity;
+            a.forEach(([dx, dy], j) => { x += dx; y += dy; const [mx, my] = merc(y * sy + ty, x * sx + tx); pts[2 * j] = mx; pts[2 * j + 1] = my; bx0 = Math.min(bx0, mx); bx1 = Math.max(bx1, mx); by0 = Math.min(by0, my); by1 = Math.max(by1, my); });
+            (states.has(i) ? out.state : out.county).push({ pts, bb: [bx0, by0, bx1, by1] });
         });
         lines = out;
     }
 
+    // ------------------------------------------------------------------ warnings / watches / special statements (IEM)
+    const IEM = "https://mesonet.agron.iastate.edu";
+    const WSTY = {
+        TO: { c: "#ff2020", n: "Tornado Warning", s: "TOR", o: 6 }, SV: { c: "#ffd400", n: "Severe Thunderstorm Warning", s: "SVR", o: 4 },
+        EW: { c: "#ff4dff", n: "Extreme Wind Warning", s: "EWW", o: 5 }, FF: { c: "#16e04c", n: "Flash Flood Warning", s: "FFW", o: 2 },
+        MA: { c: "#ff9a00", n: "Special Marine Warning", s: "SMW", o: 3 }, SQ: { c: "#d070ff", n: "Snow Squall Warning", s: "SQW", o: 3 }, DS: { c: "#e8c890", n: "Dust Storm Warning", s: "DSW", o: 1 },
+    };
+    const WATCH = { TOR: { c: "#ffff00", n: "Tornado Watch" }, SVR: { c: "#db7093", n: "Severe Thunderstorm Watch" } };
+    const WX = { cache: new Map(), cur: { sbw: [], watch: [], sps: [] }, key: null, sel: null };
+    function geomRings(g) {
+        if (!g) return [];
+        const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+        const rings = [];
+        for (const poly of polys) for (const ring of poly) { const a = new Float64Array(ring.length * 2); ring.forEach(([lo, la], i) => { const [x, y] = merc(la, lo); a[2 * i] = x; a[2 * i + 1] = y; }); rings.push(a); }
+        return rings;
+    }
+    function bbox(rings) { let b = [Infinity, Infinity, -Infinity, -Infinity]; for (const r of rings) for (let i = 0; i < r.length; i += 2) { b[0] = Math.min(b[0], r[i]); b[1] = Math.min(b[1], r[i + 1]); b[2] = Math.max(b[2], r[i]); b[3] = Math.max(b[3], r[i + 1]); } return b; }
+    const tparse = (s) => { const t = Date.parse(s); return isFinite(t) ? t : null; };
+    function activeAt(t, b, e) { const now = t == null ? Date.now() : t; return (b == null || b <= now + 60e3) && (e == null || e > now); }
+    function prep(fc, kind, t) {
+        const out = [];
+        for (const f of (fc && fc.features) || []) {
+            const p = f.properties || {};
+            if (kind === "sbw") {
+                if (!WSTY[p.phenomena] || (p.significance && p.significance !== "W")) continue;
+                if (t == null && /^(CAN|EXP)$/.test(p.status || "")) continue;
+                if (!activeAt(t, tparse(p.polygon_begin || p.issue), tparse(p.polygon_end || p.expire))) continue;
+            } else if (kind === "watch") {
+                if (!activeAt(t, tparse(p.issue), tparse(p.expire))) continue;
+            } else if (!activeAt(t, tparse(p.issue || p.polygon_begin), tparse(p.expire || p.polygon_end))) continue;
+            const rings = geomRings(f.geometry); if (!rings.length) continue;
+            out.push({ kind, p, rings, bb: bbox(rings) });
+        }
+        if (kind === "sbw") out.sort((a, b) => WSTY[a.p.phenomena].o - WSTY[b.p.phenomena].o);
+        return out;
+    }
+    async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(`${r.status}`); return r.json(); }
+    const wxOn = () => $("rdWarn").checked || $("rdWatch").checked || $("rdSps").checked;
+    async function syncWx(force) {
+        if (!wxOn()) { note("wx", ""); return; }
+        const live = S.mode === "live", t = live ? null : (S.fr && S.fr.time) || null;
+        if (!live && !t) { WX.cur = { sbw: [], watch: [], sps: [] }; note("wx", "Warnings: this file has no time stamp."); requestDraw(); return; }
+        const key = live ? "live:" + Math.floor(Date.now() / 60e3) : "t:" + Math.floor(t / 60e3);
+        if (key === WX.key && !force) return;
+        WX.key = key;
+        let d = WX.cache.get(key);
+        if (!d) {
+            const iso = t == null ? "" : new Date(Math.floor(t / 60e3) * 60e3).toISOString().slice(0, 19) + "Z", compact = iso.replace(/[-:T]/g, "").slice(0, 12);
+            const r = await Promise.allSettled([
+                getJSON(`${IEM}/geojson/sbw.geojson${t == null ? "" : "?ts=" + iso}`),
+                getJSON(`${IEM}/json/spcwatch.py${t == null ? "" : "?ts=" + compact}`),
+                getJSON(`${IEM}/geojson/sps.py${t == null ? "" : "?valid=" + iso}`)]);
+            d = { sbw: r[0].status === "fulfilled" ? prep(r[0].value, "sbw", t) : null, watch: r[1].status === "fulfilled" ? prep(r[1].value, "watch", t) : null,
+                sps: r[2].status === "fulfilled" ? prep(r[2].value, "sps", t) : null, t };
+            if (d.sbw && d.watch) { WX.cache.set(key, d); if (WX.cache.size > 60) WX.cache.delete(WX.cache.keys().next().value); }
+        }
+        if (WX.key !== key) return;
+        WX.cur = { sbw: d.sbw || [], watch: d.watch || [], sps: d.sps || [] };
+        const fails = ["sbw", "watch", "sps"].filter(k => !d[k]).map(k => ({ sbw: "warnings", watch: "watches", sps: "statements" })[k]);
+        const old = t != null && t < Date.UTC(2007, 9, 1);
+        note("wx", fails.length ? `Couldn't load ${fails.join(", ")} from the Iowa Environmental Mesonet; will retry.` : old ? "Storm-based (polygon) warnings began Oct 2007, so older events show watches only." : "");
+        if (fails.length) WX.key = null;
+        renderWxList(); requestDraw();
+    }
+    function inPoly(rings, x, y) {
+        let inside = false;
+        for (const r of rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+            const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1];
+            if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+        }
+        return inside;
+    }
+    const hhmm = (s) => { const t = tparse(s); return t == null ? "?" : new Date(t).toISOString().slice(11, 16) + "Z"; };
+    const vtecURL = (p) => `${IEM}/vtec/?year=${p.year || (tparse(p.issue) ? new Date(tparse(p.issue)).getUTCFullYear() : "")}&wfo=${p.wfo && p.wfo.length === 3 ? "K" + p.wfo : p.wfo}&phenomena=${p.phenomena}&significance=${p.significance || "W"}&eventid=${String(p.eventid).padStart(4, "0")}`;
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    function describe(it) {
+        const p = it.p;
+        if (it.kind === "sbw") {
+            const st = WSTY[p.phenomena], tags = [];
+            if (p.tornadotag) tags.push(`Tornado: ${esc(p.tornadotag)}`);
+            if (p.damagetag) tags.push(`Damage threat: ${esc(p.damagetag)}`);
+            if (p.hailtag != null && p.hailtag !== "" && +p.hailtag > 0) tags.push(`Hail ${(+p.hailtag).toFixed(2)}″${p.hailthreat ? " " + esc(p.hailthreat) : ""}`);
+            if (p.windtag != null && p.windtag !== "" && +p.windtag > 0) tags.push(`Wind ${esc(p.windtag)} mph${p.windthreat ? " " + esc(p.windthreat) : ""}`);
+            return `<b style="color:${st.c}">${st.n}</b>${p.is_emergency ? ' <b style="color:#ff4dff">EMERGENCY</b>' : ""}${p.is_pds ? ' <b style="color:#ff8080">PDS</b>' : ""}<br>`
+                + `${esc(p.wfo)} #${esc(p.eventid)} · ${esc(p.status || "")} · ${hhmm(p.polygon_begin || p.issue)}–${hhmm(p.polygon_end || p.expire)}<br>`
+                + (tags.length ? tags.join(" · ") + "<br>" : "") + `<a href="${vtecURL(p)}" target="_blank" rel="noopener">Full text and history (IEM)</a>`;
+        }
+        if (it.kind === "watch") {
+            const st = WATCH[p.type] || { c: "#ccc", n: "Watch" };
+            return `<b style="color:${st.c}">${st.n} ${esc(p.number)}</b>${p.is_pds ? ' <b style="color:#ff8080">PDS</b>' : ""}<br>${hhmm(p.issue)}–${hhmm(p.expire)}`
+                + (p.max_hail_size ? `<br>Max hail ${esc(p.max_hail_size)}″` : "") + (p.max_wind_gust_knots ? ` · Max gust ${Math.round(p.max_wind_gust_knots)} kt` : "")
+                + `<br><a href="https://www.spc.noaa.gov/products/watch/${p.year || new Date().getUTCFullYear()}/ww${String(p.number).padStart(4, "0")}.html" target="_blank" rel="noopener">SPC watch page</a>`;
+        }
+        return `<b style="color:#ffe4b5">Special Weather Statement</b><br>${esc(p.wfo || "")} · ${hhmm(p.issue)}–${hhmm(p.expire)}${p.product_id ? `<br><a href="${IEM}/p.php?pid=${encodeURIComponent(p.product_id)}" target="_blank" rel="noopener">Product text (IEM)</a>` : ""}`;
+    }
+    function hitWx(mx, my) {
+        const L = [];
+        if ($("rdWarn").checked) L.push(...[...WX.cur.sbw].reverse());
+        if ($("rdSps").checked) L.push(...WX.cur.sps);
+        if ($("rdWatch").checked) L.push(...WX.cur.watch);
+        return L.find(it => mx >= it.bb[0] && mx <= it.bb[2] && my >= it.bb[1] && my <= it.bb[3] && inPoly(it.rings, mx, my)) || null;
+    }
+    function renderWxList() {
+        const el = $("rdWarnList"); if (!el) return;
+        const [x0, y1] = fromScr(0, 0), [x1, y0] = fromScr(S.size.w, S.size.h);
+        const vis = (it) => it.bb[2] >= x0 && it.bb[0] <= x1 && it.bb[3] >= y0 && it.bb[1] <= y1;
+        const L = [];
+        if ($("rdWarn").checked) L.push(...[...WX.cur.sbw].reverse().filter(vis));
+        if ($("rdWatch").checked) L.push(...WX.cur.watch.filter(vis));
+        WX.list = L.slice(0, 80);
+        el.innerHTML = WX.list.length ? WX.list.map((it, i) => {
+            const p = it.p;
+            if (it.kind === "sbw") { const st = WSTY[p.phenomena]; return `<div data-i="${i}" style="border-color:${st.c}">${st.s} ${esc(p.wfo)} ${esc(p.eventid)}${p.tornadotag === "OBSERVED" ? " · OBS" : ""}${p.damagetag ? " · " + esc(p.damagetag) : ""} · til ${hhmm(p.polygon_end || p.expire)}</div>`; }
+            const st = WATCH[p.type] || { c: "#ccc" }; return `<div data-i="${i}" style="border-color:${st.c}">${esc(p.type)} watch ${esc(p.number)} · til ${hhmm(p.expire)}</div>`;
+        }).join("") : `<span class="rd-dim">None</span>`;
+    }
+    function drawWx(c) {
+        const path = (rings) => { c.beginPath(); for (const r of rings) { const [a, b] = toScr(r[0], r[1]); c.moveTo(a, b); for (let i = 2; i < r.length; i += 2) { const [x, y] = toScr(r[i], r[i + 1]); c.lineTo(x, y); } c.closePath(); } };
+        const [x0, y1] = fromScr(0, 0), [x1, y0] = fromScr(S.size.w, S.size.h);
+        const vis = (it) => it.bb[2] >= x0 && it.bb[0] <= x1 && it.bb[3] >= y0 && it.bb[1] <= y1;
+        c.lineJoin = "round";
+        if ($("rdWatch").checked) for (const it of WX.cur.watch.filter(vis)) {
+            const st = WATCH[it.p.type] || { c: "#cccccc" };
+            path(it.rings); c.fillStyle = st.c + "10"; c.fill("evenodd");
+            c.setLineDash([10, 6]); c.strokeStyle = "rgba(0,0,0,.7)"; c.lineWidth = 4; c.stroke(); c.strokeStyle = st.c; c.lineWidth = it.p.is_pds ? 3 : 2; c.stroke(); c.setLineDash([]);
+        }
+        if ($("rdSps").checked) for (const it of WX.cur.sps.filter(vis)) { path(it.rings); c.strokeStyle = "rgba(0,0,0,.6)"; c.lineWidth = 3; c.stroke(); c.strokeStyle = "#ffe4b5"; c.lineWidth = 1.5; c.stroke(); }
+        if ($("rdWarn").checked) for (const it of WX.cur.sbw.filter(vis)) {
+            const p = it.p, st = WSTY[p.phenomena], big = p.is_emergency || p.is_pds || /CATASTROPHIC|DESTRUCTIVE/.test(p.damagetag || "");
+            path(it.rings); c.fillStyle = st.c + (WX.sel === it ? "38" : "14"); c.fill("evenodd");
+            c.strokeStyle = "rgba(0,0,0,.8)"; c.lineWidth = big ? 6 : 4.5; c.stroke();
+            c.strokeStyle = p.is_emergency ? "#ff4dff" : st.c; c.lineWidth = big ? 3.5 : WX.sel === it ? 3 : 2.2; c.stroke();
+        }
+    }
+
+    // ------------------------------------------------------------------ lightning (GOES GLM via SSEC RealEarth tiles)
+    const LTG = { id: undefined, times: null, url: null, msg: "" };
+    const imgOk = (u) => new Promise((res) => { const i = new Image(); const to = setTimeout(() => res(false), 8000); i.onload = () => { clearTimeout(to); res(true); }; i.onerror = () => { clearTimeout(to); res(false); }; i.src = u; });
+    async function ltgFind() {
+        if (LTG.id !== undefined) return LTG.id;
+        LTG.id = null;
+        try {
+            const j = await getJSON(`${RE_TILES}/api/products?search=GLM`), found = [];
+            const walk = (o) => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === "object") { if (typeof o.id === "string") found.push({ id: o.id, name: String(o.name || "") }); Object.values(o).forEach(v => typeof v === "object" && walk(v)); } };
+            walk(j);
+            const score = (p) => { const s = p.id + " " + p.name; return (/FED|flash.?extent/i.test(s) ? 10 : 0) + (/GLM/i.test(s) ? 5 : 0) + (/G19|east/i.test(s) ? 3 : /G16/i.test(s) ? 2 : 0) - (/west|G17|G18/i.test(s) ? 1 : 0); };
+            found.sort((a, b) => score(b) - score(a));
+            if (found.length && /GLM/i.test(found[0].id + found[0].name)) LTG.id = found[0].id;
+        } catch (e) { /* the product search may not allow web pages; try known IDs below */ }
+        if (!LTG.id) for (const cand of ["G19-GLM-FED", "G16-GLM-FED", "GLM-FED", "G19-GLM", "G16-GLM", "GLM"]) { if (await imgOk(`${RE_TILES}/tiles/${cand}/0/0/0.png`)) { LTG.id = cand; break; } }
+        if (LTG.id) { try { const j = await getJSON(`${RE_TILES}/api/times?products=${encodeURIComponent(LTG.id)}`); LTG.times = (j[LTG.id] || []).map(s => { const m = /(\d{8})\.?(\d{6})/.exec(s); return m ? { s: m[1] + "/" + m[2], t: Date.UTC(+m[1].slice(0, 4), +m[1].slice(4, 6) - 1, +m[1].slice(6), +m[2].slice(0, 2), +m[2].slice(2, 4), +m[2].slice(4)) } : null; }).filter(Boolean); } catch (e) { LTG.times = null; } }
+        return LTG.id;
+    }
+    async function syncLtg() {
+        if (!$("rdLtg").checked) { LTG.url = null; note("ltg", ""); return; }
+        const id = await ltgFind();
+        if (!id) { LTG.url = null; note("ltg", "Lightning: the GLM tile service couldn't be reached from this browser."); requestDraw(); return; }
+        if (S.mode === "live") { LTG.url = `${RE_TILES}/tiles/${id}/{z}/{x}/{y}.png`; note("ltg", "Lightning: GOES GLM flash extent density, latest (SSEC RealEarth)."); }
+        else {
+            const t = S.fr && S.fr.time, best = t && LTG.times ? LTG.times.reduce((a, b) => Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a, LTG.times[0]) : null;
+            if (best && Math.abs(best.t - t) <= 10 * 60e3) { LTG.url = `${RE_TILES}/tiles/${id}/${best.s}/{z}/{x}/{y}.png`; note("ltg", `Lightning: GLM at ${new Date(best.t).toISOString().slice(11, 16)}Z.`); }
+            else { LTG.url = null; note("ltg", "Lightning: GLM tiles are only kept for the last few days, so they show in Live mode (and recent archive times)."); }
+        }
+        requestDraw();
+    }
+
     // ------------------------------------------------------------------ drawing
+    const notes = {};
+    function note(k, t) { notes[k] = t; const el = $("rdLayerNote"); if (el) el.innerHTML = Object.values(notes).filter(Boolean).map(esc).join("<br>"); }
     function sizeCanvas() {
-        const wrap = $("rdWrap"), dpr = window.devicePixelRatio || 1, w = wrap.clientWidth, h = Math.max(420, Math.min(window.innerHeight - 220, 860));
-        wrap.style.height = h + "px";
-        for (const id of ["rdGL", "rdOv"]) { const c = $(id); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + "px"; c.style.height = h + "px"; }
+        const wrap = $("rdWrap"), dpr = window.devicePixelRatio || 1, w = Math.max(200, wrap.clientWidth), h = Math.max(200, wrap.clientHeight);
+        for (const id of ["rdBase", "rdGL", "rdOv"]) { const c = $(id); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + "px"; c.style.height = h + "px"; }
         return { w, h, dpr };
     }
+    let rafPending = false;
+    function requestDraw() { if (rafPending || !gl) return; rafPending = true; requestAnimationFrame(() => { rafPending = false; draw(); }); }
     function draw() {
-        if (!gl) return;
-        const { w, h, dpr } = S.size || (S.size = sizeCanvas());
+        if (!gl || typeof currentView !== "undefined" && currentView !== "radar") return;
+        const { w, h, dpr } = S.size;
+        const bm = BASE[$("rdBasemap").value] || BASE.dark;
+        const b = $("rdBase").getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+        b.fillStyle = bm.dark ? "#05080d" : "#dfe3e8"; b.fillRect(0, 0, w, h);
+        drawTiles(b, bm, 1);
         const cv = $("rdGL"); gl.viewport(0, 0, cv.width, cv.height);
-        gl.clearColor(0.02, 0.03, 0.05, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-        const f = S.field, p = P[S.prod];
-        if (f && f.data) {
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        const f = S.field;
+        if (f && f.data && S.radar) {
             if (!f.tex) { f.tex = floatTex(f.ng, f.nrad, f.data); f.lutTex = floatTex(3600, 1, f.lut); }
+            const cm = cmapTexture(f.product), p = P[f.product];
             gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, f.tex);
             gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f.lutTex);
-            gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cmapTexture(f.product));
-            gl.uniform2f(U.uSize, cv.width, cv.height); gl.uniform2f(U.uCenter, S.view.cx, S.view.cy); gl.uniform1f(U.uScale, S.view.scale * dpr);
+            gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cm.tex);
+            gl.uniform2f(U.uSize, cv.width, cv.height); gl.uniform2f(U.uCenter, S.view.x, S.view.y); gl.uniform1f(U.uK, kpx() * dpr);
+            gl.uniform2f(U.uRad, S.radar.lat * D2R, S.radar.lon * D2R);
             gl.uniform1f(U.uFirst, f.first); gl.uniform1f(U.uGw, f.gw); gl.uniform1f(U.uNg, f.ng); gl.uniform1f(U.uNrad, f.nrad);
-            gl.uniform1f(U.uVmin, p.vmin); gl.uniform1f(U.uVmax, p.vmax); gl.uniform1f(U.uMul, p.mul);
+            gl.uniform1f(U.uVmin, cm.t.lo); gl.uniform1f(U.uVmax, cm.t.hi); gl.uniform1f(U.uMul, p.mul);
             gl.uniform1f(U.uSec, VOLPROD.has(f.product) ? 1 : 1 / Math.cos(f.el * D2R));
             gl.uniform1i(U.uSmooth, $("rdSmooth").checked ? 1 : 0);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
-        drawOverlay(w, h, dpr);
+        cv.style.opacity = (+$("rdOpacity").value || 100) / 100;
+        drawOverlay(w, h, dpr, bm);
         drawLegend(); drawTitle();
+        $("rdAttr").textContent = [bm.attr, $("rdRoads").checked ? "roads Esri" : "", $("rdCities").checked ? "labels © CARTO/OSM" : "", LTG.url ? "GLM SSEC RealEarth" : "", wxOn() ? "warnings IEM" : ""].filter(Boolean).join(" · ");
     }
-    function drawOverlay(w, h, dpr) {
+    function drawOverlay(w, h, dpr, bm) {
         const c = $("rdOv").getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-        const sx = (x) => w / 2 + (x - S.view.cx) * S.view.scale, sy = (y) => h / 2 - (y - S.view.cy) * S.view.scale;
-        const path = (arr) => { c.moveTo(sx(arr[0]), sy(arr[1])); for (let i = 2; i < arr.length; i += 2) c.lineTo(sx(arr[i]), sy(arr[i + 1])); };
+        const z = S.view.z, [x0, y1] = fromScr(0, 0), [x1, y0] = fromScr(w, h);
+        if ($("rdRoads").checked) drawTiles(c, ROADS, 0.85);
         if (lines) {
-            if ($("rdCounties").checked) { c.beginPath(); lines.county.forEach(path); c.strokeStyle = "rgba(170,170,170,.45)"; c.lineWidth = 0.7; c.stroke(); }
-            c.beginPath(); lines.state.forEach(path); c.strokeStyle = "rgba(235,235,235,.85)"; c.lineWidth = 1.4; c.stroke();
+            const path = (L) => { for (const a of L) { if (a.bb[2] < x0 || a.bb[0] > x1 || a.bb[3] < y0 || a.bb[1] > y1) continue; const p = a.pts; let [sx, sy] = toScr(p[0], p[1]); c.moveTo(sx, sy); for (let i = 2; i < p.length; i += 2) { [sx, sy] = toScr(p[i], p[i + 1]); c.lineTo(sx, sy); } } };
+            if ($("rdCounties").checked && z >= 5.5) { c.beginPath(); path(lines.county); c.strokeStyle = bm.dark ? "rgba(175,175,175,.5)" : "rgba(80,80,80,.55)"; c.lineWidth = 0.7; c.stroke(); }
+            c.beginPath(); path(lines.state); c.strokeStyle = bm.dark ? "rgba(235,235,235,.85)" : "rgba(40,40,40,.85)"; c.lineWidth = 1.4; c.stroke();
         }
-        if ($("rdRings").checked) {
-            c.strokeStyle = "rgba(120,160,200,.35)"; c.lineWidth = 0.8; c.fillStyle = "rgba(150,180,210,.7)"; c.font = "10px system-ui";
-            for (let r = 50; r <= 450; r += 50) { c.beginPath(); c.arc(sx(0), sy(0), r * S.view.scale, 0, 2 * Math.PI); c.stroke(); if (r % 100 === 0) c.fillText(`${Math.round(r / 1.852)} nm`, sx(0) + 3, sy(r) - 2); }
+        if (LTG.url) drawTiles(c, { url: LTG.url, max: 9 }, 0.9);
+        drawWx(c);
+        if ($("rdCities").checked) drawTiles(c, bm.dark ? LABELS.dark : LABELS.light, 1);
+        if ($("rdRings").checked && S.radar) {
+            c.strokeStyle = "rgba(120,170,220,.45)"; c.lineWidth = 0.9; c.fillStyle = "rgba(160,190,220,.85)"; c.font = "10px system-ui";
+            for (let nm = 25; nm <= 250; nm += 25) {
+                c.beginPath();
+                for (let a = 0; a <= 360; a += 4) { const [la, lo] = dest(S.radar.lat, S.radar.lon, a, nm * 1.852), [sx, sy] = toScr(...merc(la, lo)); a ? c.lineTo(sx, sy) : c.moveTo(sx, sy); }
+                c.stroke();
+                if (nm % 50 === 0) { const [la, lo] = dest(S.radar.lat, S.radar.lon, 0, nm * 1.852), [sx, sy] = toScr(...merc(la, lo)); c.fillText(`${nm} nm`, sx + 3, sy - 2); }
+            }
         }
-        c.fillStyle = "#fff"; c.fillRect(sx(0) - 2, sy(0) - 2, 4, 4);
-        if (S.pick) { c.strokeStyle = "#fff"; c.lineWidth = 1; const x = sx(S.pick[0]), y = sy(S.pick[1]); c.beginPath(); c.moveTo(x - 7, y); c.lineTo(x + 7, y); c.moveTo(x, y - 7); c.lineTo(x, y + 7); c.stroke(); }
+        if ($("rdSites").checked && z >= 4.3) {
+            c.font = "bold 10px system-ui"; c.textBaseline = "middle";
+            for (const s of NEX) {
+                const [sx, sy] = toScr(s._m[0], s._m[1]); if (sx < -20 || sy < -20 || sx > w + 20 || sy > h + 20) continue;
+                const cur = S.radar && s[0] === S.radar.id;
+                c.fillStyle = cur ? "#38e1ff" : "rgba(30,40,55,.9)"; c.strokeStyle = cur ? "#fff" : "#9fb6cf"; c.lineWidth = 1.2;
+                c.fillRect(sx - 4, sy - 4, 8, 8); c.strokeRect(sx - 4, sy - 4, 8, 8);
+                if (z >= 5.3 || cur) { c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.75)"; c.strokeText(s[0], sx + 7, sy); c.fillStyle = cur ? "#38e1ff" : "#dfe9f5"; c.fillText(s[0], sx + 7, sy); }
+            }
+            c.textBaseline = "alphabetic";
+        } else if (S.radar) { const [sx, sy] = toScr(...merc(S.radar.lat, S.radar.lon)); c.fillStyle = "#38e1ff"; c.fillRect(sx - 3, sy - 3, 6, 6); }
+        if (S.pick) { c.strokeStyle = "#fff"; c.lineWidth = 1.2; const [x, y] = toScr(S.pick[0], S.pick[1]); c.beginPath(); c.moveTo(x - 8, y); c.lineTo(x + 8, y); c.moveTo(x, y - 8); c.lineTo(x, y + 8); c.stroke(); }
     }
     function drawLegend() {
-        const p = P[S.prod], el = $("rdLegend");
-        const grad = p.stops.map(([v, col]) => `${col} ${((v - p.vmin) / (p.vmax - p.vmin) * 100).toFixed(1)}%`).join(",");
-        const ticks = []; const step = { REF: 10, CR: 10, VEL: 20, SRV: 20, SW: 10, ZDR: 1, CC: 0.1, KDP: 1, PHI: 60, ROT: 10, ET: 10, VIL: 10 }[S.prod];
-        for (let v = Math.ceil(p.vmin / step) * step; v <= p.vmax + 1e-9; v += step) ticks.push(`<span style="left:${((v - p.vmin) / (p.vmax - p.vmin) * 100).toFixed(1)}%">${+v.toFixed(2)}</span>`);
-        el.innerHTML = `<div class="rd-lg-bar" style="background:linear-gradient(to right,${grad})"></div><div class="rd-lg-ticks">${ticks.join("")}</div><div class="rd-lg-unit">${p.label}${p.unit ? " (" + p.unit + ")" : ""}</div>`;
+        const prod = S.field ? S.field.product : S.prod, t = tableFor(prod), el = $("rdLegend"), N = 120, span = t.hi - t.lo;
+        const cols = []; for (let i = 0; i < N; i++) { const c = colorAt(t, t.lo + span * (i + 0.5) / N); cols.push(`rgba(${c[0]},${c[1]},${c[2]},${(c[3] / 255).toFixed(2)}) ${(i / N * 100).toFixed(2)}% ${((i + 1) / N * 100).toFixed(2)}%`); }
+        const step = TICK[prod] || 10, ticks = [];
+        for (let v = Math.ceil(t.lo / step) * step; v <= t.hi + 1e-9; v += step) ticks.push(`<span style="left:${((v - t.lo) / span * 100).toFixed(1)}%">${+v.toFixed(2)}</span>`);
+        el.innerHTML = `<div class="rd-lg-bar" style="background:linear-gradient(to right,${cols.join(",")})" title="${esc(t.name)}"></div><div class="rd-lg-ticks">${ticks.join("")}</div>`;
     }
     function drawTitle() {
         const fr = S.fr, f = S.field;
@@ -8246,38 +8662,48 @@ const RADARV = (() => {
         const t = new Date(f && f.time ? f.time : fr.time).toISOString().replace("T", " ").slice(0, 19) + "Z";
         const tl = fr.tilts[tiltIndex(fr)];
         const el = VOLPROD.has(S.prod) ? "volume" : tl ? `${tl.el.toFixed(1)}°${tl.rep > 1 ? " (SAILS " + tl.rep + ")" : ""}` : "";
-        $("rdTitle").textContent = `${fr.stid || (S.mode === "file" ? "" : S.site)} · ${el} · ${P[S.prod].label} · ${t}${fr.vcp ? " · VCP " + fr.vcp : ""}${fr.live ? (fr.complete ? " · live" : " · live (scan in progress)") : ""}${!f ? " · not available for this tilt" : ""}`;
+        $("rdTitle").textContent = `${fr.stid || (S.mode === "file" ? "" : S.site)} · ${el} · ${P[S.prod].label} (${P[S.prod].unit || "—"}) · ${t}${fr.vcp ? " · VCP " + fr.vcp : ""}${fr.live ? (fr.complete ? " · live" : " · live (scan in progress)") : ""}${!f ? " · not available for this tilt" : ""}`;
+    }
+    function clock() {
+        const fr = S.fr, el = $("rdClock"); if (!el) return;
+        if (!fr || !fr.time) { el.textContent = ""; return; }
+        const age = (Date.now() - fr.time) / 60e3;
+        el.textContent = new Date(fr.time).toISOString().slice(11, 19) + "Z" + (S.mode === "live" ? ` (${age < 1 ? "<1" : Math.round(age)} min old)` : " " + new Date(fr.time).toISOString().slice(0, 10));
+        el.style.color = S.mode === "live" && age > 15 ? "#ffb74d" : "";
     }
 
     // ------------------------------------------------------------------ readout
-    function sample(x, y) {
+    function sample(km, az) {
         const f = S.field; if (!f) return null;
-        const r = Math.hypot(x, y) * 1000 * (VOLPROD.has(f.product) ? 1 : 1 / Math.cos(f.el * D2R));
-        let az = Math.atan2(x, y) / D2R; if (az < 0) az += 360;
+        const r = km * 1000 * (VOLPROD.has(f.product) ? 1 : 1 / Math.cos(f.el * D2R));
         const row = f.lut[Math.floor(az * 10) % 3600]; if (row < 0) return null;
         const g = Math.floor((r - f.first) / f.gw); if (g < 0 || g >= f.ng) return null;
         const v = f.data[row * f.ng + g];
-        return { v: v < -1.5e30 ? "RF" : v < -1e29 ? null : v * P[f.product].mul, r: r / 1000, az, slant: r };
+        return { v: v < -1.5e30 ? "RF" : v < -1e29 ? null : v * P[f.product].mul };
     }
     function readout(ev) {
-        if (!proj) return;
-        const rc = $("rdOv").getBoundingClientRect(), mx = ev.clientX - rc.left, my = ev.clientY - rc.top;
-        const x = S.view.cx + (mx - rc.width / 2) / S.view.scale, y = S.view.cy - (my - rc.height / 2) / S.view.scale;
-        const [la, lo] = proj.inv(x, y), s = sample(x, y), f = S.field;
-        const rng = Math.hypot(x, y), az = ((Math.atan2(x, y) / D2R) + 360) % 360;
+        if (!S.radar) return;
+        const rc = $("rdOv").getBoundingClientRect(), [mx, my] = fromScr(ev.clientX - rc.left, ev.clientY - rc.top);
+        const [la, lo] = unmerc(mx, my), [rng, az] = rangeAz(la, lo), s = sample(rng, az), f = S.field;
         const beam = f && !VOLPROD.has(f.product) ? RADAR.beamHeight(rng * 1000 / Math.cos(f.el * D2R), f.el) * 3.28084 / 1000 : null;
         const val = s && s.v != null ? (s.v === "RF" ? "range folded" : `${(+s.v).toFixed(Math.abs(s.v) < 10 ? 2 : 1)} ${P[S.prod].unit}`) : "—";
-        $("rdRead").innerHTML = `<b>${val}</b> · ${la.toFixed(3)}, ${lo.toFixed(3)} · ${(rng / 1.852).toFixed(1)} nm @ ${az.toFixed(0)}°${beam != null ? ` · beam ${beam.toFixed(1)} kft ARL` : ""}`;
+        $("rdRead").innerHTML = `<b>${val}</b> · ${la.toFixed(3)}, ${lo.toFixed(3)} · ${(rng / 1.852).toFixed(1)} nm @ ${az.toFixed(0)}° from ${S.radar.id}${beam != null ? ` · beam ${beam.toFixed(1)} kft ARL` : ""}`;
     }
 
     // ------------------------------------------------------------------ controls
     function renderProds(fr) {
-        const av = new Set(fr ? fr.tilts[tiltIndex(fr)].avail : ORDER);
-        $("rdProd").innerHTML = ORDER.map(p => `<button data-p="${p}" class="${p === S.prod ? "on" : ""}" ${av.has(p) ? "" : "disabled"} title="${P[p].label}${P[p].key ? " (key " + P[p].key + ")" : ""}">${p}</button>`).join("");
+        const ti = fr ? tiltIndex(fr) : -1, av = new Set(fr && ti >= 0 ? fr.tilts[ti].avail : ORDER);
+        $("rdProd").innerHTML = ORDER.map(p => `<button data-p="${p}" class="${p === S.prod ? "on" : ""}" ${av.has(p) ? "" : "disabled"} title="${P[p].label}${P[p].key ? " (key " + P[p].key + ")" : ""}">${p}<small>${P[p].short !== p ? P[p].short : ""}</small></button>`).join("");
+        renderCtabs();
     }
     function renderTilts(fr) {
         const cur = tiltIndex(fr);
-        $("rdTilt").innerHTML = fr.tilts.map((t, i) => `<button data-t="${i}" class="${i === cur && !VOLPROD.has(S.prod) ? "on" : ""}" title="${new Date(t.time).toISOString().slice(11, 19)}Z">${t.el.toFixed(1)}${t.rep > 1 ? "<sup>" + t.rep + "</sup>" : ""}</button>`).join("");
+        $("rdTilt").innerHTML = fr.tilts.map((t, i) => `<button data-t="${i}" class="${i === cur && !VOLPROD.has(S.prod) ? "on" : ""}" title="${new Date(t.time).toISOString().slice(11, 19)}Z">${t.el.toFixed(1)}°${t.rep > 1 ? "<small>SAILS " + t.rep + "</small>" : ""}</button>`).join("");
+    }
+    function renderCtabs() {
+        const f = fam(S.prod), list = tablesFor(f), cur = LS.get("rdCtab:" + f, list[0].id);
+        $("rdCtab").innerHTML = list.map(x => `<option value="${esc(x.id)}" ${x.id === cur ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+        $("rdCtab").title = `Colour table for ${f === "REF" ? "reflectivity (also composite)" : f === "VEL" ? "velocity (also SRV)" : P[f].label}`;
     }
     function renderFrameSlider() {
         const s = $("rdFrame"); s.max = Math.max(0, S.frames.length - 1); s.value = S.fi;
@@ -8299,6 +8725,7 @@ const RADARV = (() => {
         S.mode = m; stop(); clearInterval(S.liveTimer);
         document.querySelectorAll("#rdMode button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
         $("rdArch").style.display = m === "archive" ? "" : "none"; $("rdEvt").style.display = m === "event" ? "" : "none"; $("rdFile").style.display = m === "file" ? "" : "none";
+        WX.key = null;
         if (m === "live") loadLive();
         if (m === "event") loadEvent();
     }
@@ -8313,44 +8740,92 @@ const RADARV = (() => {
         S.centered = null; setModeUI("file");
         await loadList(list);
     }
-    const setModeUI = (m) => { S.mode = m; document.querySelectorAll("#rdMode button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); clearInterval(S.liveTimer); };
+    const setModeUI = (m) => { S.mode = m; WX.key = null; document.querySelectorAll("#rdMode button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); clearInterval(S.liveTimer); };
+    const archTime = () => Date.parse(`${$("rdDate").value}T${$("rdTime").value}:00Z`);
+    function switchSite(id, keepView) {
+        if (!siteInfo(id)) return;
+        const t = S.fr && S.fr.time;
+        S.site = id; $("rdSite").value = id; S.centered = null; S.keepView = !!keepView; LS.set("rdSiteSel", id);
+        if (S.mode === "live") loadLive();
+        else if ((S.mode === "event" || S.mode === "archive") && t) { if (S.mode === "event") { setModeUI("archive"); $("rdArch").style.display = ""; $("rdEvt").style.display = "none"; } const d = new Date(t + 60e3).toISOString(); $("rdDate").value = d.slice(0, 10); $("rdTime").value = d.slice(11, 16); loadArchive(id, t + 60e3); }
+        else if (S.mode === "archive") loadArchive(id, archTime());
+        else setMode("live");
+    }
+    function savePrefs() { const o = {}; for (const id of PREF_IDS) { const e = $(id); o[id] = e.type === "checkbox" ? e.checked : e.value; } LS.set("rdPrefs", o); }
+    const PREF_IDS = ["rdBasemap", "rdOpacity", "rdWarn", "rdWatch", "rdSps", "rdLtg", "rdCities", "rdRoads", "rdCounties", "rdSites", "rdRings", "rdSmooth", "rdDpMask", "rdFrames"];
 
     function wire() {
+        NEX.forEach(s => { s._m = merc(s[1], s[2]); });
+        const pr = LS.get("rdPrefs", {});
+        for (const id of PREF_IDS) if (pr[id] != null) { const e = $(id); if (e.type === "checkbox") e.checked = !!pr[id]; else e.value = pr[id]; }
+        S.nframes = +$("rdFrames").value || 6;
         $("rdSite").innerHTML = NEX.map(s => `<option value="${s[0]}">${s[0]}</option>`).join("");
+        if (!siteInfo(S.site)) S.site = "KJKL";
         $("rdSite").value = S.site;
         $("rdEvent").innerHTML = EVENTS.map((e, i) => `<option value="${i}">${e.label}</option>`).join("");
         const now = new Date(); $("rdDate").value = now.toISOString().slice(0, 10); $("rdTime").value = now.toISOString().slice(11, 16);
-        $("rdSite").onchange = () => { S.site = $("rdSite").value; S.centered = null; if (S.mode === "live") loadLive(); else if (S.mode === "archive") go(); };
+        $("rdSite").onchange = () => switchSite($("rdSite").value, false);
         document.querySelectorAll("#rdMode button").forEach(b => b.onclick = () => setMode(b.dataset.m));
-        const go = () => loadArchive(S.site, Date.parse(`${$("rdDate").value}T${$("rdTime").value}:00Z`));
-        $("rdGo").onclick = go;
+        $("rdGo").onclick = () => { S.centered = null; loadArchive(S.site, archTime()); };
         $("rdEvent").onchange = loadEvent;
         $("rdFiles").onchange = (e) => openFiles([...e.target.files]);
-        $("rdFrames").onchange = () => { S.nframes = +$("rdFrames").value; if (S.mode === "live") loadLive(); else if (S.mode === "archive") go(); else if (S.mode === "event") loadEvent(); };
+        $("rdFrames").onchange = () => { savePrefs(); S.nframes = +$("rdFrames").value; if (S.mode === "live") loadLive(); else if (S.mode === "archive") loadArchive(S.site, archTime()); else if (S.mode === "event") loadEvent(); };
         $("rdPlay").onclick = play;
         $("rdFrame").oninput = () => { stop(); S.fi = +$("rdFrame").value; show(); };
         $("rdProd").onclick = (e) => { const b = e.target.closest("button[data-p]"); if (b && !b.disabled) { S.prod = b.dataset.p; show(); } };
         $("rdTilt").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (!b) return; const t = frame().tilts[+b.dataset.t]; S.tiltEl = t.el; S.tiltRep = t.rep; if (VOLPROD.has(S.prod)) S.prod = "REF"; show(); };
-        for (const id of ["rdDealias", "rdDpMask", "rdMdir", "rdMspd"]) $(id).onchange = () => show();
-        for (const id of ["rdCounties", "rdRings", "rdSmooth"]) $(id).onchange = () => draw();
-        // pan / zoom / readout
+        for (const id of ["rdDealias", "rdDpMask", "rdMdir", "rdMspd"]) $(id).onchange = () => { savePrefs(); show(); };
+        for (const id of ["rdCounties", "rdRings", "rdSmooth", "rdBasemap", "rdCities", "rdRoads", "rdSites"]) $(id).onchange = () => { savePrefs(); requestDraw(); };
+        $("rdOpacity").oninput = () => { savePrefs(); requestDraw(); };
+        for (const id of ["rdWarn", "rdWatch", "rdSps"]) $(id).onchange = () => { savePrefs(); syncWx(true); renderWxList(); requestDraw(); };
+        $("rdLtg").onchange = () => { savePrefs(); syncLtg(); };
+        $("rdCtab").onchange = () => { LS.set("rdCtab:" + fam(S.prod), $("rdCtab").value); requestDraw(); };
+        $("rdPal").onchange = async (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            try {
+                const text = await file.text(), r = parsePal(text, S.prod), id = "pal:" + file.name;
+                PALS = PALS.filter(p => p.id !== id).concat([{ id, name: file.name.replace(/\.(pal|txt)$/i, ""), fam: r.fam, text }]); LS.set("rdPals", PALS);
+                LS.set("rdCtab:" + r.fam, id); delete tableCache[r.fam + "|" + id];
+                if (fam(S.prod) !== r.fam) S.prod = r.fam === "VEL" ? "VEL" : r.fam;
+                status(`Loaded colour table “${file.name}” for ${P[r.fam].label}`); show();
+            } catch (err) { status(`Couldn't read ${file.name}: ${err.message}`, true); }
+            e.target.value = "";
+        };
+        $("rdBack").onclick = () => { stop(); showView("dash"); };
+        $("rdWarnList").onclick = (e) => {
+            const d = e.target.closest("div[data-i]"); if (!d) return; const it = WX.list[+d.dataset.i]; if (!it) return;
+            WX.sel = it; $("rdInfo").innerHTML = describe(it);
+            const cx = (it.bb[0] + it.bb[2]) / 2, cy = (it.bb[1] + it.bb[3]) / 2, span = Math.max(it.bb[2] - it.bb[0], it.bb[3] - it.bb[1]) * 2.2;
+            S.view.x = cx; S.view.y = cy; S.view.z = Math.max(5, Math.min(11, Math.log2(Math.min(S.size.w, S.size.h) / span * WORLD / 256))); requestDraw();
+        };
+        // pan / zoom / click
         const ov = $("rdOv"); let drag = null;
-        ov.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, cx: S.view.cx, cy: S.view.cy }; ov.setPointerCapture(e.pointerId); });
+        ov.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, vx: S.view.x, vy: S.view.y }; ov.setPointerCapture(e.pointerId); });
         ov.addEventListener("pointermove", (e) => {
-            if (drag) { S.view.cx = drag.cx - (e.clientX - drag.x) / S.view.scale; S.view.cy = drag.cy + (e.clientY - drag.y) / S.view.scale; draw(); }
+            if (drag) { const k = kpx(); S.view.x = drag.vx - (e.clientX - drag.x) / k; S.view.y = drag.vy + (e.clientY - drag.y) / k; requestDraw(); }
             readout(e);
         });
         ov.addEventListener("pointerup", (e) => {
-            if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 3) {
-                const rc = ov.getBoundingClientRect(); S.pick = [S.view.cx + (e.clientX - rc.left - rc.width / 2) / S.view.scale, S.view.cy - (e.clientY - rc.top - rc.height / 2) / S.view.scale]; draw();
+            const was = drag; drag = null;
+            if (!was) return;
+            if (Math.hypot(e.clientX - was.x, e.clientY - was.y) >= 4) { renderWxList(); return; }
+            const rc = ov.getBoundingClientRect(), px = e.clientX - rc.left, py = e.clientY - rc.top;
+            if ($("rdSites").checked && S.view.z >= 4.3) {
+                let best = null, bd = 9;
+                for (const s of NEX) { const [sx, sy] = toScr(s._m[0], s._m[1]), d = Math.hypot(sx - px, sy - py); if (d < bd) { bd = d; best = s; } }
+                if (best) { if (!S.radar || best[0] !== S.radar.id) { $("rdInfo").innerHTML = `Switching to <b>${best[0]}</b>…`; switchSite(best[0], true); } return; }
             }
-            drag = null;
+            const [mx, my] = fromScr(px, py), hit = hitWx(mx, my);
+            WX.sel = hit; S.pick = [mx, my];
+            $("rdInfo").innerHTML = hit ? describe(hit) : "Click a warning or watch for details. Click a radar site to switch to it.";
+            requestDraw();
         });
         ov.addEventListener("wheel", (e) => {
             e.preventDefault();
-            const rc = ov.getBoundingClientRect(), mx = e.clientX - rc.left - rc.width / 2, my = e.clientY - rc.top - rc.height / 2;
-            const k = Math.exp(-e.deltaY * 0.0015), ns = Math.max(0.15, Math.min(60, S.view.scale * k));
-            S.view.cx += mx / S.view.scale - mx / ns; S.view.cy -= my / S.view.scale - my / ns; S.view.scale = ns; draw(); readout(e);
+            const rc = ov.getBoundingClientRect(), px = e.clientX - rc.left, py = e.clientY - rc.top, [mx, my] = fromScr(px, py);
+            S.view.z = Math.max(3, Math.min(13, S.view.z - e.deltaY * 0.0022));
+            const k = kpx(); S.view.x = mx - (px - S.size.w / 2) / k; S.view.y = my + (py - S.size.h / 2) / k;
+            requestDraw(); readout(e); clearTimeout(S.wlT); S.wlT = setTimeout(renderWxList, 250);
         }, { passive: false });
         // drop files
         const wrap = $("rdWrap");
@@ -8359,32 +8834,38 @@ const RADARV = (() => {
         wrap.addEventListener("drop", (e) => { e.preventDefault(); $("rdDrop").classList.remove("on"); if (e.dataTransfer.files.length) openFiles([...e.dataTransfer.files]); });
         // keys
         document.addEventListener("keydown", (e) => {
-            if (currentView !== "radar" || (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) return;
+            if (currentView !== "radar") return;
+            if (e.key === "Escape") { if (e.target && e.target.blur) e.target.blur(); stop(); showView("dash"); return; }
+            if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
             const fr = frame();
             if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); stop(); if (!S.frames.length) return; S.fi = (S.fi + (e.key === "ArrowRight" ? 1 : -1) + S.frames.length) % S.frames.length; renderFrameSlider(); show(); }
             else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && fr) { e.preventDefault(); const i = Math.max(0, Math.min(fr.tilts.length - 1, tiltIndex(fr) + (e.key === "ArrowUp" ? 1 : -1))); S.tiltEl = fr.tilts[i].el; S.tiltRep = fr.tilts[i].rep; show(); }
             else if (e.key === " ") { e.preventDefault(); play(); }
             else { const p = ORDER.find(k => P[k].key === e.key); if (p) { S.prod = p; show(); } }
         });
-        window.addEventListener("resize", () => { if (currentView === "radar") { S.size = sizeCanvas(); draw(); } });
+        const resize = () => { if (currentView === "radar") { S.size = sizeCanvas(); requestDraw(); } };
+        window.addEventListener("resize", resize);
+        if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
+        setInterval(() => { if (currentView !== "radar") return; clock(); if (S.mode === "live") { syncWx(); if ($("rdLtg").checked) requestDraw(); } }, 30000);
     }
 
-    async function showView() {
+    async function openView() {
         if (!S.inited) {
             S.inited = true;
             wire();
             S.size = sizeCanvas();
             if (!initGL()) return;
-            const si = siteInfo(S.site); setSite({ stid: S.site, lat: si[1], lon: si[2] });
-            draw();
-            loadTopo().then(() => { projLines(); draw(); });
+            const si = siteInfo(S.site); setSite({ stid: S.site, lat: si[1], lon: si[2] }, true); S.centered = S.site + si[1];
+            requestDraw();
+            loadTopo().then(() => { projLines(); requestDraw(); });
             const q = new URLSearchParams(location.search);
-            if (q.get("rsite")) { S.site = q.get("rsite").toUpperCase(); $("rdSite").value = S.site; }
-            if (q.get("rtime")) { $("rdDate").value = q.get("rtime").slice(0, 10); $("rdTime").value = q.get("rtime").slice(11, 16); setModeUI("archive"); $("rdArch").style.display = ""; loadArchive(S.site, Date.parse(q.get("rtime"))); }
+            if (q.get("rsite") && siteInfo(q.get("rsite").toUpperCase())) { S.site = q.get("rsite").toUpperCase(); $("rdSite").value = S.site; }
+            if (q.get("rtime")) { $("rdDate").value = q.get("rtime").slice(0, 10); $("rdTime").value = q.get("rtime").slice(11, 16); setModeUI("archive"); $("rdArch").style.display = ""; S.centered = null; loadArchive(S.site, Date.parse(q.get("rtime"))); }
             else setMode("live");
-        } else { S.size = sizeCanvas(); draw(); }
+            if ($("rdLtg").checked) syncLtg();
+        } else { S.size = sizeCanvas(); requestDraw(); }
     }
-    return { show: showView, _S: S, _openFiles: openFiles };
+    return { show: openView, _S: S, _openFiles: openFiles, _WX: WX, _parsePal: parsePal, _switch: switchSite };
 })();
 
 $("btn-cm").onclick = () => { if (currentView !== "cm") { showView("cm"); window.scrollTo(0, 0); CMV.show(); } };

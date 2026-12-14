@@ -1,8 +1,5 @@
 # Severe_WX_Site — SPC Mesoanalysis Dashboard, Soundings & Contour Model
 
-Live site: https://jake-disinger.github.io/Severe_WX_Site/ (the same document is on the site's **About** tab).
-
-
 *Built from the NWS Jackson KY "SPC Mesoanalysis Dashboard". Everything on the original dashboard is still here; this document covers what was added, where every number comes from, and how the models work.*
 
 This page is generated from the same file as the repository's `README.md`, so the two always match.
@@ -15,7 +12,7 @@ This page is generated from the same file as the repository's `README.md`, so th
 |---|---|
 | **Severe / Winter / Hydro / Discussions** | The original dashboard: SPC mesoanalysis images, outlooks, watches/warnings and discussions for the selected sector and WFO. Unchanged. |
 | **Soundings** | Observed (RAOB), radar-derived (VAD) and model soundings and hodographs for any point and time, an SPC-style parameter panel, and the **office mesoanalysis checklist** filled in automatically. Works for live data and past cases. |
-| **Radar** | A GR2-style NEXRAD Level II viewer: live, archive, notable events or your own files; every tilt; reflectivity, velocity, SRV, spectrum width, dual-pol (ZDR, CC, KDP, PHIDP), rotation, composite reflectivity, echo tops and VIL. Hazard Services–style warning practice is next. |
+| **Radar** | A full-screen GR2/AWIPS-style NEXRAD Level II workspace: live, archive, notable events or your own files; every tilt; clickable radar sites, basemaps, towns, interstates, live and archived warnings/watches, GLM lightning and colour tables; reflectivity, velocity, SRV, spectrum width, dual-pol (ZDR, CC, KDP, PHIDP), rotation, composite reflectivity, echo tops and VIL. Hazard Services–style warning practice is next. |
 | **Contour Model** | Gridded severe-weather probabilities (any severe, tornado, hail, wind) with SPC-style intensity (CIG) hatching, plus a flash-flood score, from the latest **RAP, HRRR and RRFS** (every hour) and **ECMWF (Euro) and REFS** (every 6 hours). The **last 24 RAP runs** can be looked back at. It also has saved **past cases** (including hindcasts of older events) with storm reports, SPC's outlook, radar, and a **Scorecard** that verifies the model against SPC every day. |
 | **About** | This document. |
 
@@ -33,6 +30,9 @@ Everything runs in the browser, so nothing needs to be installed. A GitHub Actio
 | Unidata NEXRAD Level 3 on AWS (`unidata-nexrad-level3`, NVW product) | VAD wind profiles → VAD hodographs | Years |
 | NOAA RAP on AWS (`noaa-rap-pds`), NOMADS, and NCEI (`model-rap130`, `model-rap130-old`) | Contour model input: 13 km RAP, grid 130 | NCEI: back to 2020 and earlier |
 | NEXRAD Level II on AWS (`unidata-nexrad-level2`, real time `unidata-nexrad-level2-chunks`) | Radar tab | 1991 on; chunks 24 h |
+| IEM storm-based warnings (`/geojson/sbw.geojson?ts=`), SPC watches (`/json/spcwatch.py?ts=`), special weather statements (`/geojson/sps.py?valid=`) | Radar tab warning, watch and SPS polygons, live or at each frame's time | Polygon warnings since Oct 2007 |
+| SSEC RealEarth tiles (GOES GLM flash extent density) | Radar tab lightning | A few days |
+| CARTO basemaps (OpenStreetMap data) and Esri World Imagery / Shaded Relief / Topo / Transportation tiles | Radar tab basemaps, town labels, interstates | — |
 | NOAA HRRR on AWS (`noaa-hrrr-bdp-pds`), NOMADS | Contour model: HRRR 3 km (pressure-level + surface files) | Live (AWS keeps years) |
 | NOAA RRFS / REFS on AWS (`noaa-rrfs-ops-pds`), NOMADS (`com/rrfs/prod`) | Contour model: RRFS 3 km deterministic; REFS = RRFS ensemble members (operational since Nov 2026) | Live |
 | ECMWF open data, IFS 0.25° (`data.ecmwf.int/forecasts`, AWS mirror `ecmwf-forecasts`) | Contour model: Euro, 3-hourly, 13 pressure levels. © ECMWF, licensed under CC BY 4.0 | Live (a few days) |
@@ -136,25 +136,37 @@ As a check, the mean streamwise vorticity times the storm-relative inflow speed 
 ---
 
 ## 3B. Radar (NEXRAD Level II)
-A GR2-style single-site radar viewer that runs entirely in the browser. It is the first step toward Hazard Services–style warning practice (next).
+A GR2/AWIPS-style radar workspace that runs entirely in the browser. Clicking **Radar** fills the whole window with the map, with controls around the edges: data source and loop along the top, products and tilts on the left, map layers, colour tables and warning details on the right, and the cursor readout and colour scale along the bottom. **◀ Dashboard** (or Esc) goes back. It is the first step toward Hazard Services–style warning practice (next).
 
-- **Data**: NEXRAD Level II from the NSF Unidata / NOAA archive on AWS: `unidata-nexrad-level2` for completed volumes (back to the 1990s), `unidata-nexrad-level2-chunks` for the real-time feed (each volume arrives in chunks while it is scanned; the chunk feed keeps 24 h). **Live** shows the newest archived volumes plus the volume in progress, refreshed every 30 s. **Archive** loads any date/time; **Events** jumps to notable tornado cases; **File** (or drag and drop) opens Level II files from your computer, which also works if the AWS buckets ever refuse requests from the page.
+- **Data**: NEXRAD Level II from the NSF Unidata / NOAA archive on AWS: `unidata-nexrad-level2` for completed volumes (back to the 1990s), `unidata-nexrad-level2-chunks` for the real-time feed (each volume arrives in chunks while it is scanned; the chunk feed keeps 24 h). **Live** shows the newest archived volumes plus the volume in progress, refreshed every 30 s, with the scan age in the top bar (orange when older than 15 min). **Archive** loads any date/time; **Events** jumps to notable tornado cases; **File** (or drag and drop) opens Level II files from your computer, which also works if the AWS buckets ever refuse requests from the page.
+- **Changing radars**: pick a site from the list, or click any radar square on the map. In Live mode the new site loads live; in Archive and Events it loads the same time from the new radar, keeping your map view.
 - **Decoding**: done in a Web Worker by `radar_core.js`. It handles bzip2-compressed Archive II records, message 31 (2008 on, dual-pol) and legacy message 1 (the 1990s–2008 format), and was checked gate for gate against MetPy's Level II reader on five sample files (1999, 2013, 2015, 2017 and 2020; mean values agree exactly). Values stay as the radar's 8/16-bit words until shown, so about 8 volumes fit in memory for looping.
-- **Tilts**: every elevation in the volume, with split cuts (surveillance + Doppler at the same angle) shown as one tilt and SAILS/MESO-SAILS repeats as extra entries (marked ²).
+- **Tilts**: every elevation in the volume, with split cuts (surveillance + Doppler at the same angle) shown as one tilt and SAILS/MESO-SAILS repeats as extra entries.
 - **Base products**: reflectivity, velocity, spectrum width, ZDR, CC, PHIDP. Dual-pol fields are hidden where reflectivity < 5 dBZ (*Clean dual-pol*). Range-folded gates are purple.
 - **Derived products** (computed in the browser):
-  - **SRV**: velocity minus the storm motion's component along each radial (set the motion in the toolbar, direction it comes from).
+  - **SRV**: velocity minus the storm motion's component along each radial (set the motion on the right, direction it comes from).
   - **KDP**: from PHIDP in echo with CC ≥ 0.9 and REF ≥ 10 dBZ; PHIDP unwrapped across 360°, 5-gate median, least-squares slope over ±1.1 km, halved; −2 to 10 °/km.
   - **Rotation**: azimuthal shear, the velocity difference across ~2° of azimuth divided by the arc length, in echo ≥ 20 dBZ beyond 5 km, 3×5 median filtered. Differences are wrapped into ±Nyquist, so aliasing doesn't break it. A simple stand-in for MRMS's LLSD shear (shown as ×10⁻³ s⁻¹). Ground clutter near the radar can show up.
   - **Composite reflectivity, echo tops (18 dBZ), VIL**: from all tilts on the lowest tilt's grid with the 4/3-earth beam height; VIL = Σ 3.44×10⁻⁶ Z^(4/7) Δh with Z capped at 56 dBZ; tops and VIL within 230 km.
   - **Dealiasing** (option, experimental): each radial is unfolded against the previous radial and the gates inside it, starting from the smoothest radial, then gates that disagree with their neighbourhood by more than the Nyquist interval are refolded. It recovers most folded areas but can over-unfold next to very strong couplets, so raw velocity is the default.
-- **Map**: azimuthal-equidistant about the radar (range and azimuth are exact), US county and state lines (US Census via the `us-atlas` package), range rings every 50 km labelled in nautical miles. Readout: value, lat/lon, range (nm) and azimuth, and beam height above radar level.
-- **Keys**: ← → frames, ↑ ↓ tilts, space loop, 1–9 products (REF, VEL, SRV, SW, ZDR, CC, KDP, PHI, ROT).
+- **Map**: Web Mercator, like other web maps, so standard map tiles line up. The radar's polar data are reprojected on the graphics card pixel by pixel (great-circle range and azimuth from the radar), so range and azimuth stay exact. Drag to pan, scroll to zoom.
+  - **Basemaps**: Dark, Light, Streets (CARTO, from OpenStreetMap), Satellite, Terrain (shaded relief) and Topographic (Esri), or plain black. Radar opacity is adjustable.
+  - **Cities & towns**: CARTO place labels drawn above the radar (more towns appear as you zoom in). **Interstates & roads**: Esri's transportation layer.
+  - **Counties and states**: US Census lines via the `us-atlas` package (counties appear once zoomed in). **Range rings** every 25 nm.
+  - **Radar sites**: every NEXRAD, clickable (above).
+- **Warnings and watches** (Iowa Environmental Mesonet), each with its own switch:
+  - **Warnings**: storm-based polygons for tornado (red), severe thunderstorm (yellow), extreme wind (magenta), flash flood (green), special marine (orange), snow squall and dust storm warnings. Emergencies, PDS and catastrophic/destructive tags get a heavier outline.
+  - **Watches**: SPC tornado (yellow, dashed) and severe thunderstorm (pink, dashed) watches. **Special weather statements** with polygons are optional.
+  - In **Live** they refresh every 30 s. In **Archive, Events and File** the warnings in force at each frame's time are shown, so they step with the loop. Polygon warnings began in October 2007, so older events show watches only.
+  - Click a polygon for its type, office and number, valid times, impact tags (tornado observed/radar indicated, damage threat, hail size, wind) and a link to the full text. **Active in view** on the right lists everything on screen; click one to zoom to it.
+- **Lightning**: GOES GLM flash extent density tiles from SSEC RealEarth, shown above the radar. The tiles are only kept for a few days, so lightning works in Live mode and recent archive times; for older events the panel says so.
+- **Colour tables**: reflectivity (also used for composite) has NWS standard, AWIPS classic (stepped), smooth spectrum, storm-structure and grayscale-with-cores tables; velocity (also SRV) has classic and high-contrast. **Import .pal** loads a GRLevelX-style palette file (`Color:`, `Color4:`, `SolidColor:` lines; `Product:` and `Units:` are read, and velocity tables in mph or m/s are converted to knots). Imported tables and your choices are remembered in this browser, as are the map layers and site.
+- **Keys**: ← → frames, ↑ ↓ tilts, space loop, 1–9 products (REF, VEL, SRV, SW, ZDR, CC, KDP, PHI, ROT), Esc back to the dashboard. Readout: value, lat/lon, range (nm) and azimuth from the radar, and beam height above radar level.
 
 ## 4. Contour Model
 
 ### 4.1 Pipeline (GitHub Actions)
-**Hourly at :50** (`contour-model.yml`): the RAP, HRRR and RRFS run side by side, each in its own job. **Every 2 hours** (`contour-6h.yml`): if a new ECMWF or REFS cycle (00/06/12/18Z) is out, it is run. Every model run is kept for 2 days as a GitHub Actions artifact (`contour-<model>-<cycle>`). The hourly site job then publishes the newest run of each model plus the 23 RAP runs before the newest one (`collect_runs.py`), so no model output is committed to the repository.
+**Hourly at about :50** (`contour-model.yml`; each run starts the next one, because GitHub's own schedule fires unreliably): the RAP, HRRR and RRFS run side by side, each in its own job. **About every 2 hours** (`contour-6h.yml`, chained the same way): if a new ECMWF or REFS cycle (00/06/12/18Z) is out, it is run. Every model run is kept for 2 days as a GitHub Actions artifact (`contour-<model>-<cycle>`). The hourly site job then publishes the newest run of each model plus the 23 RAP runs before the newest one (`collect_runs.py`), so no model output is committed to the repository.
 
 1. **Download**: `rap_fetch.py` (RAP) and `model_fetch.py` (other models) download only the needed fields, using each file's `.idx` (NCEP) or `.index` (ECMWF) inventory and HTTP byte ranges, from AWS first and NOMADS second. NOMADS requests are throttled to stay under its limit. Past cases use NCEI's RAP archive.
 2. **`build_profiles.py`**: regrids the model (Lambert conformal for RAP/HRRR/RRFS, lat/lon for ECMWF) to a 0.125° lat/lon grid over 102–72°W, 28–46°N (145 × 241 = 34,945 points). It writes, for every point:
@@ -385,6 +397,7 @@ That makes them **hindcasts**: the environment the atmosphere actually had, with
   - **Contour Model**: map layers reordered so the county and state lines sit on top of the fills; CIG1–3 intensity hatching on the model's period maps and on SPC's outlook (SIGN before March 2026).
   - **Events**: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.
 - **Dec 14 2026**: **Radar** tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.
+- **Dec 14 2026 (V5.6)**: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.
 - **Dec 13 2026 (evening)**:
   - **Contour Model**: HRRR and RRFS hourly, Euro and REFS every 6 hours (Run menu → *Latest runs*); the last 24 RAP runs can be looked back at (*Earlier RAP runs*). Runs are kept as workflow artifacts, not committed.
   - **"If storms form"** now assumes scattered storms (15% coverage) instead of storms everywhere, and has 4-hour and whole-period maps.
