@@ -12,7 +12,8 @@ This page is generated from the same file as the repository's `README.md`, so th
 |---|---|
 | **Severe / Winter / Hydro / Discussions** | The original dashboard: SPC mesoanalysis images, outlooks, watches/warnings and discussions for the selected sector and WFO. Unchanged. |
 | **Soundings** | Observed (RAOB), radar-derived (VAD) and model soundings and hodographs for any point and time, an SPC-style parameter panel, and the **office mesoanalysis checklist** filled in automatically. Works for live data and past cases. |
-| **Radar** | A full-screen GR2/AWIPS-style NEXRAD Level II workspace: live, archive, notable events or your own files; every tilt; clickable radar sites, basemaps, towns, interstates, live and archived warnings/watches, GLM lightning and colour tables; reflectivity, velocity, SRV, spectrum width, dual-pol (ZDR, CC, KDP, PHIDP), rotation, composite reflectivity, echo tops and VIL. Hazard Services–style warning practice is next. |
+| **Radar** | A full-screen GR2/AWIPS-style NEXRAD Level II workspace: live, archive, notable events or your own files; every tilt; clickable radar sites, basemaps, towns, interstates, live and archived warnings/watches, GLM lightning and colour tables; reflectivity, velocity, SRV, spectrum width, dual-pol (ZDR, CC, KDP, PHIDP), rotation, composite reflectivity, echo tops and VIL. |
+| **Hazard Services (in the Radar tab)** | Warning practice laid out like AWIPS HS-Convective: Console, Storm Track Tool with Drag Me To Storm, Hazard Information Dialog, Product Editor with real-format TOR/SVR/SVS (NEW, CON, CAN, EXP, COR), displaced real time on past cases or live data, and a scorecard against storm reports and the real warnings. Practice only; nothing is sent. |
 | **Contour Model** | Gridded severe-weather probabilities (any severe, tornado, hail, wind) with SPC-style intensity (CIG) hatching, plus a flash-flood score, from the latest **RAP, HRRR and RRFS** (every hour) and **ECMWF (Euro) and REFS** (every 6 hours). The **last 24 RAP runs** can be looked back at. It also has saved **past cases** (including hindcasts of older events) with storm reports, SPC's outlook, radar, and a **Scorecard** that verifies the model against SPC every day. |
 | **About** | This document. |
 
@@ -32,6 +33,9 @@ Everything runs in the browser, so nothing needs to be installed. A GitHub Actio
 | NEXRAD Level II on AWS (`unidata-nexrad-level2`, real time `unidata-nexrad-level2-chunks`) | Radar tab | 1991 on; chunks 24 h |
 | IEM storm-based warnings (`/geojson/sbw.geojson?ts=`), SPC watches (`/json/spcwatch.py?ts=`), special weather statements (`/geojson/sps.py?valid=`) | Radar tab warning, watch and SPS polygons, live or at each frame's time | Polygon warnings since Oct 2007 |
 | SSEC RealEarth tiles (GOES GLM flash extent density) | Radar tab lightning | A few days |
+| IEM county lists by office (`/api/1/nws/ugcs.json?wfo=`), warnings issued in a window (`/api/1/vtec/sbw_interval.geojson`), product text (`/api/1/nwstext/`), storm reports (`/geojson/lsr.geojson`) | Hazard Services: the office's counties, the scorecard and the real products | Polygon warnings since 2007 |
+| NWS API (`api.weather.gov/points`, `/offices`) | Hazard Services: the radar's forecast office, its name and time zone | Current |
+| GeoNames populated places (via the `cities.json` package, CC BY 4.0), US places only → `places_us.json` | Hazard Services: "located near…", locations impacted and pathcast towns | — |
 | Esri tiles (Dark/Light Gray Canvas + reference labels, Street, Imagery, Shaded Relief, Topo, Transportation); optional CARTO basemaps with a key | Radar tab basemaps, town labels, interstates | — |
 | NOAA HRRR on AWS (`noaa-hrrr-bdp-pds`), NOMADS | Contour model: HRRR 3 km (pressure-level + surface files) | Live (AWS keeps years) |
 | NOAA RRFS / REFS on AWS (`noaa-rrfs-ops-pds`), NOMADS (`com/rrfs/prod`) | Contour model: RRFS 3 km deterministic; REFS = RRFS ensemble members (operational since Nov 2026) | Live |
@@ -162,6 +166,44 @@ A GR2/AWIPS-style radar workspace that runs entirely in the browser. Clicking **
 - **Lightning**: GOES GLM flash extent density tiles from SSEC RealEarth, shown above the radar. The tiles are only kept for a few days, so lightning works in Live mode and recent archive times; for older events the panel says so.
 - **Colour tables**: reflectivity (also used for composite) has NWS standard, AWIPS classic (stepped), smooth spectrum, storm-structure and grayscale-with-cores tables; velocity (also SRV) has classic and high-contrast. **Import .pal** loads a GRLevelX-style palette file (`Color:`, `Color4:`, `SolidColor:` lines; `Product:` and `Units:` are read, and velocity tables in mph or m/s are converted to knots). Imported tables and your choices are remembered in this browser, as are the map layers and site.
 - **Keys**: ← → frames, ↑ ↓ tilts, space loop, 1–9 products (REF, VEL, SRV, SW, ZDR, CC, KDP, PHI, ROT), Esc back to the dashboard. Readout: value, lat/lon, range (nm) and azimuth from the radar, and beam height above radar level.
+
+- **DRT (displaced real time)**: in Archive or Events, **DRT ▶** plays the case forward like live data from the newest loaded scan, at ×1, ×2 or ×4, with Pause. Each volume appears 1 minute after it started (about when its lowest tilts would arrive in real time). Changing radar during DRT keeps the clock. The top bar shows the DRT clock.
+
+## 3C. Hazard Services (warning practice)
+Press **Hazard Services** in the radar's top bar. It is laid out like AWIPS HS-Convective: the **Console** docks under the map, the **Hazard Information Dialog (HID)** opens on the right (the map controls move to the *Map & Display* tab), and the **Product Editor** opens over the map. The light-gray widgets copy CAVE's look. Everything is practice: products are only shown and saved in your browser session, never sent, and ETNs are practice numbers.
+
+**Clock.** In **Live** mode the clock is real time. For a past case, load it under Events or Archive and press **DRT ▶**; the Console clock shows `DRT` and new scans arrive as time passes. Without DRT the clock is stopped at the newest scan.
+
+**Office.** The office comes from the radar's location (NWS API), with its name, time zone and WMO header region. Its counties come from IEM, and the office boundary is drawn dashed on the map. Change it under **Setup**, along with your signature, default durations (TOR 30, SVR 45 min), clipping to the office's counties, and the outline. **Hide real XXX warnings** (on by default) hides the real warnings from your practice office on the map so they don't give the answer away.
+
+**Workflow (as in HS-Convective).**
+1. **Storm Track** (Console) opens the Storm Track Tool dialog: pick **TO.W** or **SV.W** and **One Storm** or **Line of Storms**. A pending hazard appears with its **Drag Me To Storm** dot at the map centre, using the radar's storm motion as a first guess.
+2. Drag the dot onto the storm (for a line, drag each end, or the middle square to move the whole line) on the newest frame. Step back 2-4 frames (← key) and drag it onto the storm there: the motion comes from those positions, and the track is anchored at the newest one. Past positions show as circles at each loaded frame, and future positions are marked every 15 minutes in local time.
+3. The first-guess polygon is a WarnGen-style swath from just behind the storm to its position at the end time, widening downstream. It is clipped to the office's counties (raster clip, simplified to at most 20 vertices; slivers under ~4 km² dropped). Edit it by dragging vertices; double-click an edge to add a vertex; right-click a vertex to remove it; Shift-drag to move the whole polygon. **Reset Shape** goes back to the swath. Unedited pending polygons follow the storm as the clock runs.
+4. Fill in the HID: duration; **Source** above **IBW Tags**. For TOR: tornado radar indicated or observed (set by the source), damage threat considerable or catastrophic (Tornado Emergency, with a location), and max hail. For SVR: max wind and hail, tornado possible, and the damage threat (considerable at 70 mph / 1.75", destructive at 80 mph / 2.75", which also requests EAS activation). Also optional report text, a locations-impacted list or pathcast, and calls to action.
+5. **Preview** or **Issue** opens the Product Editor with the product text. It is editable, and framed text `|* *|` must be removed before issuing. **Issue (n)** issues every tab; multi-select rows (Ctrl-click) to issue several at once.
+6. **Follow-ups**: click the warning in the Console or on the map. **Preview Update (CON)** writes a Severe Weather Statement. Polygons can only shrink inside the original warning, and counties that drop out get a CAN segment first. **End This** → choose the ending statement → **CAN**. In the last 5 minutes the status is **ENDING** and **EXP** is the default; within 10 minutes after the end it is **ELAPSING**. **Correct This** re-issues the last product as COR (CCA, ...CORRECTED). Right-click a row or polygon for the Console menu: Preview, Propose, Issue, Delete, End This, Revert This, Correct This, View Products.
+
+**Statuses**: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED, as in HS. Console columns: Event ID, Hazard Type, Status, last VTEC action, Start, End, Issue Time, Time Left, IBW tags, county count, and a timeline (30 min back to 90 min ahead, with a now line). Colours: TOR red, SVR yellow; thicker outlines for considerable, magenta (TOR) or orange (SVR) for catastrophic/destructive; pending dashed.
+
+**Product text** follows the current mixed-case WarnGen/HS templates:
+- WMO header (WFUS/WUUS/WWUS + region digit), UGC line, VTEC, BULLETIN line.
+- The area list with county portions ("Northern Clay County in southeastern Kentucky").
+- The At... sentence with the storm placed "over/near" a town or "N miles DIR of" it.
+- HAZARD/SOURCE/IMPACT, locations impacted or pathcast, PRECAUTIONARY/PREPAREDNESS ACTIONS.
+- LAT...LON, TIME...MOT...LOC and the IBW tag lines.
+
+County portions and the "southeastern Kentucky" area names are worked out from geometry, so they can differ slightly from an office's own tables. The town list is GeoNames places (about 17,000 in the US, including many small towns, but not every unincorporated community).
+
+**Scorecard** (**Score**): for the session window it loads IEM storm reports in the office's area (tornado, hail ≥ 1", wind ≥ 58 mph or damage) and the real warnings the office issued. Your warnings and the real ones are scored the same way:
+- Warning counts and verified warnings: a TOR needs a tornado report, an SVR any severe report, inside the polygon while it was in effect.
+- Probability of detection: reports inside a warning; tornado reports must be inside a TOR.
+- False alarm ratio, CSI and mean lead time.
+- Warned area.
+
+It also lists each of your warnings with any overlapping real warning and how many minutes earlier or later it came, the real warnings with their tags and full text (IEM archive), and every report. Reports and real polygons can be shown on the map. Reports are often filed late, so live sessions score better after a few hours.
+
+**Not included (yet)**: special marine and extreme wind warnings, special weather statements, watches, partial-county alerting, cross sections.
 
 ## 4. Contour Model
 
@@ -349,6 +391,8 @@ That makes them **hindcasts**: the environment the atmosphere actually had, with
 | `model/presets.json` | Notable events and calibration days. |
 | `model/rap_fetch.py`, `build_profiles.py` | Download and regrid RAP (and the older RUC/NARR GRIB1 analyses). |
 | `radar_core.js`, `radar_ui.js`, `radar_parts.html` | Radar tab: Level II decoding and derived products (also used by the Web Worker), viewer and controls. |
+| `hs_core.js`, `hs_ui.js` | Hazard Services practice: track and polygon geometry, county clipping, product text; Console, HID, Product Editor, scorecard. |
+| `places_us.json` | US town list for warning text (GeoNames, CC BY 4.0). Must sit next to `index.html`. |
 | `model/model_fetch.py` | Downloads HRRR, RRFS, REFS members and ECMWF open data (byte ranges from the inventories). |
 | `model/run_live.sh`, `gz_run.sh` | One live run of one model (what the workflows call); compress a run. |
 | `model/ens_combine.py` | Combines the REFS member runs into the ensemble run. |
@@ -398,6 +442,7 @@ That makes them **hindcasts**: the environment the atmosphere actually had, with
   - **Events**: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.
 - **Dec 14 2026**: **Radar** tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.
 - **Dec 14 2026 (V5.6)**: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.
+- **Dec 14 2026 (V5.7)**: **Hazard Services** warning practice in the Radar tab (Console, Storm Track Tool, HID, Product Editor, TOR/SVR/SVS NEW-CON-CAN-EXP-COR text, office clipping, scorecard against storm reports and the real warnings) and **DRT** playback of past cases.
 - **Dec 14 2026 (V5.6.1)**: Radar basemaps and town labels switched to keyless Esri tiles after CARTO began watermarking keyless tiles ("API key required"); CARTO styles remain available with an optional key.
 - **Dec 13 2026 (evening)**:
   - **Contour Model**: HRRR and RRFS hourly, Euro and REFS every 6 hours (Run menu → *Latest runs*); the last 24 RAP runs can be looked back at (*Earlier RAP runs*). Runs are kept as workflow artifacts, not committed.

@@ -461,11 +461,15 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 body.rd-full { overflow: hidden; }
 body.rd-full > *:not(#radarHost) { }
 #radarView { position: fixed; inset: 0; z-index: 900; background: #0c1118; color: #d8e0e8; font: 12.5px system-ui, sans-serif;
-  display: grid; grid-template-columns: 132px 1fr 236px; grid-template-rows: 38px 1fr 30px;
-  grid-template-areas: "top top top" "left map right" "bot bot bot"; }
+  display: grid; grid-template-columns: 132px minmax(0, 1fr) 236px; grid-template-rows: 38px minmax(0, 1fr) auto 30px;
+  grid-template-areas: "top top top" "left map right" "left con right" "bot bot bot"; }
+#radarView.hs-wide { grid-template-columns: 132px minmax(0, 1fr) 372px; }
 #radarView select, #radarView input[type=date], #radarView input[type=time], #radarView input[type=number] { background: #1a2330; color: #e6edf4; border: 1px solid #344356; border-radius: 4px; padding: 2px 4px; font-size: 12px; }
 #radarView label { display: flex; align-items: center; gap: 5px; margin: 3px 0; }
-.rd-top { grid-area: top; display: flex; align-items: center; gap: 9px; padding: 0 8px; background: #121a24; border-bottom: 1px solid #263243; flex-wrap: nowrap; overflow: hidden; }
+.rd-top { grid-area: top; display: flex; align-items: center; gap: 8px; padding: 0 8px; background: #121a24; border-bottom: 1px solid #263243; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+#rdEvent { max-width: 230px; }
+.rd-top > * { flex: none; }
+.rd-top .rd-status { flex: 1 1 auto; min-width: 60px; }
 .rd-top label { margin: 0; white-space: nowrap; }
 .rd-back { background: #24344a; color: #fff; border: 1px solid #3a5272; border-radius: 4px; padding: 4px 9px; cursor: pointer; font-weight: 600; }
 .rd-brand { font-weight: 800; letter-spacing: .08em; color: #8fb7e6; }
@@ -475,11 +479,11 @@ body.rd-full > *:not(#radarHost) { }
 .rd-seg button:last-child { border-right: 0; }
 .rd-seg button.on { background: #2f6fb3; color: #fff; }
 .rd-sub { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-#rdFrame { width: 130px; }
+#rdFrame { width: 100px; }
 .rd-clock { font: 600 12.5px ui-monospace, monospace; color: #9fe39b; white-space: nowrap; }
 .rd-status { color: #9fb0c3; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
 .rd-status.err { color: #ff8a80; }
-.rd-left, .rd-right { background: #111821; overflow-y: auto; padding: 6px 7px; }
+.rd-left, .rd-right { background: #111821; overflow-y: auto; padding: 6px 7px; min-height: 0; }
 .rd-left { grid-area: left; border-right: 1px solid #263243; }
 .rd-right { grid-area: right; border-left: 1px solid #263243; }
 .rd-h { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #7f93aa; margin: 8px 0 4px; }
@@ -517,7 +521,89 @@ body.rd-full > *:not(#radarHost) { }
 .rd-lg-bar { height: 9px; border-radius: 2px; }
 .rd-lg-ticks { position: relative; height: 12px; color: #c5d0db; }
 .rd-lg-ticks span { position: absolute; transform: translateX(-50%); }
-@media (max-width: 1000px) { #radarView { grid-template-columns: 104px 1fr; grid-template-areas: "top top" "left map" "bot bot"; } .rd-right { display: none; } }
+@media (max-width: 1000px) { #radarView, #radarView.hs-wide { grid-template-columns: 104px 1fr; grid-template-areas: "top top" "left map" "left con" "bot bot"; } .rd-right { display: none; } }
+
+/* ---------- Hazard Services (AWIPS CAVE-style light widgets over the dark display) ---------- */
+.rd-hs { background: #3b2f12 !important; border-color: #a5802c !important; color: #ffd78a !important; font-weight: 700; }
+.rd-hs.on { background: #a5802c !important; color: #111 !important; }
+.rd-btn.on { background: #2f6fb3; border-color: #4d8fd6; }
+.hs-console { grid-area: con; display: none; height: 230px; min-width: 0; overflow: hidden; min-height: 90px; background: #d6d6d6; color: #111; font: 12px "DejaVu Sans", "Segoe UI", Arial, sans-serif; border-top: 1px solid #6b6b6b; position: relative; }
+#radarView.hs-on .hs-console { display: flex; flex-direction: column; }
+.hs-grip { position: absolute; left: 0; right: 0; top: -4px; height: 8px; cursor: ns-resize; z-index: 3; }
+.hs-tb { display: flex; align-items: center; gap: 6px; padding: 3px 6px; background: linear-gradient(#ececec, #cfcfcf); border-bottom: 1px solid #9a9a9a; white-space: nowrap; }
+.hs-title { font-weight: 700; color: #1d3557; }
+.hs-pract { background: #c62828; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px; letter-spacing: .05em; }
+.hs-tool, .hs-btn { background: linear-gradient(#fafafa, #dcdcdc); border: 1px solid #8a8a8a; border-radius: 3px; padding: 3px 9px; font: inherit; color: #111; cursor: pointer; }
+.hs-tool:hover, .hs-btn:hover { background: linear-gradient(#fff, #e8eef6); border-color: #5b84b8; }
+.hs-btn:disabled { color: #999; cursor: default; }
+.hs-pri { border-color: #2c5d99; background: linear-gradient(#e9f1fb, #bfd4ef); font-weight: 700; }
+.hs-chk { display: inline-flex; align-items: center; gap: 4px; }
+.hs-sp { flex: 1; }
+.hs-msg { color: #1d3557; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+.hs-msg.err { color: #b71c1c; font-weight: 600; }
+.hs-clock { font: 600 12px "DejaVu Sans Mono", ui-monospace, monospace; background: #111; color: #7cfc7c; padding: 2px 7px; border-radius: 3px; }
+.hs-clock.stopped { color: #ffb74d; }
+.hs-tablewrap { flex: 1; overflow: auto; background: #fff; }
+.hs-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.hs-table th { position: sticky; top: 0; background: linear-gradient(#f4f4f4, #dadada); border: 1px solid #a8a8a8; padding: 3px 6px; text-align: left; font-weight: 600; white-space: nowrap; z-index: 1; }
+.hs-table td { border: 1px solid #d0d0d0; padding: 2px 6px; white-space: nowrap; }
+.hs-table tr { cursor: default; }
+.hs-table tr.sel td { background: #3875d7; color: #fff; }
+.hs-table tr.st-pending td, .hs-table tr.st-proposed td { font-style: italic; }
+.hs-table tr.st-ending:not(.sel) td.hs-st, .hs-table tr.st-elapsing:not(.sel) td.hs-st { color: #c25e00; font-weight: 700; }
+.hs-table tr.st-ended:not(.sel) td { color: #888; }
+.hs-table .hs-empty { color: #555; padding: 10px; }
+.hs-sw { display: inline-block; width: 10px; height: 10px; border: 1px solid #333; margin-right: 5px; vertical-align: -1px; }
+.hs-tl-h { width: 26%; }
+.hs-tl { position: relative; padding: 0 !important; height: 18px; background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #e3e3e3 calc(25% - 1px) 25%); }
+.hs-tlbar { position: absolute; top: 4px; height: 10px; border: 1px solid #333; border-radius: 2px; }
+.hs-tlnow { position: absolute; top: 0; bottom: 0; width: 2px; background: #0d47a1; }
+.hs-rtabs { display: flex; gap: 2px; margin: -6px -7px 6px; background: #c9c9c9; padding: 4px 4px 0; }
+.hs-rtabs button { flex: 1; background: #b9b9b9; color: #222; border: 1px solid #8f8f8f; border-bottom: 0; border-radius: 4px 4px 0 0; padding: 4px 4px; font: 600 11.5px system-ui; cursor: pointer; }
+.hs-rtabs button.on { background: #e4e4e4; }
+#radarView.hs-on .rd-right { background: #e4e4e4; color: #111; }
+#radarView.hs-on .rd-right #rdPaneMap { background: #111821; color: #d8e0e8; margin: -6px -7px; padding: 6px 7px; min-height: 100%; }
+.hs-hid { font: 12px "DejaVu Sans", "Segoe UI", Arial, sans-serif; color: #111; }
+.hs-hid input, .hs-hid select { background: #fff !important; color: #111 !important; border: 1px solid #8a8a8a !important; border-radius: 2px; font: inherit; padding: 1px 3px; }
+.hs-hid label { margin: 2px 0 !important; }
+.hs-hid-empty { color: #444; padding: 10px 4px; line-height: 1.45; }
+.hs-hid-head { border-left: 6px solid #888; padding: 4px 8px; background: #fff; border-radius: 2px; margin-bottom: 6px; line-height: 1.4; }
+.hs-hid-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 4px; }
+.hs-hid-tabs button { background: #d0d0d0; border: 1px solid #999; border-bottom: 3px solid #999; padding: 2px 6px; font-size: 11px; cursor: pointer; }
+.hs-hid-tabs button.on { background: #fff; font-weight: 700; }
+.hs-grp { border: 1px solid #9e9e9e; border-radius: 3px; margin: 0 0 7px; padding: 4px 7px 6px; background: #ececec; }
+.hs-grp legend { font-weight: 700; color: #1d3557; padding: 0 4px; font-size: 11.5px; }
+.hs-sub { font-weight: 700; font-size: 11px; color: #333; margin: 6px 0 2px; border-bottom: 1px solid #c4c4c4; }
+.hs-row { display: flex !important; align-items: center; gap: 5px; flex-wrap: wrap; white-space: normal !important; }
+.hs-radio { display: flex !important; align-items: flex-start; gap: 5px; white-space: normal !important; line-height: 1.3; }
+.hs-dim { color: #666; font-size: 11px; }
+.hs-note { color: #333; font-size: 11.5px; line-height: 1.4; margin-top: 4px; }
+.hs-hid-btns { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; position: sticky; bottom: -6px; background: #e4e4e4; padding: 5px 0; border-top: 1px solid #bbb; }
+.hs-st { font-weight: 700; }
+.hs-dlg { background: #e8e8e8; color: #111; border: 1px solid #555; border-radius: 4px; box-shadow: 0 8px 30px rgba(0,0,0,.55); font: 12.5px "DejaVu Sans", "Segoe UI", Arial, sans-serif; }
+.hs-dlg-h { background: linear-gradient(#55708f, #3b546f); color: #fff; padding: 5px 10px; font-weight: 700; border-radius: 3px 3px 0 0; display: flex; align-items: center; gap: 8px; }
+.hs-dlg-b { padding: 9px 11px; }
+.hs-dlg-b label { display: block; margin: 3px 0; }
+.hs-dlg-b input:not([type=checkbox]):not([type=radio]) { background: #fff; color: #111; border: 1px solid #888; padding: 2px 4px; font: inherit; }
+.hs-dlg-f { display: flex; justify-content: flex-end; align-items: center; gap: 6px; padding: 7px 10px; border-top: 1px solid #bdbdbd; }
+#hsSTTDlg { position: absolute; z-index: 950; left: 150px; top: 54px; width: 300px; }
+#hsSTTDlg .hs-grp { background: #f1f1f1; }
+.hs-grp-t { font-weight: 700; color: #1d3557; margin-bottom: 3px; }
+.hs-modal { position: absolute; inset: 0; z-index: 960; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; }
+.hs-modal[style*="none"] { display: none !important; }
+.hs-pe { width: min(820px, 94vw); display: flex; flex-direction: column; }
+.hs-pe-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 6px 8px 0; background: #d4d4d4; }
+.hs-pe-tabs button { background: #c2c2c2; border: 1px solid #8f8f8f; border-bottom: 0; border-radius: 3px 3px 0 0; padding: 3px 9px; font: 600 11.5px "DejaVu Sans Mono", monospace; cursor: pointer; }
+.hs-pe-tabs button.on { background: #fff; }
+.hs-pe textarea { height: 58vh; margin: 0 8px; background: #fff; color: #000; border: 1px solid #8f8f8f; font: 12.5px/1.32 "DejaVu Sans Mono", "Courier New", monospace; padding: 6px 8px; resize: vertical; white-space: pre; }
+.hs-pe-warn { color: #b71c1c; font-weight: 600; padding: 4px 10px 0; min-height: 1em; }
+.hs-menu { position: absolute; z-index: 970; background: #f2f2f2; color: #111; border: 1px solid #666; box-shadow: 0 6px 18px rgba(0,0,0,.45); font: 12.5px "DejaVu Sans", Arial, sans-serif; min-width: 210px; }
+.hs-menu div { padding: 5px 14px; cursor: default; }
+.hs-menu div:hover { background: #3875d7; color: #fff; }
+.hs-score { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 12px; background: #fff; }
+.hs-score th, .hs-score td { border: 1px solid #bdbdbd; padding: 3px 7px; text-align: left; vertical-align: top; }
+.hs-score th { background: #dcdcdc; }
+#hsScoreBody h4 { margin: 10px 0 2px; color: #1d3557; }
 </style>
 </head>
 <body class="severe-mode">
@@ -529,7 +615,7 @@ body.rd-full > *:not(#radarHost) { }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.6.1 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.7 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -777,6 +863,7 @@ body.rd-full > *:not(#radarHost) { }
       </div>
       <span id="rdArch" class="rd-sub" style="display:none"><input type="date" id="rdDate"> <input type="time" id="rdTime" step="60" value="20:00"> UTC <button id="rdGo">Load</button></span>
       <span id="rdEvt" class="rd-sub" style="display:none"><select id="rdEvent"></select></span>
+      <span id="rdDrtBox" class="rd-sub" style="display:none"><button id="rdDrt" class="rd-btn" title="Displaced real time: play the case forward like live data, starting at the newest loaded scan">DRT ▶</button><select id="rdDrtSpd" title="DRT clock speed"><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select><button id="rdDrtPause" class="rd-btn" style="display:none">Pause</button></span>
       <span id="rdFile" class="rd-sub" style="display:none"><input type="file" id="rdFiles" multiple></span>
       <label title="Volume scans kept for looping">Frames <select id="rdFrames"><option>1</option><option>4</option><option selected>6</option><option>8</option><option>12</option></select></label>
       <button id="rdPlay" class="rd-btn" title="Loop (space)">▶</button>
@@ -859,7 +946,11 @@ body.rd-full > *:not(#radarHost) { }
 </tr>
 <tr>
 <td><strong>Radar</strong></td>
-<td>A full-screen GR2/AWIPS-style NEXRAD Level II workspace: live, archive, notable events or your own files; every tilt; clickable radar sites, basemaps, towns, interstates, live and archived warnings/watches, GLM lightning and colour tables; reflectivity, velocity, SRV, spectrum width, dual-pol (ZDR, CC, KDP, PHIDP), rotation, composite reflectivity, echo tops and VIL. Hazard Services–style warning practice is next.</td>
+<td>A full-screen GR2/AWIPS-style NEXRAD Level II workspace: live, archive, notable events or your own files; every tilt; clickable radar sites, basemaps, towns, interstates, live and archived warnings/watches, GLM lightning and colour tables; reflectivity, velocity, SRV, spectrum width, dual-pol (ZDR, CC, KDP, PHIDP), rotation, composite reflectivity, echo tops and VIL.</td>
+</tr>
+<tr>
+<td><strong>Hazard Services (in the Radar tab)</strong></td>
+<td>Warning practice laid out like AWIPS HS-Convective: Console, Storm Track Tool with Drag Me To Storm, Hazard Information Dialog, Product Editor with real-format TOR/SVR/SVS (NEW, CON, CAN, EXP, COR), displaced real time on past cases or live data, and a scorecard against storm reports and the real warnings. Practice only; nothing is sent.</td>
 </tr>
 <tr>
 <td><strong>Contour Model</strong></td>
@@ -922,6 +1013,21 @@ body.rd-full > *:not(#radarHost) { }
 <td>SSEC RealEarth tiles (GOES GLM flash extent density)</td>
 <td>Radar tab lightning</td>
 <td>A few days</td>
+</tr>
+<tr>
+<td>IEM county lists by office (<code>/api/1/nws/ugcs.json?wfo=</code>), warnings issued in a window (<code>/api/1/vtec/sbw_interval.geojson</code>), product text (<code>/api/1/nwstext/</code>), storm reports (<code>/geojson/lsr.geojson</code>)</td>
+<td>Hazard Services: the office's counties, the scorecard and the real products</td>
+<td>Polygon warnings since 2007</td>
+</tr>
+<tr>
+<td>NWS API (<code>api.weather.gov/points</code>, <code>/offices</code>)</td>
+<td>Hazard Services: the radar's forecast office, its name and time zone</td>
+<td>Current</td>
+</tr>
+<tr>
+<td>GeoNames populated places (via the <code>cities.json</code> package, CC BY 4.0), US places only → <code>places_us.json</code></td>
+<td>Hazard Services: "located near…", locations impacted and pathcast towns</td>
+<td>—</td>
 </tr>
 <tr>
 <td>Esri tiles (Dark/Light Gray Canvas + reference labels, Street, Imagery, Shaded Relief, Topo, Transportation); optional CARTO basemaps with a key</td>
@@ -1160,8 +1266,39 @@ body.rd-full > *:not(#radarHost) { }
 <li>Click a polygon for its type, office and number, valid times, impact tags (tornado observed/radar indicated, damage threat, hail size, wind) and a link to the full text. <strong>Active in view</strong> on the right lists everything on screen; click one to zoom to it.</li>
 <li><strong>Lightning</strong>: GOES GLM flash extent density tiles from SSEC RealEarth, shown above the radar. The tiles are only kept for a few days, so lightning works in Live mode and recent archive times; for older events the panel says so.</li>
 <li><strong>Colour tables</strong>: reflectivity (also used for composite) has NWS standard, AWIPS classic (stepped), smooth spectrum, storm-structure and grayscale-with-cores tables; velocity (also SRV) has classic and high-contrast. <strong>Import .pal</strong> loads a GRLevelX-style palette file (<code>Color:</code>, <code>Color4:</code>, <code>SolidColor:</code> lines; <code>Product:</code> and <code>Units:</code> are read, and velocity tables in mph or m/s are converted to knots). Imported tables and your choices are remembered in this browser, as are the map layers and site.</li>
-<li><strong>Keys</strong>: ← → frames, ↑ ↓ tilts, space loop, 1–9 products (REF, VEL, SRV, SW, ZDR, CC, KDP, PHI, ROT), Esc back to the dashboard. Readout: value, lat/lon, range (nm) and azimuth from the radar, and beam height above radar level.</li>
+<li>
+<p><strong>Keys</strong>: ← → frames, ↑ ↓ tilts, space loop, 1–9 products (REF, VEL, SRV, SW, ZDR, CC, KDP, PHI, ROT), Esc back to the dashboard. Readout: value, lat/lon, range (nm) and azimuth from the radar, and beam height above radar level.</p>
+</li>
+<li>
+<p><strong>DRT (displaced real time)</strong>: in Archive or Events, <strong>DRT ▶</strong> plays the case forward like live data from the newest loaded scan, at ×1, ×2 or ×4, with Pause. Each volume appears 1 minute after it started (about when its lowest tilts would arrive in real time). Changing radar during DRT keeps the clock. The top bar shows the DRT clock.</p>
+</li>
 </ul>
+<h2>3C. Hazard Services (warning practice)</h2>
+<p>Press <strong>Hazard Services</strong> in the radar's top bar. It is laid out like AWIPS HS-Convective: the <strong>Console</strong> docks under the map, the <strong>Hazard Information Dialog (HID)</strong> opens on the right (the map controls move to the <em>Map &amp; Display</em> tab), and the <strong>Product Editor</strong> opens over the map. The light-gray widgets copy CAVE's look. Everything is practice: products are only shown and saved in your browser session, never sent, and ETNs are practice numbers.</p>
+<p><strong>Clock.</strong> In <strong>Live</strong> mode the clock is real time. For a past case, load it under Events or Archive and press <strong>DRT ▶</strong>; the Console clock shows <code>DRT</code> and new scans arrive as time passes. Without DRT the clock is stopped at the newest scan.</p>
+<p><strong>Office.</strong> The office comes from the radar's location (NWS API), with its name, time zone and WMO header region. Its counties come from IEM, and the office boundary is drawn dashed on the map. Change it under <strong>Setup</strong>, along with your signature, default durations (TOR 30, SVR 45 min), clipping to the office's counties, and the outline. <strong>Hide real XXX warnings</strong> (on by default) hides the real warnings from your practice office on the map so they don't give the answer away.</p>
+<p><strong>Workflow (as in HS-Convective).</strong>
+1. <strong>Storm Track</strong> (Console) opens the Storm Track Tool dialog: pick <strong>TO.W</strong> or <strong>SV.W</strong> and <strong>One Storm</strong> or <strong>Line of Storms</strong>. A pending hazard appears with its <strong>Drag Me To Storm</strong> dot at the map centre, using the radar's storm motion as a first guess.
+2. Drag the dot onto the storm (for a line, drag each end, or the middle square to move the whole line) on the newest frame. Step back 2-4 frames (← key) and drag it onto the storm there: the motion comes from those positions, and the track is anchored at the newest one. Past positions show as circles at each loaded frame, and future positions are marked every 15 minutes in local time.
+3. The first-guess polygon is a WarnGen-style swath from just behind the storm to its position at the end time, widening downstream. It is clipped to the office's counties (raster clip, simplified to at most 20 vertices; slivers under ~4 km² dropped). Edit it by dragging vertices; double-click an edge to add a vertex; right-click a vertex to remove it; Shift-drag to move the whole polygon. <strong>Reset Shape</strong> goes back to the swath. Unedited pending polygons follow the storm as the clock runs.
+4. Fill in the HID: duration; <strong>Source</strong> above <strong>IBW Tags</strong>. For TOR: tornado radar indicated or observed (set by the source), damage threat considerable or catastrophic (Tornado Emergency, with a location), and max hail. For SVR: max wind and hail, tornado possible, and the damage threat (considerable at 70 mph / 1.75", destructive at 80 mph / 2.75", which also requests EAS activation). Also optional report text, a locations-impacted list or pathcast, and calls to action.
+5. <strong>Preview</strong> or <strong>Issue</strong> opens the Product Editor with the product text. It is editable, and framed text <code>|* *|</code> must be removed before issuing. <strong>Issue (n)</strong> issues every tab; multi-select rows (Ctrl-click) to issue several at once.
+6. <strong>Follow-ups</strong>: click the warning in the Console or on the map. <strong>Preview Update (CON)</strong> writes a Severe Weather Statement. Polygons can only shrink inside the original warning, and counties that drop out get a CAN segment first. <strong>End This</strong> → choose the ending statement → <strong>CAN</strong>. In the last 5 minutes the status is <strong>ENDING</strong> and <strong>EXP</strong> is the default; within 10 minutes after the end it is <strong>ELAPSING</strong>. <strong>Correct This</strong> re-issues the last product as COR (CCA, ...CORRECTED). Right-click a row or polygon for the Console menu: Preview, Propose, Issue, Delete, End This, Revert This, Correct This, View Products.</p>
+<p><strong>Statuses</strong>: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED, as in HS. Console columns: Event ID, Hazard Type, Status, last VTEC action, Start, End, Issue Time, Time Left, IBW tags, county count, and a timeline (30 min back to 90 min ahead, with a now line). Colours: TOR red, SVR yellow; thicker outlines for considerable, magenta (TOR) or orange (SVR) for catastrophic/destructive; pending dashed.</p>
+<p><strong>Product text</strong> follows the current mixed-case WarnGen/HS templates:
+- WMO header (WFUS/WUUS/WWUS + region digit), UGC line, VTEC, BULLETIN line.
+- The area list with county portions ("Northern Clay County in southeastern Kentucky").
+- The At... sentence with the storm placed "over/near" a town or "N miles DIR of" it.
+- HAZARD/SOURCE/IMPACT, locations impacted or pathcast, PRECAUTIONARY/PREPAREDNESS ACTIONS.
+- LAT...LON, TIME...MOT...LOC and the IBW tag lines.</p>
+<p>County portions and the "southeastern Kentucky" area names are worked out from geometry, so they can differ slightly from an office's own tables. The town list is GeoNames places (about 17,000 in the US, including many small towns, but not every unincorporated community).</p>
+<p><strong>Scorecard</strong> (<strong>Score</strong>): for the session window it loads IEM storm reports in the office's area (tornado, hail ≥ 1", wind ≥ 58 mph or damage) and the real warnings the office issued. Your warnings and the real ones are scored the same way:
+- Warning counts and verified warnings: a TOR needs a tornado report, an SVR any severe report, inside the polygon while it was in effect.
+- Probability of detection: reports inside a warning; tornado reports must be inside a TOR.
+- False alarm ratio, CSI and mean lead time.
+- Warned area.</p>
+<p>It also lists each of your warnings with any overlapping real warning and how many minutes earlier or later it came, the real warnings with their tags and full text (IEM archive), and every report. Reports and real polygons can be shown on the map. Reports are often filed late, so live sessions score better after a few hours.</p>
+<p><strong>Not included (yet)</strong>: special marine and extreme wind warnings, special weather statements, watches, partial-county alerting, cross sections.</p>
 <h2>4. Contour Model</h2>
 <h3>4.1 Pipeline (GitHub Actions)</h3>
 <p><strong>Hourly at about :50</strong> (<code>contour-model.yml</code>; each run starts the next one, because GitHub's own schedule fires unreliably): the RAP, HRRR and RRFS run side by side, each in its own job. <strong>About every 2 hours</strong> (<code>contour-6h.yml</code>, chained the same way): if a new ECMWF or REFS cycle (00/06/12/18Z) is out, it is run. Every model run is kept for 2 days as a GitHub Actions artifact (<code>contour-&lt;model&gt;-&lt;cycle&gt;</code>). The hourly site job then publishes the newest run of each model plus the 23 RAP runs before the newest one (<code>collect_runs.py</code>), so no model output is committed to the repository.</p>
@@ -1485,6 +1622,14 @@ body.rd-full > *:not(#radarHost) { }
 <td>Radar tab: Level II decoding and derived products (also used by the Web Worker), viewer and controls.</td>
 </tr>
 <tr>
+<td><code>hs_core.js</code>, <code>hs_ui.js</code></td>
+<td>Hazard Services practice: track and polygon geometry, county clipping, product text; Console, HID, Product Editor, scorecard.</td>
+</tr>
+<tr>
+<td><code>places_us.json</code></td>
+<td>US town list for warning text (GeoNames, CC BY 4.0). Must sit next to <code>index.html</code>.</td>
+</tr>
+<tr>
 <td><code>model/model_fetch.py</code></td>
 <td>Downloads HRRR, RRFS, REFS members and ECMWF open data (byte ranges from the inventories).</td>
 </tr>
@@ -1576,6 +1721,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 <li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
 <li><strong>Dec 14 2026 (V5.6)</strong>: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.</li>
+<li><strong>Dec 14 2026 (V5.7)</strong>: <strong>Hazard Services</strong> warning practice in the Radar tab (Console, Storm Track Tool, HID, Product Editor, TOR/SVR/SVS NEW-CON-CAN-EXP-COR text, office clipping, scorecard against storm reports and the real warnings) and <strong>DRT</strong> playback of past cases.</li>
 <li><strong>Dec 14 2026 (V5.6.1)</strong>: Radar basemaps and town labels switched to keyless Esri tiles after CARTO began watermarking keyless tiles ("API key required"); CARTO styles remain available with an optional key.</li>
 <li><strong>Dec 13 2026 (evening)</strong>:</li>
 <li><strong>Contour Model</strong>: HRRR and RRFS hourly, Euro and REFS every 6 hours (Run menu → <em>Latest runs</em>); the last 24 RAP runs can be looked back at (<em>Earlier RAP runs</em>). Runs are kept as workflow artifacts, not committed.</li>
@@ -8044,6 +8190,7 @@ const RADARV = (() => {
         { label: "May 3 1999 — Bridge Creek–Moore F5 (KTLX)", site: "KTLX", t: "1999-05-03T23:56Z" },
     ];
 
+    const HOOK = { overlay: [], frame: [], pointer: null, click: null, hideWx: null };          // used by the Hazard Services tool
     const S = { site: LS.get("rdSiteSel", "KJKL"), mode: "live", frames: [], fi: 0, prod: "REF", tiltEl: 0.5, tiltRep: 1, view: { x: 0, y: 0, z: 7 },
         playing: false, timer: null, liveTimer: null, nframes: 6, inited: false, tok: 0, field: null, radar: null };
     // ------------------------------------------------------------------ worker
@@ -8240,6 +8387,7 @@ const RADARV = (() => {
         const ckey = (fr.stid || S.site) + lat;
         if (S.centered !== ckey) { const recenter = !S.keepView; S.centered = ckey; S.keepView = false; setSite(fr, recenter); }
         clock(); syncWx(); syncLtg();
+        for (const fn of HOOK.frame) { try { fn(fr); } catch (e) { console.error(e); } }
         requestDraw();
     }
     S.drawTok = 0;
@@ -8521,7 +8669,7 @@ const RADARV = (() => {
     }
     function hitWx(mx, my) {
         const L = [];
-        if ($("rdWarn").checked) L.push(...[...WX.cur.sbw].reverse());
+        if ($("rdWarn").checked) L.push(...[...WX.cur.sbw].reverse().filter(wxShow));
         if ($("rdSps").checked) L.push(...WX.cur.sps);
         if ($("rdWatch").checked) L.push(...WX.cur.watch);
         return L.find(it => mx >= it.bb[0] && mx <= it.bb[2] && my >= it.bb[1] && my <= it.bb[3] && inPoly(it.rings, mx, my)) || null;
@@ -8531,7 +8679,7 @@ const RADARV = (() => {
         const [x0, y1] = fromScr(0, 0), [x1, y0] = fromScr(S.size.w, S.size.h);
         const vis = (it) => it.bb[2] >= x0 && it.bb[0] <= x1 && it.bb[3] >= y0 && it.bb[1] <= y1;
         const L = [];
-        if ($("rdWarn").checked) L.push(...[...WX.cur.sbw].reverse().filter(vis));
+        if ($("rdWarn").checked) L.push(...[...WX.cur.sbw].reverse().filter(vis).filter(wxShow));
         if ($("rdWatch").checked) L.push(...WX.cur.watch.filter(vis));
         WX.list = L.slice(0, 80);
         el.innerHTML = WX.list.length ? WX.list.map((it, i) => {
@@ -8540,6 +8688,7 @@ const RADARV = (() => {
             const st = WATCH[p.type] || { c: "#ccc" }; return `<div data-i="${i}" style="border-color:${st.c}">${esc(p.type)} watch ${esc(p.number)} · til ${hhmm(p.expire)}</div>`;
         }).join("") : `<span class="rd-dim">None</span>`;
     }
+    const wxShow = (it) => !(HOOK.hideWx && HOOK.hideWx(it));
     function drawWx(c) {
         const path = (rings) => { c.beginPath(); for (const r of rings) { const [a, b] = toScr(r[0], r[1]); c.moveTo(a, b); for (let i = 2; i < r.length; i += 2) { const [x, y] = toScr(r[i], r[i + 1]); c.lineTo(x, y); } c.closePath(); } };
         const [x0, y1] = fromScr(0, 0), [x1, y0] = fromScr(S.size.w, S.size.h);
@@ -8551,7 +8700,7 @@ const RADARV = (() => {
             c.setLineDash([10, 6]); c.strokeStyle = "rgba(0,0,0,.7)"; c.lineWidth = 4; c.stroke(); c.strokeStyle = st.c; c.lineWidth = it.p.is_pds ? 3 : 2; c.stroke(); c.setLineDash([]);
         }
         if ($("rdSps").checked) for (const it of WX.cur.sps.filter(vis)) { path(it.rings); c.strokeStyle = "rgba(0,0,0,.6)"; c.lineWidth = 3; c.stroke(); c.strokeStyle = "#ffe4b5"; c.lineWidth = 1.5; c.stroke(); }
-        if ($("rdWarn").checked) for (const it of WX.cur.sbw.filter(vis)) {
+        if ($("rdWarn").checked) for (const it of WX.cur.sbw.filter(vis).filter(wxShow)) {
             const p = it.p, st = WSTY[p.phenomena], big = p.is_emergency || p.is_pds || /CATASTROPHIC|DESTRUCTIVE/.test(p.damagetag || "");
             path(it.rings); c.fillStyle = st.c + (WX.sel === it ? "38" : "14"); c.fill("evenodd");
             c.strokeStyle = "rgba(0,0,0,.8)"; c.lineWidth = big ? 6 : 4.5; c.stroke();
@@ -8661,7 +8810,8 @@ const RADARV = (() => {
             }
             c.textBaseline = "alphabetic";
         } else if (S.radar) { const [sx, sy] = toScr(...merc(S.radar.lat, S.radar.lon)); c.fillStyle = "#38e1ff"; c.fillRect(sx - 3, sy - 3, 6, 6); }
-        if (S.pick) { c.strokeStyle = "#fff"; c.lineWidth = 1.2; const [x, y] = toScr(S.pick[0], S.pick[1]); c.beginPath(); c.moveTo(x - 8, y); c.lineTo(x + 8, y); c.moveTo(x, y - 8); c.lineTo(x, y + 8); c.stroke(); }
+        for (const fn of HOOK.overlay) { try { fn(c, w, h); } catch (e) { console.error(e); } }
+        if (S.pick && !HOOK.pointer) { c.strokeStyle = "#fff"; c.lineWidth = 1.2; const [x, y] = toScr(S.pick[0], S.pick[1]); c.beginPath(); c.moveTo(x - 8, y); c.lineTo(x + 8, y); c.moveTo(x, y - 8); c.lineTo(x, y + 8); c.stroke(); }
     }
     function drawLegend() {
         const prod = S.field ? S.field.product : S.prod, t = tableFor(prod), el = $("rdLegend"), N = 120, span = t.hi - t.lo;
@@ -8680,6 +8830,7 @@ const RADARV = (() => {
     }
     function clock() {
         const fr = S.fr, el = $("rdClock"); if (!el) return;
+        if (S.drt) { const c = clockNow(); el.textContent = `DRT ${new Date(c).toISOString().slice(11, 19)}Z ${new Date(c).toISOString().slice(0, 10)}${S.drt.speed > 1 ? " ×" + S.drt.speed : ""}${S.drt.paused ? " (paused)" : ""}`; el.style.color = "#7fd3ff"; return; }
         if (!fr || !fr.time) { el.textContent = ""; return; }
         const age = (Date.now() - fr.time) / 60e3;
         el.textContent = new Date(fr.time).toISOString().slice(11, 19) + "Z" + (S.mode === "live" ? ` (${age < 1 ? "<1" : Math.round(age)} min old)` : " " + new Date(fr.time).toISOString().slice(0, 10));
@@ -8736,9 +8887,10 @@ const RADARV = (() => {
         step();
     }
     function setMode(m) {
-        S.mode = m; stop(); clearInterval(S.liveTimer);
+        stopDRT(); S.mode = m; stop(); clearInterval(S.liveTimer);
         document.querySelectorAll("#rdMode button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
         $("rdArch").style.display = m === "archive" ? "" : "none"; $("rdEvt").style.display = m === "event" ? "" : "none"; $("rdFile").style.display = m === "file" ? "" : "none";
+        $("rdDrtBox").style.display = m === "archive" || m === "event" ? "" : "none";
         WX.key = null;
         if (m === "live") loadLive();
         if (m === "event") loadEvent();
@@ -8754,12 +8906,69 @@ const RADARV = (() => {
         S.centered = null; setModeUI("file");
         await loadList(list);
     }
-    const setModeUI = (m) => { S.mode = m; WX.key = null; document.querySelectorAll("#rdMode button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); clearInterval(S.liveTimer); };
+    const setModeUI = (m) => { if (m === "file" || m === "live") stopDRT(); $("rdDrtBox").style.display = m === "archive" || m === "event" ? "" : "none"; S.mode = m; WX.key = null; document.querySelectorAll("#rdMode button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); clearInterval(S.liveTimer); };
     const archTime = () => Date.parse(`${$("rdDate").value}T${$("rdTime").value}:00Z`);
+    // ------------------------------------------------------------------ displaced real time (DRT): play an archived case forward like live data
+    // A volume appears 1 minute after it starts (roughly when its lowest tilts would arrive in real time).
+    function clockNow() {
+        if (S.mode === "live") return Date.now();
+        if (S.drt) return S.drt.paused ? S.drt.frozen : S.drt.scen0 + (Date.now() - S.drt.wall0) * S.drt.speed;
+        const fr = S.frames[S.frames.length - 1]; return fr && fr.time ? fr.time + 60e3 : Date.now();
+    }
+    const DRT_LAG = 60e3;
+    async function startDRT(site, t0, speed) {
+        stopDRT(); stop();
+        const d = { site, scen0: t0, wall0: Date.now(), speed: speed || 1, paused: false, scans: [], next: 0, busy: false };
+        S.drt = d; drtUI();
+        try {
+            status(`DRT: listing ${site} scans…`);
+            d.scans = await archiveScans(site, t0 - 3 * 3600e3, t0 + 8 * 3600e3);
+            if (S.drt !== d) return;
+            const first = d.scans.filter(x => x.time + DRT_LAG <= t0).slice(-S.nframes);
+            if (!first.length) { status(`No ${site} scans before ${new Date(t0).toISOString().slice(0, 16)}Z`, true); stopDRT(); return; }
+            d.next = d.scans.indexOf(first[first.length - 1]) + 1;
+            const have = S.frames.map(f => f.key).join("|"), want = first.map(f => f.key).join("|");
+            if (have !== want) await loadList(first);
+            if (S.drt !== d) return;
+            d.timer = setInterval(drtTick, 2000); drtTick();
+            status(`DRT running from ${new Date(t0).toISOString().slice(11, 16)}Z · new scans arrive as the clock reaches them`);
+        } catch (e) { status(e.message, true); stopDRT(); }
+    }
+    async function drtTick() {
+        const d = S.drt; if (!d) return; clock(); if (d.busy || d.paused) return;
+        const c = clockNow();
+        while (S.drt === d && d.next < d.scans.length && d.scans[d.next].time + DRT_LAG <= c) {
+            const it = d.scans[d.next++]; d.busy = true;
+            try { await appendFrame(it); } catch (e) { status(e.message, true); } finally { d.busy = false; }
+        }
+        if (S.drt === d && d.next >= d.scans.length - 1 && !d.extending && d.scans.length) {          // near the end of the list: list more
+            d.extending = true;
+            try { const more = await archiveScans(d.site, d.scans[d.scans.length - 1].time + 1000, d.scans[d.scans.length - 1].time + 6 * 3600e3); d.scans.push(...more.filter(x => x.time > d.scans[d.scans.length - 1].time)); } catch (e) { /* try again later */ }
+            setTimeout(() => { d.extending = false; }, 60e3);
+        }
+    }
+    async function appendFrame(it) {
+        const r = await call({ cmd: "load", key: it.key, url: it.url });
+        if (S.frames.some(f => f.key === it.key)) return;
+        const atEnd = S.fi >= S.frames.length - 1;
+        S.frames.push({ ...r.meta, label: r.meta.stid }); S.frames.sort((a, b) => a.time - b.time);
+        let shifted = 0; while (S.frames.length > S.nframes) { S.frames.shift(); shifted++; }
+        S.fi = atEnd && !S.playing ? S.frames.length - 1 : Math.max(0, S.fi - shifted);
+        renderFrameSlider(); await show();
+        status(`DRT · new ${it.key.split("/").pop().slice(0, 4)} scan ${new Date(r.meta.time).toISOString().slice(11, 16)}Z`);
+    }
+    function stopDRT() { if (S.drt) { clearInterval(S.drt.timer); S.drt = null; } drtUI(); clock(); }
+    function pauseDRT(p) { const d = S.drt; if (!d) return; if (p && !d.paused) { d.frozen = clockNow(); d.paused = true; } else if (!p && d.paused) { d.scen0 = d.frozen; d.wall0 = Date.now(); d.paused = false; } drtUI(); clock(); }
+    function drtUI() {
+        const b = $("rdDrt"); if (!b) return;
+        b.textContent = S.drt ? "DRT ■" : "DRT ▶"; b.classList.toggle("on", !!S.drt);
+        $("rdDrtPause").style.display = S.drt ? "" : "none"; $("rdDrtPause").textContent = S.drt && S.drt.paused ? "Resume" : "Pause";
+    }
     function switchSite(id, keepView) {
         if (!siteInfo(id)) return;
         const t = S.fr && S.fr.time;
         S.site = id; $("rdSite").value = id; S.centered = null; S.keepView = !!keepView; LS.set("rdSiteSel", id);
+        if (S.drt) { const c = clockNow(), sp = S.drt.speed; startDRT(id, c, sp); return; }
         if (S.mode === "live") loadLive();
         else if ((S.mode === "event" || S.mode === "archive") && t) { if (S.mode === "event") { setModeUI("archive"); $("rdArch").style.display = ""; $("rdEvt").style.display = "none"; } const d = new Date(t + 60e3).toISOString(); $("rdDate").value = d.slice(0, 10); $("rdTime").value = d.slice(11, 16); loadArchive(id, t + 60e3); }
         else if (S.mode === "archive") loadArchive(id, archTime());
@@ -8786,6 +8995,13 @@ const RADARV = (() => {
         $("rdFiles").onchange = (e) => openFiles([...e.target.files]);
         $("rdFrames").onchange = () => { savePrefs(); S.nframes = +$("rdFrames").value; if (S.mode === "live") loadLive(); else if (S.mode === "archive") loadArchive(S.site, archTime()); else if (S.mode === "event") loadEvent(); };
         $("rdPlay").onclick = play;
+        $("rdDrt").onclick = () => {
+            if (S.drt) return stopDRT();
+            const last = S.frames[S.frames.length - 1], t0 = last && last.time ? last.time + DRT_LAG : (S.mode === "event" ? Date.parse((EVENTS[+$("rdEvent").value || 0] || {}).t) : archTime());
+            startDRT(S.site, t0, +$("rdDrtSpd").value || 1);
+        };
+        $("rdDrtSpd").onchange = () => { const d = S.drt; if (!d) return; const c = clockNow(); d.scen0 = c; d.wall0 = Date.now(); d.speed = +$("rdDrtSpd").value || 1; clock(); };
+        $("rdDrtPause").onclick = () => pauseDRT(!(S.drt && S.drt.paused));
         $("rdFrame").oninput = () => { stop(); S.fi = +$("rdFrame").value; show(); };
         $("rdProd").onclick = (e) => { const b = e.target.closest("button[data-p]"); if (b && !b.disabled) { S.prod = b.dataset.p; show(); } };
         $("rdTilt").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (!b) return; const t = frame().tilts[+b.dataset.t]; S.tiltEl = t.el; S.tiltRep = t.rep; if (VOLPROD.has(S.prod)) S.prod = "REF"; show(); };
@@ -8818,16 +9034,28 @@ const RADARV = (() => {
         };
         // pan / zoom / click
         const ov = $("rdOv"); let drag = null;
-        ov.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, vx: S.view.x, vy: S.view.y }; ov.setPointerCapture(e.pointerId); });
+        let hsDrag = false;
+        const pinfo = (e) => { const rc = ov.getBoundingClientRect(), px = e.clientX - rc.left, py = e.clientY - rc.top, [mx, my] = fromScr(px, py), [lat, lon] = unmerc(mx, my); return { e, px, py, mx, my, lat, lon }; };
+        ov.addEventListener("pointerdown", (e) => {
+            if (HOOK.pointer && e.button === 0 && HOOK.pointer("down", pinfo(e))) { hsDrag = true; ov.setPointerCapture(e.pointerId); return; }
+            if (e.button !== 0) return;
+            drag = { x: e.clientX, y: e.clientY, vx: S.view.x, vy: S.view.y }; ov.setPointerCapture(e.pointerId);
+        });
+        ov.addEventListener("dblclick", (e) => { if (HOOK.pointer) HOOK.pointer("dbl", pinfo(e)); });
+        ov.addEventListener("contextmenu", (e) => { if (HOOK.pointer && HOOK.pointer("context", pinfo(e))) e.preventDefault(); });
         ov.addEventListener("pointermove", (e) => {
+            if (hsDrag) { HOOK.pointer("move", pinfo(e)); readout(e); return; }
+            if (!drag && HOOK.pointer) HOOK.pointer("hover", pinfo(e));
             if (drag) { const k = kpx(); S.view.x = drag.vx - (e.clientX - drag.x) / k; S.view.y = drag.vy + (e.clientY - drag.y) / k; requestDraw(); }
             readout(e);
         });
         ov.addEventListener("pointerup", (e) => {
+            if (hsDrag) { hsDrag = false; HOOK.pointer("up", pinfo(e)); return; }
             const was = drag; drag = null;
             if (!was) return;
             if (Math.hypot(e.clientX - was.x, e.clientY - was.y) >= 4) { renderWxList(); return; }
             const rc = ov.getBoundingClientRect(), px = e.clientX - rc.left, py = e.clientY - rc.top;
+            if (HOOK.click && HOOK.click(pinfo(e))) return;
             if ($("rdSites").checked && S.view.z >= 4.3) {
                 let best = null, bd = 9;
                 for (const s of NEX) { const [sx, sy] = toScr(s._m[0], s._m[1]), d = Math.hypot(sx - px, sy - py); if (d < bd) { bd = d; best = s; } }
@@ -8881,9 +9109,1201 @@ const RADARV = (() => {
             if (q.get("rtime")) { $("rdDate").value = q.get("rtime").slice(0, 10); $("rdTime").value = q.get("rtime").slice(11, 16); setModeUI("archive"); $("rdArch").style.display = ""; S.centered = null; loadArchive(S.site, Date.parse(q.get("rtime"))); }
             else setMode("live");
             if ($("rdLtg").checked) syncLtg();
+            if (typeof HSUI !== "undefined") { HSUI.mountButton(); HSUI.start(); }
         } else { S.size = sizeCanvas(); requestDraw(); }
     }
-    return { show: openView, _S: S, _openFiles: openFiles, _WX: WX, _parsePal: parsePal, _switch: switchSite };
+    const api = { S, HOOK, $, toScr, fromScr, merc, unmerc, ll2scr: (lat, lon) => toScr(...merc(lat, lon)), kpx, requestDraw, clockNow, frame: () => S.fr, frames: () => S.frames,
+        loadTopo, startDRT, stopDRT, status, esc, renderWxList, syncWx: () => syncWx(true), IEM, siteInfo, showFrame: (i) => { S.fi = Math.max(0, Math.min(S.frames.length - 1, i)); renderFrameSlider(); show(); } };
+    return { show: openView, api, _S: S, _openFiles: openFiles, _WX: WX, _parsePal: parsePal, _switch: switchSite };
+})();
+
+// =====================================================================================================
+// HSCORE: geometry and product formatting for the Hazard Services (convective) practice tool.
+//   Pure functions (no DOM) so they run in the browser and in Node tests.
+//   Times are epoch ms (UTC); motion is "from" direction (deg) and speed (kt), as in TIME...MOT...LOC.
+// =====================================================================================================
+const HSCORE = (() => {
+    const D2R = Math.PI / 180, KM_NM = 1.852, MPH_KT = 1.150779;
+    const STATES = { "01": ["AL", "Alabama"], "02": ["AK", "Alaska"], "04": ["AZ", "Arizona"], "05": ["AR", "Arkansas"], "06": ["CA", "California"], "08": ["CO", "Colorado"], "09": ["CT", "Connecticut"], "10": ["DE", "Delaware"], "11": ["DC", "the District of Columbia"], "12": ["FL", "Florida"], "13": ["GA", "Georgia"], "15": ["HI", "Hawaii"], "16": ["ID", "Idaho"], "17": ["IL", "Illinois"], "18": ["IN", "Indiana"], "19": ["IA", "Iowa"], "20": ["KS", "Kansas"], "21": ["KY", "Kentucky"], "22": ["LA", "Louisiana"], "23": ["ME", "Maine"], "24": ["MD", "Maryland"], "25": ["MA", "Massachusetts"], "26": ["MI", "Michigan"], "27": ["MN", "Minnesota"], "28": ["MS", "Mississippi"], "29": ["MO", "Missouri"], "30": ["MT", "Montana"], "31": ["NE", "Nebraska"], "32": ["NV", "Nevada"], "33": ["NH", "New Hampshire"], "34": ["NJ", "New Jersey"], "35": ["NM", "New Mexico"], "36": ["NY", "New York"], "37": ["NC", "North Carolina"], "38": ["ND", "North Dakota"], "39": ["OH", "Ohio"], "40": ["OK", "Oklahoma"], "41": ["OR", "Oregon"], "42": ["PA", "Pennsylvania"], "44": ["RI", "Rhode Island"], "45": ["SC", "South Carolina"], "46": ["SD", "South Dakota"], "47": ["TN", "Tennessee"], "48": ["TX", "Texas"], "49": ["UT", "Utah"], "50": ["VT", "Vermont"], "51": ["VA", "Virginia"], "53": ["WA", "Washington"], "54": ["WV", "West Virginia"], "55": ["WI", "Wisconsin"], "56": ["WY", "Wyoming"], "72": ["PR", "Puerto Rico"] };
+    const DIR16 = ["north", "north-northeast", "northeast", "east-northeast", "east", "east-southeast", "southeast", "south-southeast", "south", "south-southwest", "southwest", "west-southwest", "west", "west-northwest", "northwest", "north-northwest"];
+    const DIR8 = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+    const dir16 = (deg) => DIR16[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
+    const dir8 = (deg) => DIR8[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+
+    // ------------------------------------------------------------------ local projection (km)
+    const proj = (lat0, lon0) => {
+        const kx = 111.32 * Math.cos(lat0 * D2R), ky = 110.574;
+        return { fwd: (lat, lon) => [(lon - lon0) * kx, (lat - lat0) * ky], inv: (x, y) => [lat0 + y / ky, lon0 + x / kx] };
+    };
+    function move(lat, lon, towardDeg, km) {                          // small-distance destination point
+        const P = proj(lat, lon), a = towardDeg * D2R; return P.inv(Math.sin(a) * km, Math.cos(a) * km);
+    }
+    function distKm(a, b) { const P = proj(a[0], a[1]), [x, y] = P.fwd(b[0], b[1]); return Math.hypot(x, y); }
+    function bearing(a, b) { const P = proj(a[0], a[1]), [x, y] = P.fwd(b[0], b[1]); return ((Math.atan2(x, y) / D2R) + 360) % 360; }
+    // motion from two (or more) positions at different times: [{lat, lon, t}] → {dir (from), spd kt}
+    function motionFrom(pts) {
+        const p = [...pts].sort((a, b) => a.t - b.t); if (p.length < 2) return null;
+        const a = p[0], b = p[p.length - 1], dt = (b.t - a.t) / 3600e3; if (dt <= 0) return null;
+        const km = distKm([a.lat, a.lon], [b.lat, b.lon]), toward = bearing([a.lat, a.lon], [b.lat, b.lon]);
+        return { dir: Math.round((toward + 180) % 360), spd: Math.round(km / KM_NM / dt) };
+    }
+    const towardOf = (m) => ((m.dir + 180) % 360);
+    function advect(pt, m, dtMs) { if (!m || !m.spd) return [pt[0], pt[1]]; return move(pt[0], pt[1], towardOf(m), m.spd * KM_NM * dtMs / 3600e3); }
+
+    // ------------------------------------------------------------------ first-guess warning polygon (WarnGen/HS style swath)
+    // One storm: trapezoid from a little behind the storm to its position at the end time, widening downstream.
+    // Line of storms: the line swept from behind to its end position, with the ends widened.
+    function swath(track, m, durMin, kind) {
+        const tor = kind === "TO", back = tor ? 4 : 6, w0 = tor ? 5 : 9, grow = 0.3;
+        const len = m && m.spd ? m.spd * KM_NM * durMin / 60 : 5, toward = m && m.spd ? towardOf(m) : 90, w1 = w0 + grow * len;
+        if (track.line && track.line.length >= 2) {
+            const A = track.line[0], B = track.line[track.line.length - 1], along = bearing(A, B);
+            const ext = (p, sgn, w) => move(p[0], p[1], along + (sgn > 0 ? 0 : 180), w);
+            const aB = move(...ext(A, -1, w0 * 0.6), toward + 180, back), bB = move(...ext(B, 1, w0 * 0.6), toward + 180, back);
+            const aF = move(...ext(A, -1, w1 * 0.6), toward, len + 3), bF = move(...ext(B, 1, w1 * 0.6), toward, len + 3);
+            return [aB, bB, bF, aF];
+        }
+        const p = track.point, end = move(p[0], p[1], toward, len), st = move(p[0], p[1], toward + 180, back);
+        return [move(...st, toward - 90, w0), move(...st, toward + 90, w0), move(...end, toward + 90, w1), move(...end, toward - 90, w1)];
+    }
+
+    // ------------------------------------------------------------------ polygon helpers
+    function inRing(r, x, y) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+    function inRings(rings, x, y) { let c = false; for (const r of rings) if (inRing(r, x, y)) c = !c; return c; }
+    function areaKm2(poly) { if (!poly || poly.length < 3) return 0; const P = proj(poly[0][0], poly[0][1]), q = poly.map(p => P.fwd(p[0], p[1])); let a = 0; for (let i = 0, j = q.length - 1; i < q.length; j = i++) a += (q[j][0] + q[i][0]) * (q[j][1] - q[i][1]); return Math.abs(a / 2); }
+    function centroid(poly) { let la = 0, lo = 0; for (const p of poly) { la += p[0]; lo += p[1]; } return [la / poly.length, lo / poly.length]; }
+    function simplify(pts, maxN) {                                   // Douglas-Peucker on a closed ring (lat/lon), tolerance raised until ≤ maxN
+        if (pts.length <= maxN) return pts;
+        const P = proj(...centroid(pts)), q = pts.map(p => P.fwd(p[0], p[1]));
+        const dp = (a, b, tol, keep) => {
+            let best = -1, bd = tol; const [x1, y1] = q[a], [x2, y2] = q[b], L = Math.hypot(x2 - x1, y2 - y1) || 1e-9;
+            for (let i = a + 1; i < b; i++) { const d = Math.abs((x2 - x1) * (y1 - q[i][1]) - (x1 - q[i][0]) * (y2 - y1)) / L; if (d > bd) { bd = d; best = i; } }
+            if (best >= 0) { keep[best] = 1; dp(a, best, tol, keep); dp(best, b, tol, keep); }
+        };
+        let far = 0; for (let i = 1; i < q.length; i++) if (Math.hypot(q[i][0] - q[0][0], q[i][1] - q[0][1]) > Math.hypot(q[far][0] - q[0][0], q[far][1] - q[0][1])) far = i;
+        for (let tol = 0.9; tol < 50; tol *= 1.25) {
+            const keep = new Uint8Array(q.length); keep[0] = 1; keep[far] = 1;
+            dp(0, far, tol, keep);
+            const q2 = q.concat([q[0]]); const keep2 = new Uint8Array(q2.length); keep2[far] = 1; keep2[q2.length - 1] = 1;
+            const dp2 = (a, b) => { let best = -1, bd = tol; const [x1, y1] = q2[a], [x2, y2] = q2[b], L = Math.hypot(x2 - x1, y2 - y1) || 1e-9; for (let i = a + 1; i < b; i++) { const d = Math.abs((x2 - x1) * (y1 - q2[i][1]) - (x1 - q2[i][0]) * (y2 - y1)) / L; if (d > bd) { bd = d; best = i; } } if (best >= 0) { keep2[best] = 1; dp2(a, best); dp2(best, b); } };
+            dp2(far, q2.length - 1);
+            const out = []; for (let i = 0; i < q.length; i++) if (keep[i] || keep2[i]) out.push(pts[i]);
+            if (out.length <= maxN) return out;
+        }
+        return pts.filter((_, i) => i % Math.ceil(pts.length / maxN) === 0);
+    }
+
+    // ------------------------------------------------------------------ clip a warning polygon to the office's counties (raster method)
+    // counties: [{fips, name, st, stName, rings: [[[lat,lon]...]...], bb:[s,w,n,e], region}]. Returns the clipped outline (≤ 20 vertices),
+    // the counties affected with the share of each county covered and a portion descriptor ("northwestern"), and how much was cut off.
+    function clip(poly, counties, opt) {
+        opt = opt || {};
+        const res = opt.res || 1.0, c0 = centroid(poly), P = proj(...c0);
+        const wq = poly.map(p => P.fwd(p[0], p[1])), within = opt.within && opt.within.length >= 3 ? opt.within.map(p => P.fwd(p[0], p[1])) : null;
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const [x, y] of wq) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        x0 -= res; y0 -= res; x1 += res; y1 += res;
+        const nx = Math.min(700, Math.ceil((x1 - x0) / res) + 1), ny = Math.min(700, Math.ceil((y1 - y0) / res) + 1), dx = (x1 - x0) / (nx - 1), dy = (y1 - y0) / (ny - 1);
+        const [s, w] = P.inv(x0, y0), [n, e] = P.inv(x1, y1);
+        const cand = counties.filter(c => c.bb[0] <= n && c.bb[2] >= s && c.bb[1] <= e && c.bb[3] >= w).map(c => ({ c, rq: c.rings.map(r => r.map(p => P.fwd(p[0], p[1]))) }));
+        const mask = new Int16Array(nx * ny).fill(-1); let inWarn = 0, kept = 0;
+        const cnt = cand.map(() => ({ n: 0, sx: 0, sy: 0 }));
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+            const x = x0 + i * dx, y = y0 + j * dy; if (!inRing(wq, x, y)) continue; inWarn++; if (within && !inRing(within, x, y)) continue;
+            for (let k = 0; k < cand.length; k++) { if (inRings(cand[k].rq, x, y)) { mask[j * nx + i] = k; kept++; const q = cnt[k]; q.n++; q.sx += x; q.sy += y; break; } }
+        }
+        // outline of the largest connected region (marching squares on mask ≥ 0)
+        const on = (i, j) => i >= 0 && j >= 0 && i < nx && j < ny && mask[j * nx + i] >= 0;
+        const lab = new Int32Array(nx * ny).fill(0); let best = 0, bestN = 0, L = 0;
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+            if (!on(i, j) || lab[j * nx + i]) continue; L++; let n0 = 0; const st = [[i, j]]; lab[j * nx + i] = L;
+            while (st.length) { const [a, b] = st.pop(); n0++; for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = a + da, v = b + db; if (on(u, v) && !lab[v * nx + u]) { lab[v * nx + u] = L; st.push([u, v]); } } }
+            if (n0 > bestN) { bestN = n0; best = L; }
+        }
+        let outline = null;
+        if (best) {
+            // boundary edges of the cells of the chosen region, chained into a ring (cell corners)
+            const edges = new Map(), key = (i, j) => i + "," + j;
+            const add = (a, b) => edges.set(key(...a), b);
+            for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+                if (lab[j * nx + i] !== best) continue;
+                const me = (u, v) => u >= 0 && v >= 0 && u < nx && v < ny && lab[v * nx + u] === best;
+                if (!me(i, j - 1)) add([i, j], [i + 1, j]);
+                if (!me(i + 1, j)) add([i + 1, j], [i + 1, j + 1]);
+                if (!me(i, j + 1)) add([i + 1, j + 1], [i, j + 1]);
+                if (!me(i - 1, j)) add([i, j + 1], [i, j]);
+            }
+            // walk the longest loop
+            const seen = new Set(); let longest = [];
+            for (const k0 of edges.keys()) {
+                if (seen.has(k0)) continue; const ring = []; let k = k0, guard = 0;
+                while (!seen.has(k) && guard++ < 1e6) { seen.add(k); const [a, b] = k.split(",").map(Number); ring.push([a, b]); const nx2 = edges.get(k); if (!nx2) break; k = key(...nx2); }
+                if (ring.length > longest.length) longest = ring;
+            }
+            const pts = longest.map(([a, b]) => P.inv(x0 + (a - 0.5) * dx, y0 + (b - 0.5) * dy));
+            // drop collinear stair-step points before simplifying
+            outline = (inWarn && kept / inWarn > 0.998 && poly.length <= (opt.maxVerts || 20) ? poly : simplify(pts, opt.maxVerts || 20)).map(p => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100]);
+        }
+        const out = [];
+        cand.forEach((cc, k) => {
+            const q = cnt[k]; if (!q.n) return;
+            if (q.n * dx * dy < 4 && q.n * dx * dy / (cc.c.areaKm2 || 1) < 0.02) return;           // ignore slivers along county lines
+            const c = cc.c, cellA = dx * dy, frac = Math.min(1, q.n * cellA / (c.areaKm2 || q.n * cellA));
+            let portion = "";
+            if (frac < 0.85 && c.ctr && c.ext) {
+                const [qx, qy] = [q.sx / q.n, q.sy / q.n], [cx, cy] = P.fwd(c.ctr[0], c.ctr[1]);
+                const fx = (qx - cx) / (c.ext[0] || 1), fy = (qy - cy) / (c.ext[1] || 1);
+                const ns = fy > 0.18 ? "north" : fy < -0.18 ? "south" : "", ew = fx > 0.18 ? "east" : fx < -0.18 ? "west" : "";
+                portion = ns && ew ? ns + ew + "ern" : ns ? ns + "ern" : ew ? ew + "ern" : "central";
+            }
+            out.push({ fips: c.fips, name: c.name, st: c.st, stName: c.stName, region: c.region, frac, portion, cells: q.n });
+        });
+        out.sort((a, b) => a.st === b.st ? a.name.localeCompare(b.name) : a.st.localeCompare(b.st));
+        return { poly: outline, counties: out, cutFrac: inWarn ? 1 - kept / inWarn : 0, pieces: L };
+    }
+    function convexHull(pts) {
+        const p = [...pts].sort((a, b) => a[1] - b[1] || a[0] - b[0]), cr = (o, a, b) => (a[1] - o[1]) * (b[0] - o[0]) - (a[0] - o[0]) * (b[1] - o[1]);
+        const lo = [], up = []; for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+        for (const q of p.reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+        return lo.slice(0, -1).concat(up.slice(0, -1));
+    }
+
+
+    // ------------------------------------------------------------------ counties from the us-atlas topology (counties-10m.json)
+    function countiesFromTopo(topo, keep) {
+        const T = topo.transform, sx = T.scale[0], sy = T.scale[1], tx = T.translate[0], ty = T.translate[1];
+        const arcs = topo.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [y * sy + ty, x * sx + tx]; }); });
+        const ring = (ids) => { const out = []; for (const i of ids) { const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; out.push(...(out.length ? a.slice(1) : a)); } return out; };
+        const all = [];
+        for (const g of topo.objects.counties.geometries) {
+            const fips = String(g.id).padStart(5, "0"); if (keep && !keep.has(fips)) continue;
+            const polys = g.type === "Polygon" ? [g.arcs] : g.type === "MultiPolygon" ? g.arcs : [];
+            const rings = []; for (const p of polys) for (const r of p) rings.push(ring(r));
+            if (!rings.length) continue;
+            let s = 90, w = 180, n = -90, e = -180; for (const r of rings) for (const [la, lo] of r) { s = Math.min(s, la); n = Math.max(n, la); w = Math.min(w, lo); e = Math.max(e, lo); }
+            const st = STATES[fips.slice(0, 2)] || ["??", "?"];
+            const outer = rings.reduce((a, b) => b.length > a.length ? b : a, rings[0]);
+            const ctr = centroid(outer), P = proj(...ctr);
+            all.push({ fips, name: (g.properties && g.properties.name) || fips, st: st[0], stName: st[1], rings, bb: [s, w, n, e], ctr,
+                ext: [P.fwd(ctr[0], e)[0], P.fwd(n, ctr[1])[1]], areaKm2: rings.reduce((a, r) => a + areaKm2(r), 0) - 0 });
+        }
+        return all;
+    }
+    // where a county sits in its state ("southeastern Kentucky"), from the state's county extent
+    function regionOf(c, stateCounties) {                            // by the county's rank among the state's counties (robust to panhandles)
+        const n = stateCounties.length || 1, fx = stateCounties.filter(k => k.ctr[1] < c.ctr[1]).length / n, fy = stateCounties.filter(k => k.ctr[0] < c.ctr[0]).length / n;
+        const ns = fy > 0.66 ? "north" : fy < 0.34 ? "south" : "", ew = fx > 0.66 ? "east" : fx < 0.34 ? "west" : "";
+        if (ns && ew) return ns + ew + "ern";
+        if (ns) return fy > 0.86 || fy < 0.14 ? ns + "ern" : ns + " central";
+        if (ew) return fx > 0.86 || fx < 0.14 ? ew + "ern" : ew + " central";
+        return "central";
+    }
+
+    // ------------------------------------------------------------------ places
+    function nearest(lat, lon, places, maxKm) {
+        let best = null, bd = maxKm || 80;
+        for (const p of places) { if (Math.abs(p[2] - lat) > 1 || Math.abs(p[3] - lon) > 1.3) continue; const d = distKm([lat, lon], [p[2], p[3]]); if (d < bd) { bd = d; best = p; } }
+        return best ? { p: best, km: bd } : null;
+    }
+    function locPhrase(lat, lon, places) {                             // "over Inez" / "near Inez" / "7 miles southwest of Paintsville"
+        const n = nearest(lat, lon, places, 60); if (!n) return "in a sparsely populated area";
+        const mi = n.km / 1.609;
+        if (mi < 1.5) return `over ${n.p[0]}`;
+        if (mi < 3.5) return `near ${n.p[0]}`;
+        // prefer a reasonably close bigger-name reference: nearest is fine without populations
+        return `${Math.round(mi)} miles ${dir16(bearing([n.p[2], n.p[3]], [lat, lon]))} of ${n.p[0]}`;
+    }
+    // places inside the warning, ordered by when the storm (or line) reaches them
+    function impacted(poly, places, track, m, t0) {
+        if (!poly || poly.length < 3) return [];
+        const P = proj(...centroid(poly)), q = poly.map(p => P.fwd(p[0], p[1]));
+        let s = 90, w = 180, n = -90, e = -180; for (const p of poly) { s = Math.min(s, p[0]); n = Math.max(n, p[0]); w = Math.min(w, p[1]); e = Math.max(e, p[1]); }
+        const out = [];
+        const toward = m && m.spd ? towardOf(m) * D2R : 0, sp = m && m.spd ? m.spd * KM_NM / 60 : 0;   // km per minute
+        const ref = track.line && track.line.length ? track.line : [track.point];
+        for (const p of places) {
+            if (p[2] < s || p[2] > n || p[3] < w || p[3] > e) continue;
+            const [x, y] = P.fwd(p[2], p[3]); if (!inRing(q, x, y)) continue;
+            let mins = 0;
+            if (sp > 0) {
+                let bestAlong = Infinity;
+                for (const r of ref) { const [rx, ry] = P.fwd(r[0], r[1]), along = (x - rx) * Math.sin(toward) + (y - ry) * Math.cos(toward); bestAlong = Math.min(bestAlong, Math.abs(along) < 1 ? 0 : along); }
+                mins = Math.max(0, bestAlong / sp);
+            }
+            out.push({ name: p[0], st: p[1], lat: p[2], lon: p[3], t: t0 + mins * 60e3 });
+        }
+        out.sort((a, b) => a.t - b.t || a.name.localeCompare(b.name));
+        const seen = new Set(); return out.filter(o => !seen.has(o.name) && seen.add(o.name));
+    }
+
+    // ------------------------------------------------------------------ time formatting
+    function parts(t, tz) {
+        const f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit", hour12: true, weekday: "short", month: "short", day: "numeric", year: "numeric", timeZoneName: "short" });
+        const o = {}; for (const p of f.formatToParts(new Date(t))) o[p.type] = p.value; return o;
+    }
+    const tShort = (t, tz) => { const o = parts(t, tz); return `${o.hour}${o.minute} ${o.dayPeriod} ${o.timeZoneName}`; };
+    const tLong = (t, tz) => { const o = parts(t, tz); return `${o.hour}${o.minute} ${o.dayPeriod} ${o.timeZoneName} ${o.weekday} ${o.month} ${o.day} ${o.year}`; };
+    const tClock = (t, tz) => { const o = parts(t, tz); return `${o.hour}${o.minute} ${o.dayPeriod}`; };
+    const z2 = (n) => String(n).padStart(2, "0");
+    const ddhhmm = (t) => { const d = new Date(t); return z2(d.getUTCDate()) + z2(d.getUTCHours()) + z2(d.getUTCMinutes()); };
+    const vtecT = (t) => { const d = new Date(t); return String(d.getUTCFullYear()).slice(2) + z2(d.getUTCMonth() + 1) + z2(d.getUTCDate()) + "T" + z2(d.getUTCHours()) + z2(d.getUTCMinutes()) + "Z"; };
+    const hhmmZ = (t) => { const d = new Date(t); return z2(d.getUTCHours()) + z2(d.getUTCMinutes()) + "Z"; };
+
+    // ------------------------------------------------------------------ text helpers
+    function wrap(text, width, indent, first) {
+        width = width || 69; indent = indent || ""; const out = []; let line = first != null ? first : indent;
+        for (const w of text.split(/\s+/).filter(Boolean)) {
+            if (line.trim().length && (line + (line.endsWith(" ") || line === indent || line === first ? "" : " ") + w).length > width) { out.push(line.replace(/\s+$/, "")); line = indent + w; }
+            else line += (line === indent || line === first || line.endsWith(" ") ? "" : " ") + w;
+        }
+        if (line.trim().length) out.push(line.replace(/\s+$/, ""));
+        return out.join("\n");
+    }
+    const joinAnd = (a) => a.length <= 1 ? (a[0] || "") : a.length === 2 ? `${a[0]} and ${a[1]}` : `${a.slice(0, -1).join(", ")}, and ${a[a.length - 1]}`;
+    const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+    function ugcLine(counties, end) {
+        const by = {}; for (const c of counties) (by[c.st] = by[c.st] || []).push(c.fips.slice(2));
+        let s = ""; for (const st of Object.keys(by).sort()) s += `${st}C` + by[st].sort().join("-") + "-";
+        s += ddhhmm(end) + "-";
+        const out = []; let line = "";
+        for (const tok of s.split(/(?<=-)/)) { if ((line + tok).length > 66) { out.push(line); line = ""; } line += tok; }
+        out.push(line); return out.join("\n");
+    }
+    function latlon(poly) {
+        const pr = poly.map(p => `${Math.round(Math.abs(p[0]) * 100)} ${Math.round(Math.abs(p[1]) * 100)}`);
+        const lines = ["LAT...LON " + pr.slice(0, 4).join(" ")];
+        for (let i = 4; i < pr.length; i += 5) lines.push("      " + pr.slice(i, i + 5).join(" "));
+        return lines.join("\n");
+    }
+    function tml(t, m, pts) { return `TIME...MOT...LOC ${hhmmZ(t)} ${String(Math.round(m.dir) % 360).padStart(3, "0")}DEG ${Math.round(m.spd)}KT ` + pts.map(p => `${Math.round(Math.abs(p[0]) * 100)} ${Math.round(Math.abs(p[1]) * 100)}`).join(" "); }
+    function areaLines(counties) {
+        return counties.map(c => `  ${c.portion ? cap(c.portion) + " " : ""}${c.name} County in ${c.region ? c.region + " " : ""}${c.stName}...`).join("\n");
+    }
+    function countyHeadline(counties, upper) {
+        const names = counties.map(c => `${c.portion ? c.portion + " " : ""}${c.name}`), s = joinAnd(names) + (counties.length > 1 ? " counties" : " County");
+        return upper ? s.toUpperCase() : s;
+    }
+    const HAIL = [[0.75, "penny"], [0.88, "nickel"], [1.00, "quarter"], [1.25, "half dollar"], [1.50, "ping pong ball"], [1.75, "golf ball"], [2.00, "hen egg"], [2.50, "tennis ball"], [2.75, "baseball"], [3.00, "tea cup"], [4.00, "grapefruit"], [4.50, "softball"]];
+    const hailName = (h) => { const x = HAIL.find(a => Math.abs(a[0] - h) < 0.01); return x ? x[1] : `${h.toFixed(2)} inch`; };
+    function svrTier(h) { const w = +h.wind || 0, g = +h.hail || 0; return w >= 80 || g >= 2.75 ? "DESTRUCTIVE" : w >= 70 || g >= 1.75 ? "CONSIDERABLE" : ""; }
+
+    // Call-to-action library (statements as commonly used in WarnGen/HS templates)
+    const CTA = {
+        TO: [
+            { id: "takecover", label: "Take cover now (default)", on: true, text: "TAKE COVER NOW! Move to a basement or an interior room on the lowest floor of a sturdy building. Avoid windows. If you are outdoors, in a mobile home, or in a vehicle, move to the closest substantial shelter and protect yourself from flying debris." },
+            { id: "night", label: "Tornadoes at night", text: "Tornadoes are extremely difficult to see and confirm at night. Do not wait to see or hear the tornado. TAKE COVER NOW!" },
+            { id: "rainwrap", label: "Rain-wrapped tornado", text: "Heavy rainfall may hide this tornado. Do not wait to see or hear the tornado. TAKE COVER NOW!" },
+            { id: "pds", label: "Particularly dangerous situation", text: "You are in a life-threatening situation. Flying debris may be deadly to those caught without shelter. Mobile homes will be destroyed. Considerable damage to homes, businesses, and vehicles is likely and complete destruction is possible." },
+            { id: "report", label: "Report severe weather", text: "To report severe weather, contact your nearest law enforcement agency. They will relay your report to the National Weather Service {OFFICE}." },
+        ],
+        SV: [
+            { id: "protect", label: "Move to an interior room (default)", on: true, text: "For your protection move to an interior room on the lowest floor of a building." },
+            { id: "torpossible", label: "Tornado possible", text: "Remain alert for a possible tornado! Tornadoes can develop quickly from severe thunderstorms. If you spot a tornado go at once into the basement or small central room in a sturdy structure." },
+            { id: "lightning", label: "Large hail, wind and lightning", text: "Large hail, damaging wind, and continuous cloud to ground lightning is occurring with this storm. Move indoors immediately. Lightning is one of nature's leading killers. Remember, if you can hear thunder, you are close enough to be struck by lightning." },
+            { id: "flood", label: "Torrential rainfall", text: "Torrential rainfall is occurring with this storm, and may lead to flash flooding. Do not drive your vehicle through flooded roadways." },
+            { id: "dangerous", label: "Dangerous storm (shelter)", text: "This is a dangerous storm. If you are outdoors, in a mobile home, or in a vehicle, move to the closest substantial shelter and protect yourself from flying debris." },
+            { id: "report", label: "Report severe weather", text: "To report severe weather, contact your nearest law enforcement agency. They will relay your report to the National Weather Service {OFFICE}." },
+        ],
+    };
+    const TOR_SOURCES = [["radar", "Radar indicated rotation"], ["radarconf", "Radar confirmed tornado"], ["spotter", "Weather spotters confirmed tornado"], ["em", "Emergency management confirmed tornado"], ["le", "Law enforcement confirmed tornado"], ["public", "Public confirmed tornado"], ["media", "Broadcast media confirmed tornado"]];
+    const SVR_SOURCES = [["radar", "Radar indicated"], ["spotter", "Trained weather spotters"], ["le", "Law enforcement"], ["em", "Emergency management"], ["public", "Public"], ["mesonet", "Mesonet station"]];
+    const ENDINGS = {
+        TO: [["weak", "Storm weakened; no longer capable of producing a tornado", "The storm which prompted the warning has weakened below severe limits, and no longer appears capable of producing a tornado."],
+            ["svr", "Tornado threat diminished; severe storm continues", "The tornado threat has diminished and the tornado warning has been {VERB}. However, damaging winds remain likely and a severe thunderstorm warning remains in effect for the area."],
+            ["moved", "Storm moved out of the warned area", "The storm which prompted the warning has moved out of the area."]],
+        SV: [["weak", "Storm weakened below severe limits", "The severe thunderstorm which prompted the warning has weakened below severe limits, and no longer poses an immediate threat to life or property."],
+            ["moved", "Storm moved out of the warned area", "The severe thunderstorm which prompted the warning has moved out of the warned area."]],
+    };
+
+    // ------------------------------------------------------------------ products
+    // h: hazard {phen, etn, track, motion, poly, counties, start, end, details:{...}, ctas:[ids]}; ctx: {wfo, office, city, tz, wmo, forecaster, places}
+    function eventBlock(h, ctx, t, svs) {
+        const d = h.details, m = h.motion, pos = curPos(h, t), mph = Math.round(m.spd * MPH_KT), toward = dir16(towardOf(m));
+        const line = h.track.line && h.track.line.length >= 2;
+        let who;
+        if (h.phen === "TO") who = d.source === "radar" ? "a severe thunderstorm capable of producing a tornado" : (d.damage ? "a confirmed large and destructive tornado" : "a confirmed tornado");
+        else who = line ? "severe thunderstorms" : "a severe thunderstorm";
+        const where = line ? `along a line extending from ${locPhrase(pos[0][0], pos[0][1], ctx.places)} to ${locPhrase(pos[pos.length - 1][0], pos[pos.length - 1][1], ctx.places)}`
+            : locPhrase(pos[0][0], pos[0][1], ctx.places);
+        const verb = line && h.phen === "SV" ? "were" : "was";
+        const moving = m.spd >= 3 ? `, moving ${toward} at ${mph} mph` : `, nearly stationary`;
+        const s = `At ${tShort(t, ctx.tz)}, ${who} ${verb} ${line ? "located " + where : "located " + where}${moving}.`;
+        return svs ? wrap(s) : wrap(s, 69, "  ", "* ");
+    }
+    function curPos(h, t) {
+        const pts = h.track.line && h.track.line.length >= 2 ? h.track.line : [h.track.point];
+        return pts.map(p => advect(p, h.motion, t - h.track.t));
+    }
+    function hazardBlock(h, ctx, indent) {
+        const d = h.details, ind = indent ? "  " : "", hang = "         ";
+        const lines = [];
+        if (h.phen === "TO") {
+            lines.push(`${ind}HAZARD...${d.damage === "CATASTROPHIC" ? "Deadly tornado" : d.damage === "CONSIDERABLE" ? "Damaging tornado" : "Tornado"}${d.hail >= 0.75 ? ` and ${hailName(d.hail)} size hail` : ""}.`);
+            lines.push(`${ind}SOURCE...${(TOR_SOURCES.find(s => s[0] === d.source) || TOR_SOURCES[0])[1]}.`);
+            const imp = d.damage ? "You are in a life-threatening situation. Flying debris may be deadly to those caught without shelter. Mobile homes will be destroyed. Considerable damage to homes, businesses, and vehicles is likely and complete destruction is possible."
+                : "Flying debris will be dangerous to those caught without shelter. Mobile homes will be damaged or destroyed. Damage to roofs, windows, and vehicles will occur. Tree damage is likely.";
+            lines.push(wrap(imp, 69, ind + hang, `${ind}IMPACT...`));
+        } else {
+            const hz = []; if (d.wind) hz.push(`${d.wind} mph wind gusts`); if (d.hail >= 0.75) hz.push(`${hailName(d.hail)} size hail`);
+            lines.push(`${ind}HAZARD...${cap(joinAnd(hz)) || "Damaging winds"}.`);
+            const src = (SVR_SOURCES.find(s => s[0] === d.source) || SVR_SOURCES[0])[1];
+            lines.push(`${ind}SOURCE...${d.source === "mesonet" && d.mesonet ? `Mesonet station ${d.mesonet}` : src}.`);
+            const imp = [];
+            if (d.hail >= 1.75) imp.push("People and animals outdoors will be injured. Expect hail damage to roofs, siding, windows, and vehicles.");
+            else if (d.hail >= 0.75) imp.push("Hail damage to vehicles is expected.");
+            if (d.wind >= 80) imp.push("Flying debris will be dangerous to those caught without shelter. Mobile homes will be heavily damaged. Expect considerable damage to roofs, windows, and vehicles. Extensive tree damage and power outages are likely.");
+            else if (d.wind >= 70) imp.push("Expect considerable tree damage. Damage is likely to mobile homes, roofs, and outbuildings.");
+            else if (d.wind) imp.push("Expect wind damage to roofs, siding, and trees.");
+            lines.push(wrap(imp.join(" ") || "Expect wind damage.", 69, ind + hang, `${ind}IMPACT...`));
+        }
+        if (d.report) lines.splice(1, 0, wrap(`${d.report}`, 69, ind, ind));
+        return lines.join("\n\n");
+    }
+    function locBlock(h, ctx, t, indent) {
+        const ind = indent ? "  " : "";
+        const im = impacted(h.clipPoly || h.poly, ctx.places, { point: curPos(h, t)[0], line: h.track.line && h.track.line.length >= 2 ? curPos(h, t) : null }, h.motion, t);
+        if (!im.length) return "";
+        if (h.details.pathcast) {
+            const groups = []; for (const p of im.slice(0, 14)) { const k = tClock(Math.ceil(p.t / 300e3) * 300e3, ctx.tz); const g = groups.find(x => x.k === k); g ? g.n.push(p.name) : groups.push({ k, n: [p.name] }); }
+            const who = h.phen === "TO" ? (h.details.source === "radar" ? "This dangerous storm" : "The tornado") : "This severe storm";
+            const head = indent ? `* ${who} will be near...` : `${who} will be near...`;
+            return head + "\n" + groups.map(g => wrap(`${joinAnd(g.n)} around ${g.k}.`, 69, ind + "  ", ind + "  ")).join("\n");
+        }
+        return (indent ? "* Locations impacted include..." : "Locations impacted include...") + "\n" + wrap(joinAnd(im.slice(0, 12).map(p => p.name)) + ".", 69, ind, ind);
+    }
+    function ctaBlock(h, ctx) {
+        const L = CTA[h.phen].filter(c => (h.ctas || []).includes(c.id)).map(c => wrap(c.text.replace("{OFFICE}", ctx.city)));
+        if (!L.length) return "";
+        return "PRECAUTIONARY/PREPAREDNESS ACTIONS...\n\n" + L.join("\n\n") + "\n\n&&\n\n";
+    }
+    function tagBlock(h, t) {
+        const d = h.details, L = [];
+        if (h.phen === "TO") {
+            L.push(`TORNADO...${d.source === "radar" ? "RADAR INDICATED" : "OBSERVED"}`);
+            if (d.damage) L.push(`TORNADO DAMAGE THREAT...${d.damage}`);
+            L.push(`MAX HAIL SIZE...${(d.hail >= 0.75 ? d.hail : 0).toFixed(2)} IN`);
+        } else {
+            if (d.torPossible) L.push("TORNADO...POSSIBLE");
+            const tier = svrTier(d); if (tier) L.push(`THUNDERSTORM DAMAGE THREAT...${tier}`);
+            L.push(`MAX HAIL SIZE...${(d.hail >= 0.75 ? d.hail : 0).toFixed(2)} IN`);
+            L.push(`MAX WIND GUST...${d.wind || 0} MPH`);
+        }
+        return L.join("\n");
+    }
+    const NAME = { TO: "Tornado Warning", SV: "Severe Thunderstorm Warning" }, PIL = { TO: "TOR", SV: "SVR" };
+    const vtec = (act, h, ctx, start, end) => `/O.${act}.K${ctx.wfo}.${h.phen}.W.${String(h.etn).padStart(4, "0")}.${start ? vtecT(start) : "000000T0000Z"}-${vtecT(end)}/`;
+    function header(pil, t, ctx, cor) { const dg = ctx.wmoDigit || "3"; return `${pil === "SVS" ? "WWUS5" : pil === "SVR" ? "WUUS5" : "WFUS5"}${dg} K${ctx.wfo} ${ddhhmm(t)}${cor ? " CCA" : ""}\n${pil}${ctx.wfo}\n`; }
+    function sig(ctx) { return `$$\n\n${ctx.forecaster || "XX"}`; }
+    function geoBlock(h, t) { const poly = h.clipPoly || h.poly; return latlon(poly) + "\n" + tml(t, h.motion, curPos(h, t)) + "\n\n" + tagBlock(h, t) + "\n\n"; }
+
+    // NEW warning (TOR/SVR)
+    function productNew(h, ctx, t, opt) {
+        const d = h.details, eas = h.phen === "TO" || svrTier(d) === "DESTRUCTIVE";
+        let s = header(PIL[h.phen], t, ctx, opt && opt.cor);
+        s += `\n${ugcLine(h.counties, h.end)}\n${vtec(opt && opt.cor ? "COR" : "NEW", h, ctx, h.start, h.end)}\n\n`;
+        s += `BULLETIN - ${eas ? "EAS ACTIVATION REQUESTED" : "IMMEDIATE BROADCAST REQUESTED"}\n${NAME[h.phen]}${opt && opt.cor ? "...CORRECTED" : ""}\nNational Weather Service ${ctx.office}\n${tLong(t, ctx.tz)}\n\n`;
+        if (h.phen === "TO" && d.damage === "CATASTROPHIC") s += wrap(`...TORNADO EMERGENCY FOR ${(d.emergencyFor || "|*LOCATION*|").toUpperCase()}...`) + "\n\n";
+        s += `The National Weather Service in ${ctx.city} has issued a\n\n* ${NAME[h.phen]} for...\n${areaLines(h.counties)}\n\n* Until ${tShort(h.end, ctx.tz)}.\n\n`;
+        s += eventBlock(h, ctx, t, false) + "\n\n";
+        if (h.phen === "TO" && d.damage === "CATASTROPHIC") s += wrap(`This is a TORNADO EMERGENCY for ${d.emergencyFor || "|*LOCATION*|"}. A deadly tornado is on the ground. Seek shelter now!`, 69, "  ", "  ") + "\n\n";
+        else if (d.damage === "CONSIDERABLE" && h.phen === "TO") s += "  This is a PARTICULARLY DANGEROUS SITUATION. TAKE COVER NOW!\n\n";
+        s += hazardBlock(h, ctx, true) + "\n\n";
+        const loc = locBlock(h, ctx, t, true); if (loc) s += loc + "\n\n";
+        s += ctaBlock(h, ctx);
+        if (!ctaBlock(h, ctx)) s += "&&\n\n";
+        s += geoBlock(h, t) + sig(ctx);
+        return s;
+    }
+    // Severe weather statement: CON (with optional partial CAN segment), CAN, EXP
+    function segHeader(counties, end, vt, t, ctx) {
+        return `${ugcLine(counties, end)}\n${vt}\n\n${counties.map(c => `${c.name} ${c.st}`).join("-")}-\n${tLong(t, ctx.tz)}\n\n`;
+    }
+    function productSVS(h, ctx, t, action, opt) {
+        opt = opt || {};
+        const name = NAME[h.phen], NAMEU = name.toUpperCase(), d = h.details;
+        let s = header("SVS", t, ctx, opt.cor) + `\nSevere Weather Statement${opt.cor ? "...CORRECTED" : ""}\nNational Weather Service ${ctx.office}\n${tLong(t, ctx.tz)}\n\n`;
+        const dropped = opt.dropped || [];
+        if (action === "CON" || action === "COR") {
+            if (dropped.length) {
+                s += segHeader(dropped, h.end, vtec("CAN", h, ctx, null, h.end), t, ctx);
+                s += wrap(`...THE ${NAMEU} IS CANCELLED FOR ${countyHeadline(dropped, true)}...`) + "\n\n";
+                s += wrap(`The ${h.phen === "TO" ? "tornado threat" : "severe thunderstorm threat"} has moved out of ${dropped.length > 1 ? "these areas" : "this area"}. The warning will be allowed to continue for the remaining counties.`) + "\n\n" + "$$\n\n";
+            }
+            s += segHeader(h.counties, h.end, vtec(action === "COR" ? "COR" : "CON", h, ctx, null, h.end), t, ctx);
+            if (h.phen === "TO" && d.damage === "CATASTROPHIC") s += wrap(`...TORNADO EMERGENCY FOR ${(d.emergencyFor || "|*LOCATION*|").toUpperCase()}...`) + "\n\n";
+            s += wrap(`...A ${NAMEU} REMAINS IN EFFECT UNTIL ${tShort(h.end, ctx.tz).toUpperCase()} FOR ${countyHeadline(h.counties, true)}...`) + "\n\n";
+            s += eventBlock(h, ctx, t, true) + "\n\n" + hazardBlock(h, ctx, false) + "\n\n";
+            const loc = locBlock(h, ctx, t, false); if (loc) s += loc + "\n\n";
+            const cta = ctaBlock(h, ctx); s += cta || "&&\n\n";
+            s += geoBlock(h, t) + sig(ctx);
+            return s;
+        }
+        // CAN or EXP for the whole warning
+        const end = ENDINGS[h.phen].find(e => e[0] === opt.reason) || ENDINGS[h.phen][0];
+        const verb = action === "CAN" ? "cancelled" : "allowed to expire";
+        s += segHeader(h.counties, h.end, vtec(action, h, ctx, null, h.end), t, ctx);
+        const hl = action === "CAN" ? `...THE ${NAMEU} FOR ${countyHeadline(h.counties, true)} IS CANCELLED...` : t >= h.end ? `...THE ${NAMEU} FOR ${countyHeadline(h.counties, true)} HAS EXPIRED...` : `...THE ${NAMEU} FOR ${countyHeadline(h.counties, true)} WILL EXPIRE AT ${tShort(h.end, ctx.tz).toUpperCase()}...`;
+        s += wrap(hl) + "\n\n";
+        let txt = end[2].replace("{VERB}", verb === "cancelled" ? "cancelled" : "allowed to expire");
+        if (end[0] !== "svr") txt += ` Therefore, the warning ${action === "CAN" ? "has been cancelled" : "will be allowed to expire"}.`;
+        if (opt.remark) txt += " " + opt.remark;
+        s += wrap(txt) + "\n\n";
+        if (opt.reportCta) s += wrap(CTA[h.phen].find(c => c.id === "report").text.replace("{OFFICE}", ctx.city)) + "\n\n";
+        s += latlon(h.clipPoly || h.poly) + "\n" + tml(t, h.motion, curPos(h, t)) + "\n\n" + sig(ctx);
+        return s;
+    }
+    function framed(text) { const m = text.match(/\|\*[\s\S]*?\*\|/g); return m || []; }
+
+    return { STATES, DIR16, dir16, dir8, proj, move, distKm, bearing, motionFrom, advect, towardOf, swath, inRing, inRings, areaKm2, centroid, simplify, clip, convexHull,
+        nearest, locPhrase, impacted, tShort, tLong, tClock, ddhhmm, vtecT, hhmmZ, wrap, ugcLine, latlon, tml, svrTier, hailName, HAIL, CTA, TOR_SOURCES, SVR_SOURCES, ENDINGS,
+        productNew, productSVS, curPos, framed, NAME, PIL, countiesFromTopo, regionOf };
+})();
+
+
+// =====================================================================================================
+// HAZARD SERVICES (convective) practice tool, laid out like AWIPS HS-Convective inside the radar workspace:
+//   Console (hazard table, timeline, Storm Track Tool) docked under the map, Hazard Information Dialog (HID)
+//   on the right, Storm Track Tool dialog, Product Editor, Setup, and a practice scorecard.
+//   Practice only: nothing is ever transmitted.
+// =====================================================================================================
+const HSUI = (() => {
+    const C = HSCORE, A = () => RADARV.api, $ = (id) => document.getElementById(id);
+    const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } } };
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const IEM = "https://mesonet.agron.iastate.edu";
+    const COL = { TO: "#ff2020", SV: "#ffd400" }, LONG = { TO: "TO.W (Tornado Warning)", SV: "SV.W (Severe Thunderstorm Warning)" };
+    const ST = { on: false, inited: false, hz: [], sel: [], hid: null, nextId: 1, wfo: null, office: "", city: "", tz: "America/New_York", wmoDigit: "3",
+        counties: [], all: null, byState: {}, places: [], cwaEdges: null, opts: Object.assign({ hideReal: true, clip: true, showCwa: true, durTO: 30, durSV: 45, user: "" }, LS.get("hsOpts", {})),
+        drag: null, score: null, showScore: true, msg: "" };
+    const now = () => A().clockNow();
+    const minute = (t) => Math.floor(t / 60e3) * 60e3;
+    const zt = (t) => new Date(t).toISOString().slice(11, 16) + "Z";
+    const lt = (t) => { try { return C.tClock(t, ST.tz); } catch (e) { return zt(t); } };
+    const ctx = () => ({ wfo: ST.wfo || "XXX", office: ST.office || (ST.wfo || "XXX"), city: ST.city || ST.office || (ST.wfo || "XXX"), tz: ST.tz, wmoDigit: ST.wmoDigit, forecaster: (ST.opts.user || "Practice").toUpperCase(), places: ST.places });
+
+    // ------------------------------------------------------------------ status logic (HS statuses)
+    function statusOf(h, t) {
+        if (h.status === "PENDING" || h.status === "PROPOSED") return h.status;
+        if (h.ended) return "ENDED";
+        if (t >= h.end + 10 * 60e3) return "ENDED";
+        if (t >= h.end) return "ELAPSING";
+        if (h.userEnding || t >= h.end - 5 * 60e3) return "ENDING";
+        return "ISSUED";
+    }
+    const editable = (h) => { const s = statusOf(h, now()); return s === "PENDING" || s === "PROPOSED" || s === "ISSUED"; };
+    const isLive = (h) => statusOf(h, now()) !== "ENDED";
+
+    // ------------------------------------------------------------------ geometry for a hazard
+    const frameT = () => { const f = A().frame(); return f && f.time ? f.time : now(); };
+    function trackAt(h, t) {
+        const dt = t - h.track.t;
+        if (h.track.line) return { line: h.track.line.map(p => C.advect(p, h.motion, dt)), t };
+        return { point: C.advect(h.track.point, h.motion, dt), t };
+    }
+    function regen(h, keepEdits) {
+        const t = now(), dur = h.status === "PENDING" || h.status === "PROPOSED" ? h.dur : Math.max(5, (h.end - t) / 60e3);
+        if (!h.edited || !keepEdits) { h.poly = C.swath(trackAt(h, t), h.motion, dur, h.phen); h.edited = false; }
+        reclip(h);
+    }
+    function reclip(h) {
+        let pool = ST.opts.clip && ST.counties.length ? ST.counties : nearbyCounties(h.poly);
+        const issued = h.issued;
+        if (issued) { const keep = new Set(issued.counties.map(c => c.fips)); pool = pool.filter(c => keep.has(c.fips)); }
+        const r = C.clip(h.poly, pool, { within: issued ? issued.clipPoly : null });
+        h.clipPoly = r.poly; h.counties = r.counties; h.cutFrac = r.cutFrac;
+    }
+    function nearbyCounties(poly) {
+        if (!ST.all) return [];
+        const c = C.centroid(poly); return ST.all.filter(k => Math.abs(k.ctr[0] - c[0]) < 2.5 && Math.abs(k.ctr[1] - c[1]) < 3);
+    }
+    function defaultMotion() { const d = +($("rdMdir") || {}).value, s = +($("rdMspd") || {}).value; return { dir: isFinite(d) ? d : 240, spd: isFinite(s) ? s : 30 }; }
+    function setMotionFromPicks(h) {
+        const P = h.picks.filter(p => p.t != null); const times = [...new Set(P.map(p => p.t))];
+        if (times.length < 2) return;
+        const pts = P.map(p => p.line ? { lat: (p.line[0][0] + p.line[1][0]) / 2, lon: (p.line[0][1] + p.line[1][1]) / 2, t: p.t } : { lat: p.lat, lon: p.lon, t: p.t });
+        const m = C.motionFrom(pts); if (!m || pts[pts.length - 1].t - pts[0].t < 90e3) return;
+        h.motion = { dir: m.dir, spd: Math.min(120, m.spd) }; h.motionSrc = `${times.length} frames`;
+    }
+
+    // ------------------------------------------------------------------ data: places, counties, office
+    async function loadPlaces() {
+        try { const r = await fetch("places_us.json"); if (r.ok) ST.places = await r.json(); } catch (e) { /* optional */ }
+        if (!ST.places.length) msg("Town list (places_us.json) didn't load: warning text will say 'in a sparsely populated area' and list no towns.");
+    }
+    async function loadCounties() {
+        const topo = await A().loadTopo(); if (!topo || topo.failed) { msg("County boundaries didn't load; warnings can't list counties.", true); return; }
+        ST.topo = topo; ST.all = C.countiesFromTopo(topo, null); ST.byState = {};
+        for (const c of ST.all) (ST.byState[c.st] = ST.byState[c.st] || []).push(c);
+        for (const c of ST.all) c.region = C.regionOf(c, ST.byState[c.st]);
+    }
+    async function detectOffice() {
+        const r = A().S.radar || {}; if (r.lat == null) return null;
+        try { const j = await (await fetch(`https://api.weather.gov/points/${r.lat.toFixed(4)},${r.lon.toFixed(4)}`, { headers: { Accept: "application/geo+json" } })).json(); return { wfo: j.properties.cwa, tz: j.properties.timeZone }; }
+        catch (e) { return null; }
+    }
+    async function setOffice(wfo, tz) {
+        wfo = String(wfo || "").toUpperCase().replace(/^K(?=[A-Z]{3}$)/, ""); if (!/^[A-Z]{3}$/.test(wfo)) return;
+        ST.wfo = wfo; ST.office = wfo; ST.city = wfo; if (tz) ST.tz = tz;
+        try {
+            const j = await (await fetch(`https://api.weather.gov/offices/${wfo}`, { headers: { Accept: "application/geo+json" } })).json();
+            if (j && j.name) { ST.office = j.name.replace(",", ""); ST.city = j.name.split(",")[0]; }
+            const par = String(j.parentOrganization || ""); ST.wmoDigit = /ERH/.test(par) ? "1" : /SRH/.test(par) ? "4" : /WRH/.test(par) ? "5" : /ARH/.test(par) ? "7" : /PRH/.test(par) ? "9" : "3";
+        } catch (e) { /* keep code */ }
+        await loadCWA(wfo);
+        if (!tz && ST.counties.length) { try { const c = ST.counties[0].ctr; const j = await (await fetch(`https://api.weather.gov/points/${c[0].toFixed(4)},${c[1].toFixed(4)}`)).json(); ST.tz = j.properties.timeZone || ST.tz; } catch (e) { /* keep */ } }
+        LS.set("hsWfo", ST.wfo); renderConsole(); A().requestDraw();
+    }
+    async function loadCWA(wfo) {
+        ST.counties = []; ST.cwaEdges = null;
+        if (!ST.all) await loadCounties(); if (!ST.all) return;
+        let ugcs = [];
+        try {
+            const j = await (await fetch(`${IEM}/api/1/nws/ugcs.json?wfo=${wfo}`)).json();
+            const rows = Array.isArray(j) ? j : j.data || (j.features || []).map(f => f.properties) || [];
+            ugcs = rows.map(r => r.ugc || r.UGC).filter(u => /^[A-Z]{2}C\d{3}$/.test(u || ""));
+        } catch (e) { /* below */ }
+        if (!ugcs.length) { msg(`Couldn't load ${wfo}'s county list from the Iowa Environmental Mesonet, so warnings aren't clipped to the office's area.`, true); return; }
+        const ab = {}; for (const [f, v] of Object.entries(C.STATES)) ab[v[0]] = f;
+        const set = new Set(ugcs.map(u => (ab[u.slice(0, 2)] || "??") + u.slice(3)));
+        ST.counties = ST.all.filter(c => set.has(c.fips));
+        // office boundary = county arcs used by exactly one office county
+        const topo = ST.topo, use = new Map();
+        for (const g of topo.objects.counties.geometries) {
+            if (!set.has(String(g.id).padStart(5, "0"))) continue;
+            const walk = (a) => { if (typeof a === "number") { const i = a < 0 ? ~a : a; use.set(i, (use.get(i) || 0) + 1); } else a.forEach(walk); }; walk(g.arcs);
+        }
+        const T = topo.transform; ST.cwaEdges = [];
+        for (const [i, n] of use) { if (n !== 1) continue; let x = 0, y = 0; ST.cwaEdges.push(topo.arcs[i].map(([dx, dy]) => { x += dx; y += dy; return [y * T.scale[1] + T.translate[1], x * T.scale[0] + T.translate[0]]; })); }
+        msg("");
+    }
+    function nextEtn(phen, peek) {
+        const y = new Date(now()).getUTCFullYear(), k = `hsEtn:${ST.wfo}:${phen}:${y}`, n = (LS.get(k, 0) || 0) + 1;
+        if (!peek) LS.set(k, n); return n;
+    }
+
+    // ------------------------------------------------------------------ creating hazards (Storm Track Tool)
+    function defaults(phen) {
+        return phen === "TO" ? { source: "radar", hail: 1.0, damage: "", report: "", emergencyFor: "", pathcast: false }
+            : { source: "radar", hail: 1.0, wind: 60, torPossible: false, report: "", pathcast: false, mesonet: "" };
+    }
+    function newHazard(phen, kind) {
+        const S = A().S, [lat, lon] = A().unmerc(S.view.x, S.view.y), t = frameT(), m = defaultMotion();
+        const toward = C.towardOf(m);
+        const track = kind === "line" ? { line: [C.move(lat, lon, toward - 90, 30), C.move(lat, lon, toward + 90, 30)], t } : { point: [lat, lon], t };
+        const h = { id: ST.nextId++, phen, kind, status: "PENDING", etn: null, track, picks: [], motion: m, motionSrc: "default (radar storm motion)", dur: phen === "TO" ? +ST.opts.durTO : +ST.opts.durSV,
+            edited: false, details: defaults(phen), ctas: C.CTA[phen].filter(c => c.on).map(c => c.id), products: [], history: [], created: now(), user: ST.opts.user };
+        regen(h); ST.hz.push(h); select([h.id]);
+        msg(`New ${phen}.W pending. Drag the storm dot onto the storm, then step back a few frames and drag it again to set the motion.`);
+    }
+
+    // ------------------------------------------------------------------ products
+    function snapshot(h, t) {               // hazard as it would be issued at t
+        const x = Object.assign({}, h);
+        if (h.status === "PENDING" || h.status === "PROPOSED") {
+            x.start = h.start || minute(t); x.end = h.end || Math.round((x.start + h.dur * 60e3) / 300e3) * 300e3; x.etn = h.etn || nextEtn(h.phen, true);
+        }
+        x.track = trackAt(h, t);
+        return x;
+    }
+    function buildText(h, action, opt) {
+        const t = minute(now()), x = snapshot(h, t);
+        if (!x.counties || !x.counties.length) throw new Error("The polygon doesn't cover any county" + (ST.opts.clip && ST.counties.length ? ` in ${ST.wfo}'s area` : "") + ".");
+        if (action === "NEW") return C.productNew(x, ctx(), t);
+        if (action === "CON") return C.productSVS(x, ctx(), t, "CON", { dropped: (h.issued ? h.issued.counties : []).filter(c => !x.counties.some(k => k.fips === c.fips)) });
+        if (action === "CAN" || action === "EXP") { x.counties = h.issued.counties; x.clipPoly = h.issued.clipPoly; return C.productSVS(x, ctx(), t, action, opt || h.ending || {}); }
+        if (action === "COR") {
+            const last = h.products[h.products.length - 1]; if (!last) throw new Error("nothing to correct");
+            return last.text.replace(/^(\w{4}\d{2} K\w{3} \d{6})(?: CCA)?/, "$1 CCA").replace(/\/O\.(NEW|CON|COR)\./, "/O.COR.")
+                .replace(/^(Tornado Warning|Severe Thunderstorm Warning|Severe Weather Statement)$/m, "$1...CORRECTED");
+        }
+        throw new Error("unknown action " + action);
+    }
+    function actionFor(h) {
+        const s = statusOf(h, now());
+        if (s === "PENDING" || s === "PROPOSED") return "NEW";
+        if (s === "ISSUED") return "CON";
+        if (s === "ENDING") return h.userEnding ? "CAN" : "EXP";
+        if (s === "ELAPSING") return "EXP";
+        return null;
+    }
+    function preview(ids) {
+        const items = [];
+        for (const id of ids) {
+            const h = byId(id); if (!h) continue; const act = h._corr ? "COR" : actionFor(h);
+            if (!act) continue;
+            try { items.push({ id, act, text: buildText(h, act), edited: false }); } catch (e) { alertBox(`${LONG[h.phen]} ${h.etn ? "#" + h.etn : ""}: ${e.message}`); }
+        }
+        if (items.length) openEditor(items);
+    }
+    function issue(item) {
+        const h = byId(item.id); if (!h) return;
+        const t = minute(now()), act = item.act;
+        let text = item.edited ? item.text : buildText(h, act);
+        if (act === "NEW") {
+            h.etn = nextEtn(h.phen, false); h.start = t; h.end = Math.round((t + h.dur * 60e3) / 300e3) * 300e3;
+            if (!item.edited) text = buildText(h, "NEW");
+            h.status = "ISSUED";
+        }
+        if (act === "CAN" || act === "EXP") { h.ended = act; h.endedAt = t; }
+        if (act !== "COR") { if (act !== "CAN" && act !== "EXP") { h.issued = { t, clipPoly: h.clipPoly, counties: h.counties.slice(), track: trackAt(h, t), motion: Object.assign({}, h.motion) }; h.history.push({ t, poly: h.clipPoly, counties: h.counties.slice() }); } }
+        h.products.push({ t, act, text }); h._corr = false; h.userEnding = h.ended ? false : h.userEnding;
+        h.edited = false;
+    }
+
+    // ------------------------------------------------------------------ DOM
+    function build() {
+        const rv = $("radarView");
+        // console (docked under the map)
+        const con = document.createElement("div"); con.id = "hsConsole"; con.className = "hs-console";
+        con.innerHTML = `<div class="hs-grip" id="hsGrip" title="Drag to resize"></div>
+          <div class="hs-tb">
+            <span class="hs-title">Hazard Services</span><span class="hs-pract">PRACTICE</span>
+            <button id="hsSTT" class="hs-tool" title="Storm Track Tool: start a convective warning">🌪 Storm Track</button>
+            <button id="hsSetup" class="hs-tool" title="Office, forecaster and practice settings">Setup</button>
+            <button id="hsScore" class="hs-tool" title="Score this practice session against storm reports and the real warnings">Score</button>
+            <label class="hs-chk" title="Hide the real warnings issued by your practice office while you practice"><input type="checkbox" id="hsHideReal"> Hide real ${"<span id='hsWfoLbl'></span>"} warnings</label>
+            <span class="hs-sp"></span><span id="hsMsg" class="hs-msg"></span>
+            <span id="hsClock" class="hs-clock"></span>
+          </div>
+          <div class="hs-tablewrap"><table class="hs-table"><thead><tr>
+            <th>Event ID</th><th>Hazard Type</th><th>Status</th><th>VTEC</th><th>Start</th><th>End</th><th>Issue Time</th><th>Time Left</th><th>IBW</th><th>Counties</th><th class="hs-tl-h" id="hsTlHead">Timeline</th>
+          </tr></thead><tbody id="hsRows"></tbody></table></div>`;
+        rv.appendChild(con);
+        // HID in the right panel, with tabs
+        const right = rv.querySelector(".rd-right"), mapPane = document.createElement("div"); mapPane.id = "rdPaneMap";
+        while (right.firstChild) mapPane.appendChild(right.firstChild);
+        const tabs = document.createElement("div"); tabs.className = "hs-rtabs"; tabs.id = "hsRTabs";
+        tabs.innerHTML = `<button data-p="hid" class="on">Hazard Information</button><button data-p="map">Map &amp; Display</button>`;
+        const hid = document.createElement("div"); hid.id = "hsHID"; hid.className = "hs-hid";
+        right.appendChild(tabs); right.appendChild(hid); right.appendChild(mapPane);
+        tabs.onclick = (e) => { const b = e.target.closest("button"); if (b) rtab(b.dataset.p); };
+        // floating dialogs
+        const dl = document.createElement("div"); dl.innerHTML = `
+          <div id="hsSTTDlg" class="hs-dlg" style="display:none"><div class="hs-dlg-h">Storm Track Tool</div><div class="hs-dlg-b">
+            <div class="hs-grp"><div class="hs-grp-t">Hazard Type</div>
+              <label><input type="radio" name="hsSttT" value="TO"> TO.W — Tornado Warning</label>
+              <label><input type="radio" name="hsSttT" value="SV" checked> SV.W — Severe Thunderstorm Warning</label></div>
+            <div class="hs-grp"><div class="hs-grp-t">Track Type</div>
+              <label><input type="radio" name="hsSttK" value="point" checked> One Storm</label>
+              <label><input type="radio" name="hsSttK" value="line"> Line of Storms</label></div>
+          </div><div class="hs-dlg-f"><button id="hsSttOk" class="hs-btn hs-pri">OK</button><button id="hsSttCancel" class="hs-btn">Cancel</button></div></div>
+          <div id="hsEditor" class="hs-modal" style="display:none"><div class="hs-dlg hs-pe"><div class="hs-dlg-h">Product Editor <span class="hs-pract">PRACTICE — NOT FOR DISSEMINATION</span></div>
+            <div class="hs-pe-tabs" id="hsPeTabs"></div><textarea id="hsPeText" spellcheck="false"></textarea><div id="hsPeWarn" class="hs-pe-warn"></div>
+            <div class="hs-dlg-f"><button id="hsPeIssue" class="hs-btn hs-pri">Issue</button><button id="hsPeRegen" class="hs-btn" title="Discard edits and regenerate this product">Regenerate</button><button id="hsPeDismiss" class="hs-btn">Dismiss</button></div></div></div>
+          <div id="hsSetupDlg" class="hs-modal" style="display:none"><div class="hs-dlg" style="width:430px"><div class="hs-dlg-h">Hazard Services Setup</div><div class="hs-dlg-b">
+            <label class="hs-row">Office (WFO) <input id="hsSetWfo" maxlength="4" style="width:60px"> <button id="hsSetDetect" class="hs-btn">From radar</button></label>
+            <div class="hs-note" id="hsSetInfo"></div>
+            <label class="hs-row">Forecaster (signature) <input id="hsSetUser" style="width:150px" placeholder="initials or name"></label>
+            <label class="hs-row">Default duration TOR <input id="hsSetDurTO" type="number" min="15" max="60" step="5" style="width:50px"> min · SVR <input id="hsSetDurSV" type="number" min="15" max="90" step="5" style="width:50px"> min</label>
+            <label class="hs-row"><input type="checkbox" id="hsSetClip"> Clip polygons to the office's counties</label>
+            <label class="hs-row"><input type="checkbox" id="hsSetCwa"> Outline the office's area on the map</label>
+            <div class="hs-note">Practice runs on the radar clock: <b>Live</b> uses real time; for a past case load it in <b>Events</b> or <b>Archive</b> and press <b>DRT ▶</b> so new scans arrive as time advances. ETNs here are practice numbers.</div>
+          </div><div class="hs-dlg-f"><button id="hsSetOk" class="hs-btn hs-pri">OK</button><button id="hsSetCancel" class="hs-btn">Cancel</button></div></div></div>
+          <div id="hsScoreDlg" class="hs-modal" style="display:none"><div class="hs-dlg" style="width:min(1060px,96vw)"><div class="hs-dlg-h">Practice Scorecard <span class="hs-pract">PRACTICE</span></div><div class="hs-dlg-b" id="hsScoreBody" style="max-height:70vh;overflow:auto"></div>
+            <div class="hs-dlg-f"><label class="hs-chk"><input type="checkbox" id="hsScoreShow" checked> Show reports and real warnings on the map</label><span class="hs-sp"></span><button id="hsScoreClose" class="hs-btn">Close</button></div></div></div>
+          <div id="hsTextDlg" class="hs-modal" style="display:none"><div class="hs-dlg hs-pe"><div class="hs-dlg-h" id="hsTextHead">Products</div><div class="hs-pe-tabs" id="hsTextTabs"></div><textarea id="hsTextBody" readonly spellcheck="false"></textarea>
+            <div class="hs-dlg-f"><button id="hsTextClose" class="hs-btn">Close</button></div></div></div>
+          <div id="hsMenu" class="hs-menu" style="display:none"></div>`;
+        while (dl.firstChild) rv.appendChild(dl.firstChild);
+        // top-bar launcher
+        const tb = rv.querySelector(".rd-top"), b = document.createElement("button");
+        b.id = "rdHS"; b.className = "rd-btn rd-hs"; b.textContent = "Hazard Services"; b.title = "Open the Hazard Services warning practice tool (console, Storm Track Tool, HID)";
+        tb.insertBefore(b, $("rdStatus")); b.onclick = () => toggle(!ST.on);
+        wire();
+    }
+    function rtab(p) {
+        document.querySelectorAll("#hsRTabs button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+        $("hsHID").style.display = p === "hid" ? "" : "none"; $("rdPaneMap").style.display = p === "map" ? "" : "none";
+        $("radarView").classList.toggle("hs-wide", p === "hid" && ST.on);
+        setTimeout(() => window.dispatchEvent(new Event("resize")), 0);
+    }
+    function toggle(on) {
+        if (on && !ST.inited) { ST.inited = true; build(); init(); }
+        ST.on = on; LS.set("hsOn", on);
+        $("rdHS").classList.toggle("on", on);
+        $("radarView").classList.toggle("hs-on", on);
+        $("hsRTabs").style.display = on ? "" : "none";
+        if (on) rtab(ST.sel.length ? "hid" : "map"); else { $("hsHID").style.display = "none"; $("rdPaneMap").style.display = ""; $("radarView").classList.remove("hs-wide"); }
+        hooks(on); renderConsole(); renderHID(); A().syncWx(); A().requestDraw();
+        setTimeout(() => window.dispatchEvent(new Event("resize")), 0);
+    }
+    async function init() {
+        $("hsHideReal").checked = !!ST.opts.hideReal;
+        loadPlaces();
+        await loadCounties();
+        const saved = LS.get("hsWfo", null), det = await detectOffice();
+        await setOffice(saved || (det && det.wfo) || "JKL", det && (!saved || saved === det.wfo) ? det.tz : null);
+        setInterval(tick, 1000);
+    }
+    function msg(t, err) { ST.msg = t; const el = $("hsMsg"); if (el) { el.textContent = t; el.classList.toggle("err", !!err); } }
+    function alertBox(t) { msg(t, true); }
+    const byId = (id) => ST.hz.find(h => h.id === id);
+    function select(ids, additive) {
+        ST.sel = additive ? [...new Set(ST.sel.concat(ids))] : ids.slice();
+        if (ids.length) ST.hid = ids[ids.length - 1];
+        if (ST.sel.length) rtab("hid");
+        renderConsole(); renderHID(); A().requestDraw();
+    }
+
+    // ------------------------------------------------------------------ console
+    function fmtLeft(ms) { if (ms <= 0) return "0:00"; const m = Math.floor(ms / 60e3); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; }
+    function ibw(h) {
+        const d = h.details;
+        if (h.phen === "TO") return [d.source === "radar" ? "RADAR IND" : "OBSERVED", d.damage ? (d.damage === "CATASTROPHIC" ? "CATA" : "CONS") : "", d.hail >= 0.75 ? d.hail.toFixed(2) + '"' : ""].filter(Boolean).join(" ");
+        return [d.wind ? d.wind + " MPH" : "", d.hail >= 0.75 ? d.hail.toFixed(2) + '"' : "", C.svrTier(d) ? C.svrTier(d).slice(0, 4) : "", d.torPossible ? "TOR POSS" : ""].filter(Boolean).join(" ");
+    }
+    function renderConsole() {
+        if (!ST.inited) return;
+        const t = now(), tb = $("hsRows"), w0 = t - 30 * 60e3, w1 = t + 90 * 60e3, X = (v) => Math.max(0, Math.min(100, (v - w0) / (w1 - w0) * 100));
+        $("hsWfoLbl").textContent = ST.wfo || "";
+        const rows = ST.hz.filter(h => statusOf(h, t) !== "ENDED" || t - (h.endedAt || h.end) < 60 * 60e3).sort((a, b) => (a.issued ? 1 : 0) - (b.issued ? 1 : 0) || b.id - a.id);
+        tb.innerHTML = rows.length ? rows.map(h => {
+            const s = statusOf(h, t), sn = s === "PENDING" || s === "PROPOSED", st = sn ? minute(t) : h.start, en = sn ? minute(t) + h.dur * 60e3 : h.end;
+            const last = h.products[h.products.length - 1];
+            return `<tr data-id="${h.id}" class="${ST.sel.includes(h.id) ? "sel" : ""} st-${s.toLowerCase()}">
+              <td>${h.etn ? `${ST.wfo}-${String(h.etn).padStart(4, "0")}` : `<i>pending-${h.id}</i>`}</td>
+              <td><span class="hs-sw" style="background:${COL[h.phen]}"></span>${LONG[h.phen]}${h.kind === "line" ? " · line" : ""}</td>
+              <td class="hs-st">${s}${h.userEnding && s === "ENDING" ? " (cancel)" : ""}${h._corr ? " · CORRECTING" : ""}</td>
+              <td>${last ? last.act : "—"}</td><td>${zt(st)}</td><td>${zt(en)}</td><td>${h.start ? zt(h.start) : "—"}</td>
+              <td>${sn || s === "ENDED" ? "—" : fmtLeft(h.end - t)}</td><td>${esc(ibw(h))}</td><td>${h.counties ? h.counties.length : 0}</td>
+              <td class="hs-tl"><div class="hs-tlbar" style="left:${X(st)}%;width:${Math.max(0.6, X(en) - X(st))}%;background:${COL[h.phen]}${sn ? "80" : ""}"></div><div class="hs-tlnow" style="left:${X(t)}%"></div></td></tr>`;
+        }).join("") : `<tr><td colspan="11" class="hs-empty">No hazards. Press <b>🌪 Storm Track</b> to start a warning.</td></tr>`;
+        clockText();
+    }
+    function clockText() {
+        const el = $("hsClock"); if (!el) return; const S = A().S, t = now();
+        el.textContent = `${S.mode === "live" ? "LIVE" : S.drt ? "DRT" + (S.drt.paused ? " (paused)" : "") : "ARCHIVE (clock stopped: press DRT ▶)"} · ${new Date(t).toISOString().slice(0, 16).replace("T", " ")}:${String(new Date(t).getUTCSeconds()).padStart(2, "0")}Z · ${lt(t)} · ${ST.wfo || "---"}`;
+        el.className = "hs-clock" + (S.mode !== "live" && !S.drt ? " stopped" : "");
+    }
+    function menu(e, h) {
+        const s = statusOf(h, now()), m = $("hsMenu"), items = [];
+        const multi = ST.sel.length > 1 && ST.sel.includes(h.id);
+        if (s === "PENDING" || s === "PROPOSED") { items.push(["Preview", () => preview(multi ? ST.sel : [h.id])]); if (s === "PENDING") items.push(["Propose", () => { (multi ? ST.sel : [h.id]).forEach(i => { const x = byId(i); if (x && x.status === "PENDING") x.status = "PROPOSED"; }); renderConsole(); renderHID(); }]); items.push([multi ? `Issue ${ST.sel.length} Selected` : "Issue", () => preview(multi ? ST.sel : [h.id])]); items.push([multi ? `Delete ${ST.sel.length} Selected` : "Delete This", () => del(multi ? ST.sel : [h.id])]); }
+        if (s === "ISSUED") { items.push(["Preview Update (CON)", () => preview([h.id])]); items.push(["End This", () => { h.userEnding = true; h.ending = h.ending || { reason: C.ENDINGS[h.phen][0][0] }; select([h.id]); }]); }
+        if (s === "ENDING" && h.userEnding) { items.push(["Preview (CAN)", () => preview([h.id])]); items.push(["Revert This", () => { h.userEnding = false; renderConsole(); renderHID(); }]); }
+        if (s === "ENDING" && !h.userEnding || s === "ELAPSING") items.push(["Preview (EXP)", () => preview([h.id])]);
+        if (h.products.length) { const age = Math.round((now() - h.products[h.products.length - 1].t) / 60e3); if (s !== "ENDED") items.push([`Correct This Event (issued ${age} min ago)`, () => { h._corr = true; preview([h.id]); }]); items.push(["View Products", () => viewProducts(h)]); }
+        if (s === "ENDED") items.push(["Remove From Console", () => { ST.hz = ST.hz.filter(x => x !== h); ST.sel = ST.sel.filter(i => i !== h.id); renderConsole(); renderHID(); A().requestDraw(); }]);
+        m.innerHTML = items.map((it, i) => `<div data-i="${i}">${esc(it[0])}</div>`).join("");
+        const rc = $("radarView").getBoundingClientRect();
+        m.style.left = Math.min(e.clientX - rc.left, rc.width - 240) + "px"; m.style.top = Math.min(e.clientY - rc.top, rc.height - 30 * items.length - 10) + "px"; m.style.display = "";
+        m.onclick = (ev) => { const d = ev.target.closest("div[data-i]"); m.style.display = "none"; if (d) { items[+d.dataset.i][1](); renderConsole(); A().requestDraw(); } };
+    }
+    function del(ids) { ST.hz = ST.hz.filter(h => !(ids.includes(h.id) && (h.status === "PENDING" || h.status === "PROPOSED"))); ST.sel = ST.sel.filter(i => byId(i)); renderConsole(); renderHID(); A().requestDraw(); }
+
+    // ------------------------------------------------------------------ Hazard Information Dialog
+    const opt = (v, l, cur) => `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(l)}</option>`;
+    const HAILS = [[0, "None / < 0.75\""], ...C.HAIL.map(([v, n]) => [v, `${v.toFixed(2)}" ${n}`])];
+    function renderHID() {
+        const el = $("hsHID"); if (!el || !ST.inited) return;
+        const sel = ST.sel.map(byId).filter(Boolean);
+        if (!sel.length) { el.innerHTML = `<div class="hs-hid-empty">Select a hazard in the Console or on the map, or start one with <b>🌪 Storm Track</b>.</div>`; return; }
+        if (!sel.some(h => h.id === ST.hid)) ST.hid = sel[0].id;
+        const h = byId(ST.hid), t = now(), s = statusOf(h, t), d = h.details, pend = s === "PENDING" || s === "PROPOSED", ed = editable(h);
+        const tabs = sel.length > 1 ? `<div class="hs-hid-tabs">${sel.map(x => `<button data-h="${x.id}" class="${x.id === h.id ? "on" : ""}" style="border-bottom-color:${COL[x.phen]}">${x.phen}.W ${x.etn || "p" + x.id}</button>`).join("")}</div>` : "";
+        const srcs = h.phen === "TO" ? C.TOR_SOURCES : C.SVR_SOURCES;
+        let html = tabs + `<div class="hs-hid-head" style="border-left-color:${COL[h.phen]}"><b>${LONG[h.phen]}</b><br>${h.etn ? `ETN ${String(h.etn).padStart(4, "0")}` : "Not yet issued"} · <span class="hs-st">${s}</span>${h.products.length ? " · last " + h.products[h.products.length - 1].act : ""}</div>`;
+        // Hazard type & time
+        html += `<fieldset class="hs-grp"><legend>Hazard</legend>`;
+        if (pend) html += `<label class="hs-row">Type <select data-f="phen">${opt("TO", "TO.W Tornado Warning", h.phen)}${opt("SV", "SV.W Severe Thunderstorm Warning", h.phen)}</select></label>
+            <label class="hs-row">Duration <select data-f="dur">${[15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 75, 90].map(v => opt(v, v + " min", h.dur)).join("")}</select> <span class="hs-dim">until ~${lt(Math.round((minute(t) + h.dur * 60e3) / 300e3) * 300e3)}</span></label>`;
+        else html += `<div class="hs-row">Issued ${lt(h.start)} (${zt(h.start)}) · expires ${lt(h.end)} (${zt(h.end)}) · ${fmtLeft(h.end - t)} left</div>`;
+        html += `</fieldset>`;
+        // Storm motion / track
+        html += `<fieldset class="hs-grp"><legend>Storm Track</legend>
+            <div class="hs-row">${h.kind === "line" ? "Line of storms" : "One storm"} · motion from <b>${esc(h.motionSrc)}</b></div>
+            <label class="hs-row">From <input data-f="mdir" type="number" min="0" max="359" value="${Math.round(h.motion.dir)}" style="width:54px" ${ed ? "" : "disabled"}>° at <input data-f="mspd" type="number" min="0" max="120" value="${Math.round(h.motion.spd)}" style="width:50px" ${ed ? "" : "disabled"}> kt <span class="hs-dim">(${Math.round(h.motion.spd * 1.15078)} mph toward ${C.dir16(C.towardOf(h.motion))})</span></label>
+            ${ed ? `<div class="hs-row"><button class="hs-btn" data-a="center">Drag Me To Storm (re-center dot)</button> <button class="hs-btn" data-a="reset" ${h.edited ? "" : "disabled"}>Reset Shape</button></div>` : ""}
+            <div class="hs-note">${h.picks.length ? `${h.picks.length} dot position${h.picks.length > 1 ? "s" : ""} set (${[...new Set(h.picks.map(p => zt(p.t)))].join(", ")}).` : "Drag the dot onto the storm on the newest frame, then step back 2-4 frames (← key) and drag it onto the storm there."}${h.edited ? " Polygon hand-edited." : ""}${h.cutFrac > 0.02 ? ` ${Math.round(h.cutFrac * 100)}% of the drawn shape is outside the ${h.issued ? "original warning" : ST.wfo + " area"} and was clipped.` : ""}</div></fieldset>`;
+        // Details (source above IBW tags)
+        if (s !== "ENDED") {
+            html += `<fieldset class="hs-grp"><legend>Details</legend><div class="hs-sub">Source</div>`;
+            html += srcs.map(([v, l]) => `<label class="hs-radio"><input type="radio" name="hsSrc" data-f="source" value="${v}" ${d.source === v ? "checked" : ""}> ${esc(l)}</label>`).join("");
+            if (h.phen === "SV" && d.source === "mesonet") html += `<label class="hs-row">Station / gust <input data-f="mesonet" value="${esc(d.mesonet)}" placeholder="e.g. KJKL measured 64 mph" style="width:180px"></label>`;
+            html += `<div class="hs-sub">IBW Tags</div>`;
+            if (h.phen === "TO") {
+                html += `<label class="hs-row">Tornado <b>${d.source === "radar" ? "RADAR INDICATED" : "OBSERVED"}</b> <span class="hs-dim">(set by the source)</span></label>
+                  <label class="hs-row">Damage threat <select data-f="damage">${opt("", "None (base)", d.damage)}${opt("CONSIDERABLE", "Considerable (PDS)", d.damage)}${opt("CATASTROPHIC", "Catastrophic (Tornado Emergency)", d.damage)}</select></label>
+                  ${d.damage === "CATASTROPHIC" ? `<label class="hs-row">Emergency for <input data-f="emergencyFor" value="${esc(d.emergencyFor)}" placeholder="e.g. London and East Bernstadt" style="width:190px"></label>` : ""}
+                  <label class="hs-row">Max hail <select data-f="hail">${HAILS.map(([v, l]) => opt(v, l, d.hail)).join("")}</select></label>`;
+            } else {
+                html += `<label class="hs-row">Max wind gust <select data-f="wind">${[[0, "None (hail only)"], [60, "60 mph"], [70, "70 mph"], [80, "80 mph"], [90, "90 mph"], [100, "100 mph"]].map(([v, l]) => opt(v, l, d.wind)).join("")}</select></label>
+                  <label class="hs-row">Max hail <select data-f="hail">${HAILS.map(([v, l]) => opt(v, l, d.hail)).join("")}</select></label>
+                  <label class="hs-row"><input type="checkbox" data-f="torPossible" ${d.torPossible ? "checked" : ""}> Tornado possible</label>
+                  <div class="hs-row">Damage threat: <b>${C.svrTier(d) || "BASE"}</b> <span class="hs-dim">(from the magnitudes: 70 mph / 1.75" considerable, 80 mph / 2.75" destructive)</span></div>`;
+            }
+            html += `<label class="hs-row" title="Optional sentence added after HAZARD, e.g. a spotter report">Report text <input data-f="report" value="${esc(d.report)}" placeholder="optional" style="width:190px"></label>`;
+            html += `<div class="hs-sub">Locations</div><label class="hs-radio"><input type="radio" name="hsLoc" data-f="pathcast" value="0" ${!d.pathcast ? "checked" : ""}> Locations impacted list</label><label class="hs-radio"><input type="radio" name="hsLoc" data-f="pathcast" value="1" ${d.pathcast ? "checked" : ""}> Pathcast (towns with times)</label>`;
+            html += `</fieldset><fieldset class="hs-grp"><legend>Calls To Action</legend>` + C.CTA[h.phen].map(c => `<label class="hs-radio"><input type="checkbox" data-cta="${c.id}" ${h.ctas.includes(c.id) ? "checked" : ""}> ${esc(c.label)}</label>`).join("") + `</fieldset>`;
+        }
+        // ending options
+        const act = h._corr ? "COR" : actionFor(h);
+        if (act === "CAN" || act === "EXP") {
+            const en = h.ending || (h.ending = { reason: C.ENDINGS[h.phen][0][0] });
+            html += `<fieldset class="hs-grp"><legend>${act === "CAN" ? "Cancel" : "Expiration"} Statement</legend>` + C.ENDINGS[h.phen].map(([v, l]) => `<label class="hs-radio"><input type="radio" name="hsEnd" data-e="reason" value="${v}" ${en.reason === v ? "checked" : ""}> ${esc(l)}</label>`).join("")
+                + `<label class="hs-row">Remark <input data-e="remark" value="${esc(en.remark || "")}" placeholder="e.g. gusty winds still possible" style="width:190px"></label><label class="hs-radio"><input type="checkbox" data-e="reportCta" ${en.reportCta ? "checked" : ""}> Add the "report severe weather" statement</label></fieldset>`;
+        }
+        // buttons
+        html += `<div class="hs-hid-btns">`;
+        if (pend) html += `<button class="hs-btn" data-a="preview">Preview</button>${s === "PENDING" ? `<button class="hs-btn" data-a="propose">Propose</button>` : ""}<button class="hs-btn hs-pri" data-a="issue">Issue</button>`;
+        else if (act === "CON") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Update (CON)</button><button class="hs-btn" data-a="end">End This</button>`;
+        else if (act === "CAN") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Cancel (CAN)</button><button class="hs-btn" data-a="revert">Revert This</button>`;
+        else if (act === "EXP") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Expiration (EXP)</button>`;
+        else if (act === "COR") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Correction</button><button class="hs-btn" data-a="nocorr">Cancel Correction</button>`;
+        if (h.products.length) html += `<button class="hs-btn" data-a="products">View Products (${h.products.length})</button>`;
+        html += `</div>`;
+        if (h.counties && h.counties.length) html += `<div class="hs-note">Counties: ${h.counties.map(c => `${c.portion ? c.portion + " " : ""}${esc(c.name)} ${c.st}`).join(", ")} · ${Math.round(C.areaKm2(h.clipPoly || h.poly) / 2.59)} sq mi</div>`;
+        el.innerHTML = html;
+    }
+    function hidChange(e) {
+        const h = byId(ST.hid); if (!h) return; const f = e.target.dataset.f, cta = e.target.dataset.cta, en = e.target.dataset.e;
+        if (f) {
+            const v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+            if (f === "phen") { h.phen = v; h.details = defaults(v); h.ctas = C.CTA[v].filter(c => c.on).map(c => c.id); h.dur = v === "TO" ? +ST.opts.durTO : +ST.opts.durSV; regen(h, true); }
+            else if (f === "dur") { h.dur = +v; regen(h, true); }
+            else if (f === "mdir" || f === "mspd") { h.motion = { dir: f === "mdir" ? (+v + 360) % 360 : h.motion.dir, spd: f === "mspd" ? Math.max(0, +v) : h.motion.spd }; h.motionSrc = "typed in"; regen(h, true); }
+            else if (f === "hail") h.details.hail = +v;
+            else if (f === "wind") h.details.wind = +v;
+            else if (f === "pathcast") h.details.pathcast = v === "1";
+            else h.details[f] = v;
+        } else if (cta) { h.ctas = e.target.checked ? [...new Set(h.ctas.concat(cta))] : h.ctas.filter(c => c !== cta); h.ctas = C.CTA[h.phen].map(c => c.id).filter(id => h.ctas.includes(id)); }
+        else if (en) { h.ending = h.ending || {}; h.ending[en] = e.target.type === "checkbox" ? e.target.checked : e.target.value; }
+        renderHID(); renderConsole(); A().requestDraw();
+    }
+    function hidClick(e) {
+        const tb = e.target.closest("button[data-h]"); if (tb) { ST.hid = +tb.dataset.h; renderHID(); A().requestDraw(); return; }
+        const b = e.target.closest("button[data-a]"); if (!b) return; const h = byId(ST.hid); if (!h) return;
+        const a = b.dataset.a;
+        if (a === "preview" || a === "issue") preview(ST.sel.length > 1 && (h.status === "PENDING" || h.status === "PROPOSED") && a === "issue" ? ST.sel.filter(i => { const x = byId(i); return x && (x.status === "PENDING" || x.status === "PROPOSED"); }) : [h.id]);
+        else if (a === "propose") { h.status = "PROPOSED"; }
+        else if (a === "end") { h.userEnding = true; h.ending = h.ending || { reason: C.ENDINGS[h.phen][0][0] }; }
+        else if (a === "revert") h.userEnding = false;
+        else if (a === "nocorr") h._corr = false;
+        else if (a === "products") viewProducts(h);
+        else if (a === "reset") { regen(h, false); }
+        else if (a === "center") { const S = A().S, [lat, lon] = A().unmerc(S.view.x, S.view.y), t = frameT(); if (h.track.line) { const toward = C.towardOf(h.motion); h.track = { line: [C.move(lat, lon, toward - 90, 30), C.move(lat, lon, toward + 90, 30)], t }; } else h.track = { point: [lat, lon], t }; h.picks = []; h.motionSrc = "default (radar storm motion)"; regen(h, false); }
+        renderHID(); renderConsole(); A().requestDraw();
+    }
+
+    // ------------------------------------------------------------------ Product Editor
+    let PE = null;
+    function openEditor(items) {
+        PE = { items, i: 0 }; $("hsEditor").style.display = ""; peRender();
+    }
+    function peRender() {
+        const it = PE.items[PE.i];
+        $("hsPeTabs").innerHTML = PE.items.map((x, i) => { const h = byId(x.id); return `<button data-i="${i}" class="${i === PE.i ? "on" : ""}">${(h ? (x.act === "NEW" ? C.PIL[h.phen] : "SVS") : "?")}${ST.wfo} · ${x.act}${h && h.etn ? " " + h.etn : ""}</button>`; }).join("");
+        $("hsPeText").value = it.text; $("hsPeIssue").textContent = `Issue (${PE.items.length})`; peWarn();
+    }
+    function peWarn() {
+        const fr = PE.items.flatMap(x => C.framed(x.text));
+        $("hsPeWarn").innerHTML = fr.length ? `Framed text must be completed or removed before issuing: ${fr.map(esc).join(" ")}` : "";
+        $("hsPeIssue").disabled = !!fr.length;
+    }
+    function peIssue() {
+        for (const it of PE.items) { try { issue(it); } catch (e) { alertBox(e.message); } }
+        $("hsEditor").style.display = "none";
+        msg(`Issued ${PE.items.length} product${PE.items.length > 1 ? "s" : ""} (practice) at ${lt(now())}.`);
+        PE = null; renderConsole(); renderHID(); A().requestDraw();
+    }
+    function viewProducts(h) {
+        const show = (i) => { $("hsTextTabs").innerHTML = h.products.map((p, k) => `<button data-i="${k}" class="${k === i ? "on" : ""}">${p.act} ${zt(p.t)}</button>`).join(""); $("hsTextBody").value = h.products[i].text; };
+        $("hsTextHead").textContent = `Products · ${LONG[h.phen]} ${h.etn ? "#" + h.etn : ""}`;
+        $("hsTextTabs").onclick = (e) => { const b = e.target.closest("button"); if (b) show(+b.dataset.i); };
+        show(h.products.length - 1); $("hsTextDlg").style.display = "";
+    }
+
+    // ------------------------------------------------------------------ spatial display: drawing and editing
+    const ll2s = (p) => A().ll2scr(p[0], p[1]);
+    function drawHazard(c, h, t, sel) {
+        const s = statusOf(h, t), col = COL[h.phen], d = h.details;
+        const tier = h.phen === "TO" ? (d.damage === "CATASTROPHIC" ? 3 : d.damage ? 2 : 1) : (C.svrTier(d) === "DESTRUCTIVE" ? 3 : C.svrTier(d) ? 2 : 1);
+        const lineCol = tier === 3 ? (h.phen === "TO" ? "#ff40ff" : "#ff8c00") : col;
+        const poly = h.clipPoly || h.poly; if (!poly) return;
+        const path = (P) => { c.beginPath(); P.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); };
+        path(poly);
+        c.fillStyle = col + (sel ? "30" : "16"); c.fill();
+        c.setLineDash(s === "PENDING" ? [9, 6] : s === "PROPOSED" ? [14, 4] : s === "ENDING" || s === "ELAPSING" ? [4, 4] : []);
+        c.strokeStyle = "rgba(0,0,0,.85)"; c.lineWidth = (tier > 1 ? 5.5 : 4) + (sel ? 1 : 0); c.stroke();
+        c.strokeStyle = lineCol; c.lineWidth = (tier > 1 ? 3.5 : 2.2) + (sel ? 1 : 0); c.stroke(); c.setLineDash([]);
+        // label
+        const [lx, ly0] = ll2s(C.centroid(poly)), ly = ly0 + 16; c.font = "bold 11px system-ui"; c.textAlign = "center";
+        const lab = `${h.phen}.W ${h.etn ? String(h.etn).padStart(4, "0") : "PENDING"}`; c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.8)"; c.strokeText(lab, lx, ly); c.fillStyle = "#fff"; c.fillText(lab, lx, ly); c.textAlign = "start";
+        if (!sel || !editable(h)) return;
+        // drawn (unclipped) polygon with vertex handles
+        if (h.poly) {
+            c.setLineDash([3, 3]); path(h.poly); c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 1; c.stroke(); c.setLineDash([]);
+            for (const p of h.poly) { const [x, y] = ll2s(p); c.fillStyle = "#fff"; c.strokeStyle = "#000"; c.lineWidth = 1; c.fillRect(x - 4, y - 4, 8, 8); c.strokeRect(x - 4, y - 4, 8, 8); }
+        }
+        // track: past positions at each loaded frame, dot at the displayed frame, future positions to the end time
+        const ft = frameT(), end = s === "PENDING" || s === "PROPOSED" ? minute(t) + h.dur * 60e3 : h.end;
+        const pts = (tt) => { const tr = trackAt(h, tt); return tr.line || [tr.point]; };
+        for (const f of A().frames()) { if (!f.time || Math.abs(f.time - ft) < 1000) continue; for (const p of pts(f.time)) { const [x, y] = ll2s(p); c.beginPath(); c.arc(x, y, 3.5, 0, 7); c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 1.2; c.stroke(); } }
+        const cur = pts(ft), fut = pts(end);
+        c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 1.5;
+        cur.forEach((p, i) => { const [x0, y0] = ll2s(p), [x1, y1] = ll2s(fut[i]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); });
+        c.font = "10px system-ui"; c.fillStyle = "#fff";
+        for (let tt = Math.ceil(t / 900e3) * 900e3; tt <= end; tt += 900e3) { const p = pts(tt)[Math.floor(cur.length / 2)]; const [x, y] = ll2s(p); c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.75)"; c.strokeText(lt(tt), x + 6, y - 4); c.fillText(lt(tt), x + 6, y - 4); }
+        if (cur.length > 1) { const [a, b] = [ll2s(cur[0]), ll2s(cur[cur.length - 1])]; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.strokeStyle = "#fff"; c.lineWidth = 2.5; c.stroke(); }
+        cur.forEach((p, i) => { const [x, y] = ll2s(p); c.beginPath(); c.arc(x, y, 7, 0, 7); c.fillStyle = h.picks.length ? "#00e5ff" : "#ffeb3b"; c.fill(); c.strokeStyle = "#000"; c.lineWidth = 1.5; c.stroke(); });
+        if (cur.length > 1) { const mid = [(cur[0][0] + cur[1][0]) / 2, (cur[0][1] + cur[1][1]) / 2], [x, y] = ll2s(mid); c.fillStyle = "#fff"; c.fillRect(x - 4, y - 4, 8, 8); }
+        if (!h.picks.length) { const [x, y] = ll2s(cur[0]); c.font = "bold 11px system-ui"; c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.85)"; c.strokeText("Drag Me To Storm", x + 11, y + 4); c.fillStyle = "#ffeb3b"; c.fillText("Drag Me To Storm", x + 11, y + 4); }
+    }
+    function overlay(c) {
+        if (!ST.on) return;
+        const t = now();
+        if (ST.opts.showCwa && ST.cwaEdges) { c.setLineDash([6, 4]); c.strokeStyle = "rgba(160,220,255,.75)"; c.lineWidth = 1.6; c.beginPath(); for (const e of ST.cwaEdges) e.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); c.setLineDash([]); }
+        if (ST.score && ST.showScore) drawScore(c);
+        for (const h of ST.hz) if (isLive(h) && !ST.sel.includes(h.id)) drawHazard(c, h, t, false);
+        for (const id of ST.sel) { const h = byId(id); if (h && isLive(h)) drawHazard(c, h, t, id === ST.hid); }
+        if (ST.drag && ST.drag.kind === "dot" && A().frame()) { const ft = frameT(); c.font = "bold 11px system-ui"; c.fillStyle = "#00e5ff"; c.fillText(`setting position at ${zt(ft)}`, ST.drag.px + 12, ST.drag.py - 10); }
+    }
+    function hitTest(p) {
+        const t = now(), cand = ST.sel.map(byId).filter(h => h && editable(h));
+        for (const h of cand) {
+            const cur = (() => { const tr = trackAt(h, frameT()); return tr.line || [tr.point]; })();
+            for (let i = 0; i < cur.length; i++) { const [x, y] = ll2s(cur[i]); if (Math.hypot(x - p.px, y - p.py) < 11) return { h, kind: cur.length > 1 ? "pivot" : "dot", i }; }
+            if (cur.length > 1) { const mid = [(cur[0][0] + cur[1][0]) / 2, (cur[0][1] + cur[1][1]) / 2], [x, y] = ll2s(mid); if (Math.hypot(x - p.px, y - p.py) < 9) return { h, kind: "linemid" }; }
+            if (h.poly) for (let i = 0; i < h.poly.length; i++) { const [x, y] = ll2s(h.poly[i]); if (Math.hypot(x - p.px, y - p.py) < 8) return { h, kind: "vertex", i }; }
+            if (h.poly && p.e && p.e.shiftKey && C.inRing(h.poly, p.lat, p.lon)) return { h, kind: "move" };
+        }
+        return null;
+    }
+    function polyHit(p) {
+        const t = now(), L = ST.hz.filter(isLive).sort((a, b) => (ST.sel.includes(b.id) ? 1 : 0) - (ST.sel.includes(a.id) ? 1 : 0));
+        return L.find(h => { const P = h.clipPoly || h.poly; return P && C.inRing(P, p.lat, p.lon); }) || null;
+    }
+    function pointer(type, p) {
+        if (!ST.on) return false;
+        if (type === "down") {
+            const hit = hitTest(p); if (!hit) return false;
+            ST.drag = Object.assign(hit, { lat0: p.lat, lon0: p.lon, poly0: hit.h.poly ? hit.h.poly.map(q => q.slice()) : null, px: p.px, py: p.py });
+            if (hit.kind === "dot" || hit.kind === "pivot" || hit.kind === "linemid") { const tr = trackAt(hit.h, frameT()); ST.drag.base = tr.line ? tr.line.map(q => q.slice()) : [tr.point.slice()]; }
+            return true;
+        }
+        if (type === "move" && ST.drag) {
+            const D = ST.drag, h = D.h; D.px = p.px; D.py = p.py; D.moved = true;
+            if (D.kind === "vertex") { h.poly[D.i] = [p.lat, p.lon]; h.edited = true; h.clipPoly = null; }
+            else if (D.kind === "move") { const dla = p.lat - D.lat0, dlo = p.lon - D.lon0; h.poly = D.poly0.map(q => [q[0] + dla, q[1] + dlo]); h.edited = true; h.clipPoly = null; }
+            else {
+                const ft = frameT(); let pts = D.base.map(q => q.slice());
+                if (D.kind === "dot") pts = [[p.lat, p.lon]];
+                else if (D.kind === "pivot") pts[D.i] = [p.lat, p.lon];
+                else { const dla = p.lat - D.lat0, dlo = p.lon - D.lon0; pts = pts.map(q => [q[0] + dla, q[1] + dlo]); }
+                h.track = pts.length > 1 ? { line: pts, t: ft } : { point: pts[0], t: ft };
+                if (!h.edited) { h.poly = C.swath(trackAt(h, now()), h.motion, h.issued ? Math.max(5, (h.end - now()) / 60e3) : h.dur, h.phen); h.clipPoly = null; }
+            }
+            A().requestDraw(); return true;
+        }
+        if (type === "up" && ST.drag) {
+            const D = ST.drag, h = D.h; ST.drag = null;
+            if (D.moved && (D.kind === "dot" || D.kind === "pivot" || D.kind === "linemid")) {
+                const ft = frameT(), tr = h.track;
+                h.picks = h.picks.filter(q => Math.abs(q.t - ft) > 1000).concat([tr.line ? { t: ft, line: tr.line.map(q => q.slice()) } : { t: ft, lat: tr.point[0], lon: tr.point[1] }]).sort((a, b) => a.t - b.t);
+                setMotionFromPicks(h);
+                const last = h.picks[h.picks.length - 1];            // track anchored to the newest position
+                h.track = last.line ? { line: last.line, t: last.t } : { point: [last.lat, last.lon], t: last.t };
+                regen(h, true);
+            } else if (D.moved) reclip(h);
+            renderHID(); renderConsole(); A().requestDraw(); return true;
+        }
+        if (type === "dbl") {
+            const h = byId(ST.hid); if (!h || !editable(h) || !h.poly) return false;
+            for (let i = 0; i < h.poly.length; i++) {
+                const a = ll2s(h.poly[i]), b = ll2s(h.poly[(i + 1) % h.poly.length]), L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1;
+                const u = Math.max(0, Math.min(1, ((p.px - a[0]) * (b[0] - a[0]) + (p.py - a[1]) * (b[1] - a[1])) / L2)), dx = a[0] + u * (b[0] - a[0]) - p.px, dy = a[1] + u * (b[1] - a[1]) - p.py;
+                if (Math.hypot(dx, dy) < 7 && h.poly.length < 20) { h.poly.splice(i + 1, 0, [p.lat, p.lon]); h.edited = true; reclip(h); renderHID(); A().requestDraw(); return true; }
+            }
+            return false;
+        }
+        if (type === "context") {
+            const hit = hitTest(p);
+            if (hit && hit.kind === "vertex" && hit.h.poly.length > 3) { hit.h.poly.splice(hit.i, 1); hit.h.edited = true; reclip(hit.h); renderHID(); A().requestDraw(); return true; }
+            const h = polyHit(p); if (h) { if (!ST.sel.includes(h.id)) select([h.id]); menu(p.e, h); return true; }
+            return false;
+        }
+        if (type === "hover") { const hit = hitTest(p); $("rdOv").style.cursor = hit ? (hit.kind === "vertex" ? "move" : "grab") : ""; return false; }
+        return false;
+    }
+    function click(p) {
+        if (!ST.on) return false;
+        const h = polyHit(p); if (!h) return false;
+        select([h.id], p.e.ctrlKey || p.e.metaKey); return true;
+    }
+
+    // ------------------------------------------------------------------ periodic work
+    let lastFull = 0;
+    function tick() {
+        if (!ST.on) return;
+        clockText();
+        const t = now();
+        if (Date.now() - lastFull > 5000) {
+            lastFull = Date.now();
+            // pending, unedited hazards follow the storm as the clock runs (first-guess polygons stay current)
+            for (const h of ST.hz) if ((h.status === "PENDING" || h.status === "PROPOSED") && !h.edited && !ST.drag) regen(h, true);
+            renderConsole(); if (document.activeElement == null || !$("hsHID").contains(document.activeElement)) renderHID();
+            A().requestDraw();
+        }
+    }
+    function hooks(on) {
+        const H = A().HOOK;
+        if (!H.overlay.includes(overlay)) H.overlay.push(overlay);
+        H.pointer = on ? pointer : null; H.click = on ? click : null;
+        H.hideWx = on ? (it) => ST.opts.hideReal && ST.wfo && String(it.p.wfo || "").replace(/^K/, "") === ST.wfo : null;
+        if (!H.frame.includes(onFrame)) H.frame.push(onFrame);
+    }
+    function onFrame() { if (ST.on && ST.sel.length) renderHID(); }
+
+    // ------------------------------------------------------------------ wiring
+    function wire() {
+        $("hsSTT").onclick = () => { $("hsSTTDlg").style.display = ""; };
+        $("hsSttCancel").onclick = () => { $("hsSTTDlg").style.display = "none"; };
+        $("hsSttOk").onclick = () => {
+            $("hsSTTDlg").style.display = "none";
+            const phen = (document.querySelector("input[name=hsSttT]:checked") || {}).value || "SV", kind = (document.querySelector("input[name=hsSttK]:checked") || {}).value || "point";
+            newHazard(phen, kind);
+        };
+        $("hsRows").onclick = (e) => { const r = e.target.closest("tr[data-id]"); if (!r) return; select([+r.dataset.id], e.ctrlKey || e.metaKey); };
+        $("hsRows").oncontextmenu = (e) => { const r = e.target.closest("tr[data-id]"); if (!r) return; e.preventDefault(); const id = +r.dataset.id; if (!ST.sel.includes(id)) select([id], e.ctrlKey || e.metaKey); menu(e, byId(id)); };
+        document.addEventListener("pointerdown", (e) => { const m = $("hsMenu"); if (m && m.style.display !== "none" && !m.contains(e.target)) m.style.display = "none"; });
+        $("hsHID").addEventListener("change", hidChange); $("hsHID").addEventListener("click", hidClick);
+        $("hsPeTabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; PE.i = +b.dataset.i; peRender(); };
+        $("hsPeText").oninput = () => { const it = PE.items[PE.i]; it.text = $("hsPeText").value; it.edited = true; peWarn(); };
+        $("hsPeDismiss").onclick = () => { $("hsEditor").style.display = "none"; PE = null; };
+        $("hsPeRegen").onclick = () => { const it = PE.items[PE.i], h = byId(it.id); try { it.text = buildText(h, it.act); it.edited = false; peRender(); } catch (e) { alertBox(e.message); } };
+        $("hsPeIssue").onclick = peIssue;
+        $("hsTextClose").onclick = () => { $("hsTextDlg").style.display = "none"; };
+        $("hsHideReal").onchange = () => { ST.opts.hideReal = $("hsHideReal").checked; LS.set("hsOpts", ST.opts); A().requestDraw(); A().renderWxList(); };
+        $("hsSetup").onclick = () => {
+            $("hsSetWfo").value = ST.wfo || ""; $("hsSetUser").value = ST.opts.user || ""; $("hsSetDurTO").value = ST.opts.durTO; $("hsSetDurSV").value = ST.opts.durSV;
+            $("hsSetClip").checked = ST.opts.clip; $("hsSetCwa").checked = ST.opts.showCwa;
+            $("hsSetInfo").textContent = `${ST.office || "?"} · time zone ${ST.tz} · ${ST.counties.length} counties loaded · ${ST.places.length} towns`;
+            $("hsSetupDlg").style.display = "";
+        };
+        $("hsSetDetect").onclick = async () => { const d = await detectOffice(); if (d) $("hsSetWfo").value = d.wfo; };
+        $("hsSetCancel").onclick = () => { $("hsSetupDlg").style.display = "none"; };
+        $("hsSetOk").onclick = async () => {
+            Object.assign(ST.opts, { user: $("hsSetUser").value.trim(), durTO: +$("hsSetDurTO").value || 30, durSV: +$("hsSetDurSV").value || 45, clip: $("hsSetClip").checked, showCwa: $("hsSetCwa").checked });
+            LS.set("hsOpts", ST.opts); $("hsSetupDlg").style.display = "none";
+            const w = $("hsSetWfo").value.trim().toUpperCase().replace(/^K(?=[A-Z]{3}$)/, "");
+            if (w && w !== ST.wfo) { msg(`Loading ${w}…`); await setOffice(w, null); }
+            ST.hz.forEach(h => { if (h.status === "PENDING" || h.status === "PROPOSED") reclip(h); }); renderConsole(); renderHID(); A().requestDraw();
+        };
+        $("hsScore").onclick = score;
+        $("hsScoreClose").onclick = () => { $("hsScoreDlg").style.display = "none"; };
+        $("hsScoreShow").onchange = () => { ST.showScore = $("hsScoreShow").checked; A().requestDraw(); };
+        // console resize
+        let rs = null; const con = $("hsConsole");
+        $("hsGrip").addEventListener("pointerdown", (e) => { rs = { y: e.clientY, h: con.offsetHeight }; $("hsGrip").setPointerCapture(e.pointerId); });
+        $("hsGrip").addEventListener("pointermove", (e) => { if (!rs) return; con.style.height = Math.max(90, Math.min(window.innerHeight * 0.6, rs.h - (e.clientY - rs.y))) + "px"; });
+        $("hsGrip").addEventListener("pointerup", () => { rs = null; LS.set("hsConH", con.offsetHeight); window.dispatchEvent(new Event("resize")); });
+        const hh = LS.get("hsConH", null); if (hh) con.style.height = hh + "px";
+        document.addEventListener("keydown", (e) => {
+            if (!ST.on || currentView !== "radar" || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || "")) return;
+            if (e.key === "Delete") { const pend = ST.sel.filter(i => { const h = byId(i); return h && (h.status === "PENDING" || h.status === "PROPOSED"); }); if (pend.length) del(pend); }
+        });
+    }
+
+    // ------------------------------------------------------------------ practice scorecard
+    function lsrKind(p) {
+        const tt = String(p.typetext || p.type_text || "").toUpperCase(), ty = String(p.type || "").toUpperCase(), mag = parseFloat(p.magnitude);
+        if (/TORNADO/.test(tt) || ty === "T") return { k: "tor", sev: true };
+        if (/HAIL/.test(tt) || ty === "H") return { k: "hail", sev: mag >= 1, mag };
+        if (/TSTM WND GST|TSTM WIND GUST/.test(tt) || ty === "G") { const mph = /KT|KNOT/i.test(String(p.unit || "")) ? mag * 1.15078 : mag; return { k: "wind", sev: mph >= 58, mag: mph }; }
+        if (/TSTM WND DMG|TSTM WIND DAMAGE/.test(tt) || ty === "D") return { k: "wind", sev: true };
+        return null;
+    }
+    async function score() {
+        $("hsScoreDlg").style.display = ""; const body = $("hsScoreBody");
+        const issued = ST.hz.filter(h => h.products.some(p => p.act === "NEW"));
+        const t1 = now(), S = A().S, t0 = issued.length ? Math.min(...issued.map(h => h.start)) - 30 * 60e3 : (S.drt ? S.drt.scen0 : t1 - 2 * 3600e3);
+        body.innerHTML = `Loading storm reports and real ${ST.wfo} warnings for ${zt(t0)}–${zt(t1)}…`;
+        const iso = (t) => new Date(t).toISOString().slice(0, 16) + "Z";
+        let bb = [90, 180, -90, -180]; for (const c of ST.counties.length ? ST.counties : []) { bb = [Math.min(bb[0], c.bb[0]), Math.min(bb[1], c.bb[1]), Math.max(bb[2], c.bb[2]), Math.max(bb[3], c.bb[3])]; }
+        if (!ST.counties.length) { const r = S.radar; bb = [r.lat - 2.5, r.lon - 3, r.lat + 2.5, r.lon + 3]; }
+        const inCwa = (lat, lon) => !ST.counties.length || ST.counties.some(c => lat >= c.bb[0] && lat <= c.bb[2] && lon >= c.bb[1] && lon <= c.bb[3] && c.rings.some(r => C.inRing(r, lat, lon)));
+        let lsrs = [], real = [], errs = [];
+        try {
+            const j = await (await fetch(`${IEM}/geojson/lsr.geojson?sts=${iso(t0)}&ets=${iso(t1 + 30 * 60e3)}&west=${bb[1]}&south=${bb[0]}&east=${bb[3]}&north=${bb[2]}`)).json();
+            for (const f of j.features || []) { const p = f.properties || {}, k = lsrKind(p); if (!k || !k.sev) continue; const [lon, lat] = f.geometry.coordinates; const t = Date.parse(p.valid); if (!(t >= t0 && t <= t1) || !inCwa(lat, lon)) continue; lsrs.push({ lat, lon, t, k: k.k, mag: k.mag, city: p.city, remark: p.remark, typetext: p.typetext }); }
+        } catch (e) { errs.push("storm reports: " + e.message); }
+        try {
+            const j = await (await fetch(`${IEM}/api/1/vtec/sbw_interval.geojson?begints=${iso(t0)}&endts=${iso(t1)}&wfo=${ST.wfo}&only_new=true`)).json();
+            for (const f of j.features || []) {
+                const p = f.properties || {}; if (!/^(TO|SV)$/.test(p.phenomena) || (p.significance && p.significance !== "W")) continue;
+                const g = f.geometry, ring = g && (g.type === "Polygon" ? g.coordinates[0] : g.type === "MultiPolygon" ? g.coordinates[0][0] : null); if (!ring) continue;
+                const issue = Date.parse(p.issue || p.polygon_begin), exp = Date.parse(p.expire || p.polygon_end);
+                real.push({ phen: p.phenomena, etn: p.eventid, issue, end: exp, poly: ring.map(([lo, la]) => [la, lo]), pid: p.product_id || p.product_signature || "", p });
+            }
+        } catch (e) { errs.push("real warnings: " + e.message); }
+        const mine = issued.map(h => ({ phen: h.phen, etn: h.etn, issue: h.start, end: h.ended === "CAN" ? h.endedAt : h.end, polyAt: (t) => { let P = h.history[0] ? h.history[0].poly : h.clipPoly; for (const x of h.history) if (x.t <= t) P = x.poly; return P; }, area: C.areaKm2(h.history[0] ? h.history[0].poly : h.clipPoly) / 2.59, h }));
+        real.forEach(r => { r.polyAt = () => r.poly; r.area = C.areaKm2(r.poly) / 2.59; });
+        const stats = (W) => {
+            const hitW = new Set(); let warnedR = 0, torR = 0, torWarned = 0; const leads = [];
+            for (const r of lsrs) {
+                const cover = W.filter(w => r.t >= w.issue && r.t <= w.end && (r.k !== "tor" || w.phen === "TO") && C.inRing(w.polyAt(r.t), r.lat, r.lon));
+                const verify = W.filter(w => r.t >= w.issue && r.t <= w.end && (w.phen === "SV" || r.k === "tor") && C.inRing(w.polyAt(r.t), r.lat, r.lon));
+                verify.forEach(w => hitW.add(w)); if (r.k === "tor") torR++;
+                if (cover.length) { warnedR++; if (r.k === "tor") torWarned++; leads.push((r.t - Math.min(...cover.map(w => w.issue))) / 60e3); r.warned = (r.warned || 0) + 1; }
+            }
+            const pod = lsrs.length ? warnedR / lsrs.length : null, far = W.length ? 1 - hitW.size / W.length : null;
+            const csi = pod != null && far != null && pod > 0 && far < 1 ? 1 / (1 / (1 - far) + 1 / pod - 1) : pod === 0 ? 0 : null;
+            return { n: W.length, ver: hitW.size, pod, far, csi, lead: leads.length ? leads.reduce((a, b) => a + b, 0) / leads.length : null, torPod: torR ? torWarned / torR : null, area: W.reduce((a, w) => a + w.area, 0), hitW };
+        };
+        const sm = stats(mine); lsrs.forEach(r => { r.mine = r.warned; r.warned = 0; }); const sr = stats(real); lsrs.forEach(r => { r.nws = r.warned; });
+        ST.score = { lsrs, real, t0, t1 }; $("hsScoreShow").checked = ST.showScore = true; A().requestDraw();
+        const pct = (x) => x == null ? "—" : Math.round(x * 100) + "%", num = (x, d) => x == null ? "—" : x.toFixed(d || 0);
+        const row = (lab, a, b) => `<tr><td>${lab}</td><td>${a}</td><td>${b}</td></tr>`;
+        let html = `<div class="hs-note">${ST.wfo} area · ${zt(t0)}–${zt(t1)} (${lt(t0)}–${lt(t1)}) · ${lsrs.length} severe reports (tornado, hail ≥ 1", wind ≥ 58 mph or damage). Reports are often logged late or with rough times, and live-mode scores fill in over the next hours.${errs.length ? `<br><b>Couldn't load:</b> ${errs.map(esc).join("; ")}` : ""}</div>
+          <table class="hs-score"><thead><tr><th></th><th>Your practice warnings</th><th>NWS ${ST.wfo} (real)</th></tr></thead><tbody>
+          ${row("Warnings issued (TOR / SVR)", `${sm.n} (${mine.filter(w => w.phen === "TO").length} / ${mine.filter(w => w.phen === "SV").length})`, `${sr.n} (${real.filter(w => w.phen === "TO").length} / ${real.filter(w => w.phen === "SV").length})`)}
+          ${row("Verified warnings", sm.ver, sr.ver)}
+          ${row("Probability of detection (reports warned)", pct(sm.pod), pct(sr.pod))}
+          ${row("Tornado reports inside a TOR", pct(sm.torPod), pct(sr.torPod))}
+          ${row("False alarm ratio", pct(sm.far), pct(sr.far))}
+          ${row("Critical success index", num(sm.csi, 2), num(sr.csi, 2))}
+          ${row("Mean lead time (warned reports)", sm.lead == null ? "—" : num(sm.lead) + " min", sr.lead == null ? "—" : num(sr.lead) + " min")}
+          ${row("Total warned area", num(sm.area) + " sq mi", num(sr.area) + " sq mi")}
+          </tbody></table>`;
+        html += `<h4>Your warnings</h4><table class="hs-score"><thead><tr><th>Warning</th><th>Issued</th><th>Ends</th><th>Area</th><th>Verified</th><th>Overlapping real warning</th><th></th></tr></thead><tbody>` +
+            (mine.length ? mine.map(w => { const ov = real.filter(r => r.phen === w.phen && r.issue < w.end && r.end > w.issue && polyOverlap(w.polyAt(w.issue), r.poly)); return `<tr><td><span class="hs-sw" style="background:${COL[w.phen]}"></span>${w.phen}.W ${w.etn}</td><td>${zt(w.issue)}</td><td>${zt(w.end)}${w.h.ended === "CAN" ? " (CAN)" : ""}</td><td>${Math.round(w.area)} sq mi</td><td>${sm.hitW.has(w) ? "Yes" : "No"}</td><td>${ov.map(r => `${r.phen}.W ${r.etn} at ${zt(r.issue)} (${r.issue <= w.issue ? Math.round((w.issue - r.issue) / 60e3) + " min before" : Math.round((r.issue - w.issue) / 60e3) + " min after"} you)`).join("<br>") || "—"}</td><td><a href="#" data-view="${w.h.id}">Text</a></td></tr>`; }).join("") : `<tr><td colspan="7">No practice warnings issued yet.</td></tr>`) + `</tbody></table>`;
+        html += `<h4>Real ${ST.wfo} warnings</h4><table class="hs-score"><thead><tr><th>Warning</th><th>Issued</th><th>Ends</th><th>Area</th><th>Verified</th><th>Tags</th><th></th></tr></thead><tbody>` +
+            (real.length ? real.map(r => `<tr><td><span class="hs-sw" style="background:${COL[r.phen]}"></span>${r.phen}.W ${r.etn}</td><td>${zt(r.issue)}</td><td>${zt(r.end)}</td><td>${Math.round(r.area)} sq mi</td><td>${sr.hitW.has(r) ? "Yes" : "No"}</td><td>${esc([r.p.tornadotag, r.p.damagetag, r.p.hailtag ? r.p.hailtag + '"' : "", r.p.windtag ? r.p.windtag + " mph" : ""].filter(Boolean).join(" · "))}</td><td>${r.pid ? `<a href="#" data-pid="${esc(r.pid)}">Text</a>` : `<a target="_blank" rel="noopener" href="${IEM}/vtec/?year=${new Date(r.issue).getUTCFullYear()}&wfo=K${ST.wfo}&phenomena=${r.phen}&significance=W&eventid=${String(r.etn).padStart(4, "0")}">IEM</a>`}</td></tr>`).join("") : `<tr><td colspan="7">None found.</td></tr>`) + `</tbody></table>`;
+        html += `<h4>Storm reports</h4><table class="hs-score"><thead><tr><th>Time</th><th>Type</th><th>Location</th><th>Inside your warning</th><th>Inside a real warning</th></tr></thead><tbody>` +
+            (lsrs.length ? lsrs.sort((a, b) => a.t - b.t).map(r => `<tr><td>${zt(r.t)}</td><td>${esc(r.typetext || r.k)}${r.mag && r.k !== "tor" ? " " + (r.k === "hail" ? r.mag.toFixed(2) + '"' : Math.round(r.mag) + " mph") : ""}</td><td>${esc(r.city || "")}</td><td>${r.mine ? "Yes" : "No"}</td><td>${r.nws ? "Yes" : "No"}</td></tr>`).join("") : `<tr><td colspan="5">No qualifying reports found in this window.</td></tr>`) + `</tbody></table>`;
+        body.innerHTML = html;
+        body.onclick = async (e) => {
+            const a = e.target.closest("a[data-view],a[data-pid]"); if (!a) return; e.preventDefault();
+            if (a.dataset.view) return viewProducts(byId(+a.dataset.view));
+            try { const r = await fetch(`${IEM}/api/1/nwstext/${encodeURIComponent(a.dataset.pid)}`); const txt = await r.text(); $("hsTextHead").textContent = "Real product (IEM archive)"; $("hsTextTabs").innerHTML = ""; $("hsTextBody").value = txt; $("hsTextDlg").style.display = ""; }
+            catch (err) { alertBox("Couldn't load the product text: " + err.message); }
+        };
+    }
+    function polyOverlap(a, b) { if (!a || !b) return false; return a.some(p => C.inRing(b, p[0], p[1])) || b.some(p => C.inRing(a, p[0], p[1])) || C.inRing(b, ...C.centroid(a)); }
+    function drawScore(c) {
+        const S = ST.score;
+        for (const r of S.real) {
+            if (r.issue > now()) continue;
+            c.beginPath(); r.poly.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath();
+            c.setLineDash([2, 3]); c.strokeStyle = r.phen === "TO" ? "#ff8080" : "#fff08a"; c.lineWidth = 1.5; c.stroke(); c.setLineDash([]);
+        }
+        for (const r of S.lsrs) {
+            if (r.t > now()) continue;
+            const [x, y] = ll2s([r.lat, r.lon]); c.lineWidth = 1.2; c.strokeStyle = "#000";
+            if (r.k === "tor") { c.fillStyle = "#ff1744"; c.beginPath(); c.moveTo(x - 6, y - 5); c.lineTo(x + 6, y - 5); c.lineTo(x, y + 6); c.closePath(); c.fill(); c.stroke(); }
+            else if (r.k === "hail") { c.fillStyle = "#00e676"; c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); c.stroke(); }
+            else { c.fillStyle = "#2979ff"; c.fillRect(x - 4, y - 4, 8, 8); c.strokeRect(x - 4, y - 4, 8, 8); }
+        }
+    }
+
+    function start() { if (LS.get("hsOn", false)) { const b = $("rdHS"); if (b) b.remove(); toggle(true); } }
+    // the launcher button exists as soon as the radar workspace has been built
+    function mountButton() {
+        if ($("rdHS") || !$("radarView")) return;
+        const tb = $("radarView").querySelector(".rd-top"), b = document.createElement("button");
+        b.id = "rdHS"; b.className = "rd-btn rd-hs"; b.textContent = "Hazard Services"; b.title = "Open the Hazard Services warning practice tool";
+        tb.insertBefore(b, $("rdStatus")); b.onclick = () => { b.remove(); toggle(true); };
+    }
+    return { toggle, mountButton, start, _ST: ST, _newHazard: newHazard, _preview: preview, _issueAll: () => PE && peIssue(), _score: score, _select: select };
 })();
 
 $("btn-cm").onclick = () => { if (currentView !== "cm") { showView("cm"); window.scrollTo(0, 0); CMV.show(); } };
