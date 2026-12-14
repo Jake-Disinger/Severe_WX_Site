@@ -132,7 +132,7 @@ async function main() {
     meta.fhours.forEach(fh => { [...HZ, ...(HAS_FF ? ["ff"] : [])].forEach(h => { results[fh][`cond_${h}`] = gauss(results[fh][`cond_${h}`], cfg.smooth_km); }); });
     const G = makeGrid({ nlat, nlon, lat0, res });
     const condBy = {}; [...HZ, ...(HAS_FF ? ["ff"] : [])].forEach(h => { condBy[h] = meta.fhours.map(fh => results[fh][`cond_${h}`]); });
-    const windows = writer === "daily" ? [meta.fhours.map((_, i) => i)] : standardWindows(meta.fhours.length);
+    const windows = writer === "daily" ? [meta.fhours.map((_, i) => i)] : standardWindows(meta.fhours.length, meta.fhours.map(fh => cycle.getTime() + fh * 3600e3));
     const parBy = {}; PARAMS_NEEDED.forEach(n => { parBy[n] = meta.fhours.map(fh => results[fh][n]); });
     const doys = meta.fhours.map(fh => dayOfYear(cycle.getTime() + fh * 3600e3));
     const D = derive(G, cfg, meta.fhours.map(fh => refc[fh]), condBy, windows, parBy, doys);
@@ -148,7 +148,7 @@ async function main() {
             fs.mkdirSync(d, { recursive: true });
             ["any", ...HZ].forEach(h => writeU8(path.join(d, `prob_${h}.u8`), prob[fh][h]));
             HZ.forEach(h => writeU8(path.join(d, `cond_${h}.u8`), results[fh][`cond_${h}`]));
-            HZ.forEach(h => writeU8(path.join(d, `ifst_${h}.u8`), prob[fh][`ifst_${h}`]));
+            ["any", ...HZ].forEach(h => writeU8(path.join(d, `ifst_${h}.u8`), prob[fh][`ifst_${h}`]));
             if (HAS_FF) { writeU8(path.join(d, "prob_ff.u8"), prob[fh].ff); writeU8(path.join(d, "cond_ff.u8"), results[fh].cond_ff); }
             writeU8(path.join(d, "storm.u8"), prob[fh].storm);
             writeI16(path.join(d, "refc.i16"), refc[fh], 1);
@@ -161,14 +161,16 @@ async function main() {
             const d = path.join(outDir, `p${k}`), P = D.periods[k];
             fs.mkdirSync(d, { recursive: true });
             ["any", ...HZ].forEach(h => writeU8(path.join(d, `prob_${h}.u8`), P[h]));
+            ["any", ...HZ].forEach(h => writeU8(path.join(d, `ifst_${h}.u8`), P["ifst_" + h]));
             if (HAS_FF) writeU8(path.join(d, "prob_ff.u8"), P.ff);           // flash flood: worst hour
             HZ.forEach(h => { if (P["cig_" + h]) writeU8(path.join(d, `cig_${h}.u8`), P["cig_" + h].map(v => v / 100)); });   // CIG levels 0-3
             return { id: `p${k}`, from: new Date(cycle.getTime() + fh[idx[0]] * 3600e3).toISOString(), to: new Date(cycle.getTime() + (fh[idx[idx.length - 1]] + 1) * 3600e3).toISOString() };
         });
         fs.writeFileSync(path.join(outDir, "meta.json"), JSON.stringify({
-            model: meta.source || "RAP", analysis: !!meta.analysis, radar: meta.radar || null,
+            model: meta.analysis ? (meta.source || "analysis") : (meta.model_label || "RAP"), model_key: meta.model || "rap", refc_kind: meta.refc_kind || "model",
+            analysis: !!meta.analysis, radar: meta.radar || null,
             cycle: cycle.toISOString(), generated: new Date().toISOString(), domain: cfg.domain.name, grid, hours, periods: pmeta,
-            case: mode === "case", noRefc, ff: HAS_FF, cig: !!(D.periods[0] && D.periods[0].cig_tor),
+            case: mode === "case", noRefc, ff: HAS_FF, ifst_periods: true, cig: !!(D.periods[0] && D.periods[0].cig_tor),
             params: PARAMS.map(([name, label, units, scale]) => ({ name, label, units, scale })),
             config: { storm: cfg.storm, calibration: cfg.calibration, smooth_km: cfg.smooth_km }
         }));

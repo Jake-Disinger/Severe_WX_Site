@@ -84,7 +84,8 @@
    "source": "narr",
    "product": "prob_tor",
    "label": "May 3 1999 — Oklahoma/Kansas outbreak (hindcast)",
-   "note": "Hindcast from NARR 32 km analyses (3-hourly, interpolated to hourly) plus observed radar. Dozens of tornadoes across Oklahoma and Kansas, including the Bridge Creek–Moore F5 and the Haysville–Wichita F4."
+   "note": "Hindcast from NARR 32 km analyses (3-hourly, interpolated to hourly) plus observed radar. Dozens of tornadoes across Oklahoma and Kansas, including the Bridge Creek–Moore F5 and the Haysville–Wichita F4.",
+   "rerun_after": "2026-12-13T21:00Z"
   },
   {
    "date": "20250307",

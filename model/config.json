@@ -43,13 +43,14 @@
   "file": "rap.{ymd}/rap.t{hh}z.awp130pgrbf{fh}.grib2"
  },
  "storm": {
-  "_about": "Storm-coverage factor from RAP composite reflectivity: fraction of grid boxes within radius_km with REFC >= refc_dbz (max over +/- window_h hours); coverage reaches 1 at frac_full; conditional probabilities ramp from 0 at min_mucape to full strength at cape_full",
+  "_about": "Storm-coverage factor from RAP composite reflectivity: fraction of grid boxes within radius_km with REFC >= refc_dbz (max over +/- window_h hours); coverage reaches 1 at frac_full; conditional probabilities ramp from 0 at min_mucape to full strength at cape_full; 'if storms form' products use coverage = ifst_cov (0.15, the median coverage where the RAP had storms within 100 km on the calibration days)",
   "refc_dbz": 35,
   "radius_km": 100,
   "window_h": 1,
   "frac_full": 0.2,
   "min_mucape": 100,
-  "cape_full": 500
+  "cape_full": 500,
+  "ifst_cov": 0.15
  },
  "hazards": {
   "_about": "Conditional probability (given storms) from the checklist. Group score = share of the group's checklist items that are favorable (top category = 1, 'Favorable' = 0.85, marginal = 0.4, otherwise 0); hazard score = max over groups of weight x group score; then mapped through 'curve' [[score, probability], ...]. 'floor' applies when the spreadsheet's overall-threat formula fires.",
@@ -209,7 +210,7 @@
  "workers": 0,
  "calibration": {
   "type": "ingredients",
-  "fitted": "2026-12-12 · 11 saved cases",
+  "fitted": "2026-12-13 · 38 saved cases",
   "tor": {
    "features": [
     "lcov",
@@ -229,68 +230,68 @@
     "doy_cos_lcov"
    ],
    "mu": [
-    -3.34391,
-    0.10576,
-    0.00949,
-    0.08871,
-    0.36021,
-    0.35056,
-    0.61804,
-    1.6207,
-    1.13301,
-    0.58881,
-    0.32818,
-    -1.42646,
-    -0.37253,
-    0.25333,
-    1.25693
+    -3.60287,
+    0.05857,
+    0.00624,
+    0.03642,
+    0.17265,
+    0.17201,
+    0.41943,
+    0.97786,
+    1.27841,
+    0.40188,
+    0.20519,
+    -1.71401,
+    -0.18477,
+    0.03447,
+    0.58628
    ],
    "sd": [
-    1.23739,
-    0.27112,
-    0.01982,
-    0.26417,
-    0.68502,
-    0.70341,
-    1.26411,
-    1.7665,
-    0.67781,
-    0.66937,
-    0.36783,
-    1.3387,
-    0.61312,
-    0.65096,
-    2.23715
+    0.96089,
+    0.19618,
+    0.01435,
+    0.1629,
+    0.4723,
+    0.47843,
+    0.92505,
+    1.42469,
+    0.67929,
+    0.5931,
+    0.29784,
+    1.38863,
+    0.69618,
+    0.69659,
+    2.57229
    ],
    "coef": [
-    0.45465,
-    0.44595,
-    0.01486,
-    0.16235,
-    0.05326,
-    0.19899,
-    -0.18247,
-    0.13053,
-    -0.17306,
-    0.07879,
-    0.37393,
-    0.37717,
-    0.50431,
-    -0.10901,
-    0.20022
+    0.12124,
+    0.50943,
+    -0.01855,
+    0.09583,
+    0.09685,
+    0.09947,
+    -0.06908,
+    0.25409,
+    -0.0765,
+    -0.06187,
+    0.41046,
+    0.25539,
+    0.21238,
+    -0.03753,
+    0.07374
    ],
-   "b": -8.93647,
+   "b": -9.79923,
    "hour": {
     "pmax": 1.0,
-    "scale": 1.26772
+    "scale": 2.01976
    },
    "p4": {
     "pmax": 1.0,
-    "scale": 0.54244
+    "scale": 0.78093
    },
    "day": {
-    "pmax": 0.3878,
-    "scale": 0.07851
+    "pmax": 0.3439,
+    "scale": 0.08735
    }
   },
   "hail": {
@@ -304,56 +305,68 @@
     "ebwd10",
     "lr75",
     "fzl_kft",
-    "sherbe"
+    "sherbe",
+    "doy_cos",
+    "doy_sin",
+    "doy_cos_lcov"
    ],
    "mu": [
-    -3.34391,
-    0.10576,
-    0.03897,
-    0.19559,
-    0.51309,
-    0.84992,
-    1.6207,
-    6.22652,
-    11.6912,
-    0.32818
+    -3.60287,
+    0.05857,
+    0.01672,
+    0.11306,
+    0.25763,
+    0.59498,
+    0.97786,
+    5.9842,
+    10.79012,
+    0.20519,
+    -0.18477,
+    0.03447,
+    0.58628
    ],
    "sd": [
-    1.23739,
-    0.27112,
-    0.10205,
-    0.28724,
-    0.94155,
-    0.80195,
-    1.7665,
-    0.96354,
-    4.23356,
-    0.36783
+    0.96089,
+    0.19618,
+    0.06483,
+    0.21337,
+    0.69066,
+    0.74141,
+    1.42469,
+    0.99277,
+    4.80187,
+    0.29784,
+    0.69618,
+    0.69659,
+    2.57229
    ],
    "coef": [
-    0.43821,
-    0.26506,
-    -0.15077,
-    0.9151,
-    0.14808,
-    -0.21672,
-    -0.24505,
-    -0.04301,
-    -0.39581,
-    0.80824
+    0.50907,
+    0.04224,
+    -0.19234,
+    0.6291,
+    0.13885,
+    0.06442,
+    -0.34679,
+    0.12,
+    -0.21911,
+    0.82096,
+    0.23291,
+    0.54418,
+    0.26746
    ],
-   "b": -8.10693,
+   "b": -9.17845,
    "hour": {
-    "pmax": 0.61,
-    "scale": 0.66072
+    "pmax": 1.0,
+    "scale": 1.40412
    },
    "p4": {
-    "pmax": 0.5774,
-    "scale": 0.28951
+    "pmax": 1.0,
+    "scale": 0.61437
    },
    "day": {
-    "pmax": 0.6662,
-    "scale": 0.14661
+    "pmax": 0.6702,
+    "scale": 0.15466
    }
   },
   "wind": {
@@ -372,75 +385,210 @@
     "l_mbcp"
    ],
    "mu": [
-    -3.34391,
-    0.10576,
-    0.02667,
-    0.39026,
-    0.65101,
-    0.84992,
-    3.63873,
-    1.6207,
-    5.21777,
-    0.32818,
-    1.19372,
-    0.21026
+    -3.60287,
+    0.05857,
+    0.01246,
+    0.20458,
+    0.5496,
+    0.59498,
+    3.41281,
+    0.97786,
+    4.94723,
+    0.20519,
+    0.9994,
+    0.12651
    ],
    "sd": [
-    1.23739,
-    0.27112,
-    0.06436,
-    0.54636,
-    0.38921,
-    0.80195,
-    2.15756,
-    1.7665,
-    1.58579,
-    0.36783,
-    0.52608,
-    0.53301
+    0.96089,
+    0.19618,
+    0.04412,
+    0.39753,
+    0.39224,
+    0.74141,
+    2.1119,
+    1.42469,
+    1.83346,
+    0.29784,
+    0.57865,
+    0.41808
    ],
    "coef": [
-    0.82931,
-    0.16737,
-    -0.00176,
-    0.06858,
-    -0.16492,
-    -0.10635,
-    0.11776,
-    0.98561,
-    0.95436,
-    -0.52507,
-    0.1897,
-    0.25182
+    0.6398,
+    0.06761,
+    -0.04821,
+    0.0619,
+    0.05262,
+    0.11351,
+    0.30699,
+    0.30347,
+    0.65728,
+    0.13644,
+    0.3136,
+    0.16367
    ],
-   "b": -6.60279,
+   "b": -7.70549,
    "hour": {
-    "pmax": 0.2903,
-    "scale": 0.26312
+    "pmax": 0.2679,
+    "scale": 0.26454
    },
    "p4": {
-    "pmax": 0.8254,
-    "scale": 0.37515
+    "pmax": 0.5091,
+    "scale": 0.22965
    },
    "day": {
-    "pmax": 0.9235,
-    "scale": 0.17977
+    "pmax": 0.6956,
+    "scale": 0.12663
    }
   },
   "any": {
    "hour": {
-    "pmax": 0.3604,
-    "scale": 0.3703
+    "pmax": 0.3144,
+    "scale": 0.33734
    },
    "p4": {
-    "pmax": 0.7501,
-    "scale": 0.39087
+    "pmax": 0.5494,
+    "scale": 0.28071
    },
    "day": {
-    "pmax": 0.8697,
-    "scale": 0.19489
+    "pmax": 0.7258,
+    "scale": 0.15264
    }
   },
   "_about": "Ingredients model (model/fit_calibration.py, model/calib.mjs): hourly signal = logistic regression on storm coverage, the office checklist's conditional probability and the hazard's ingredients (features/mu/sd/coef/b per hazard); probabilities = pmax × (1 − exp(−x/scale)) with x = the hourly signal ('hour': report within 40 km / 25 mi within ±30 min) or its maximum over a 4-hour block ('p4') or the day ('day'). Fitted to saved past cases; changing this re-derives every saved case at the next site update."
+ },
+ "models": {
+  "_about": "Forecast models for the live contour model. rap uses rap_fetch.py; the others model_fetch.py. every_h/cycles: which cycles run; fhours: [first, last] with step; native_km/prefilter_km: 3 km fields are smoothed to ~12 km before sampling the 0.125 deg grid.",
+  "rap": {
+   "label": "RAP 13 km",
+   "short": "RAP",
+   "every_h": 1
+  },
+  "hrrr": {
+   "label": "HRRR 3 km",
+   "short": "HRRR",
+   "every_h": 1,
+   "fhours": [
+    0,
+    18
+   ],
+   "native_km": 3,
+   "prefilter_km": 12,
+   "search_h": 5,
+   "bases": [
+    "https://noaa-hrrr-bdp-pds.s3.amazonaws.com",
+    "https://nomads.ncep.noaa.gov/pub/data/nccf/com/hrrr/prod"
+   ],
+   "files": [
+    {
+     "tmpl": "hrrr.{ymd}/conus/hrrr.t{hh}z.wrfprsf{fh2}.grib2",
+     "want": "pl"
+    },
+    {
+     "tmpl": "hrrr.{ymd}/conus/hrrr.t{hh}z.wrfsfcf{fh2}.grib2",
+     "want": "sfc"
+    }
+   ]
+  },
+  "rrfs": {
+   "label": "RRFS 3 km",
+   "short": "RRFS",
+   "every_h": 1,
+   "fhours": [
+    0,
+    18
+   ],
+   "native_km": 3,
+   "prefilter_km": 12,
+   "search_h": 5,
+   "bases": [
+    "https://noaa-rrfs-ops-pds.s3.amazonaws.com",
+    "https://noaa-rrfs-ops-pds.s3.amazonaws.com/rrfs/prod",
+    "https://nomads.ncep.noaa.gov/pub/data/nccf/com/rrfs/prod"
+   ],
+   "files": [
+    {
+     "tmpl": "rrfs.{ymd}/{hh}/rrfs.t{hh}z.prslev.3km.f{fh3}.conus.grib2",
+     "want": "pl"
+    },
+    {
+     "tmpl": "rrfs.{ymd}/{hh}/rrfs.t{hh}z.2dfld.3km.f{fh3}.conus.grib2",
+     "want": "sfc"
+    }
+   ]
+  },
+  "refs": {
+   "label": "REFS",
+   "short": "REFS",
+   "every_h": 6,
+   "cycles": [
+    0,
+    6,
+    12,
+    18
+   ],
+   "fhours": [
+    1,
+    36
+   ],
+   "native_km": 3,
+   "prefilter_km": 12,
+   "search_h": 10,
+   "members": [
+    "m001",
+    "m002",
+    "m003",
+    "m004",
+    "m005"
+   ],
+   "bases": [
+    "https://noaa-rrfs-ops-pds.s3.amazonaws.com",
+    "https://noaa-rrfs-ops-pds.s3.amazonaws.com/rrfs/prod",
+    "https://nomads.ncep.noaa.gov/pub/data/nccf/com/rrfs/prod"
+   ],
+   "files": [
+    {
+     "tmpl": "rrfsens.{ymd}/{hh}/{mem}/rrfs.t{hh}z.{mem}.prslevnomads.3km.f{fh3}.conus.grib2",
+     "want": "pl"
+    },
+    {
+     "tmpl": "rrfsens.{ymd}/{hh}/{mem}/rrfs.t{hh}z.{mem}.2dfldnomads.3km.f{fh3}.conus.grib2",
+     "want": "sfc"
+    }
+   ]
+  },
+  "euro": {
+   "label": "ECMWF IFS 0.25°",
+   "short": "Euro",
+   "type": "ecmwf",
+   "every_h": 6,
+   "cycles": [
+    0,
+    6,
+    12,
+    18
+   ],
+   "fhours": [
+    0,
+    48
+   ],
+   "step": 3,
+   "native_km": 25,
+   "search_h": 14,
+   "refc_kind": "precip",
+   "bases": [
+    "https://data.ecmwf.int/forecasts",
+    "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com"
+   ],
+   "files": [
+    {
+     "tmpl": "{ymd}/{hh}z/ifs/0p25/oper/{ymd}{hh}0000-{step}h-oper-fc.grib2"
+    }
+   ],
+   "files_06_18": [
+    {
+     "tmpl": "{ymd}/{hh}z/ifs/0p25/scda/{ymd}{hh}0000-{step}h-scda-fc.grib2"
+    }
+   ]
+  }
  }
 }

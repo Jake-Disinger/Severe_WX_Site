@@ -7,7 +7,9 @@
 //                     probability and the hazard's ingredients (STP, SRH, shear, LCL, CAPE, lapse rates, SHIP, DCP, ...)
 //      hourly prob    = pmax × (1 − exp(−p_raw/scale))  ("hour" curve: report within 40 km / 25 mi within ±30 min)
 //      period prob    = same curve form on the window's highest p_raw ("p4" ≤ 6 h, "day" otherwise)
-//      "if storms form" = the hourly probability with coverage set to 100%
+//      "if storms form" = the same probabilities with coverage fixed at storm.ifst_cov (default 0.15: the median
+//                     coverage where the RAP had any storms within 100 km on the calibration days, i.e. scattered storms),
+//                     so it reads the environment as a whole instead of assuming storms everywhere
 //   older "saturating" calibration: q = cov × checklist conditional probability, then the same curves on q.
 export const HZ = ["tor", "hail", "wind"];
 
@@ -76,27 +78,27 @@ function rawProb(m, params, h, i, cov, cond, doy) {      // logistic hourly sign
 // windows: arrays of hour indexes (each becomes one period product)
 export function derive(G, cfg, refcList, cond, windows, params = {}, doys = []) {
     const cal = cfg.calibration || {}, n = refcList.length, ingr = cal.type === "ingredients";
-    const cov = coverage(G, refcList, cfg.storm);
-    const q = {}, ifst = {};                           // q[hz][h]: raw hourly signal; ifst: same with coverage = 1
+    const cov = coverage(G, refcList, cfg.storm), cIf = cfg.storm.ifst_cov ?? 0.15;
+    const q = {}, ifst = {};                           // q[hz][h]: raw hourly signal; ifst: same with coverage fixed at cIf
     HZ.forEach(hz => {
         q[hz] = []; ifst[hz] = [];
         for (let h = 0; h < n; h++) {
             const a = new Float32Array(G.npts), b = new Float32Array(G.npts), c = cond[hz][h];
             for (let i = 0; i < G.npts; i++) {
                 const k = isFinite(c[i]) ? c[i] : 0;
-                if (ingr) { a[i] = rawProb(cal[hz], params, h, i, cov[h][i], k, doys[h]); b[i] = rawProb(cal[hz], params, h, i, 1, k, doys[h]); }
-                else { a[i] = cov[h][i] * k; b[i] = k; }
+                if (ingr) { a[i] = rawProb(cal[hz], params, h, i, cov[h][i], k, doys[h]); b[i] = rawProb(cal[hz], params, h, i, cIf, k, doys[h]); }
+                else { a[i] = cov[h][i] * k; b[i] = cIf * k; }
             }
             q[hz].push(a); ifst[hz].push(b);
         }
     });
     const comb = (src) => Array.from({ length: n }, (_, h) => { const a = new Float32Array(G.npts); for (let i = 0; i < G.npts; i++) a[i] = 1 - (1 - src.tor[h][i]) * (1 - src.hail[h][i]) * (1 - src.wind[h][i]); return a; });
-    q.any = comb(q);
+    q.any = comb(q); ifst.any = comb(ifst);
     const curveOf = (hz, kind) => ingr ? (cal[hz] || {})[kind] : (cal[kind] || {})[hz];
     const hours = Array.from({ length: n }, (_, h) => {
         const o = { storm: cov[h] };
         [...HZ, "any"].forEach(hz => { const c = curveOf(hz, "hour"); o[hz] = q[hz][h].map(v => sat(c, v)); });
-        HZ.forEach(hz => { const c = curveOf(hz, "hour"); o["ifst_" + hz] = ifst[hz][h].map(v => sat(c, v)); });
+        [...HZ, "any"].forEach(hz => { const c = curveOf(hz, "hour"); o["ifst_" + hz] = ifst[hz][h].map(v => sat(c, v)); });
         if (cond.ff) { const c = cond.ff[h], a = new Float32Array(G.npts); for (let i = 0; i < G.npts; i++) a[i] = cov[h][i] * (isFinite(c[i]) ? c[i] : 0); o.ff = a; }
         return o;
     });
@@ -106,6 +108,8 @@ export function derive(G, cfg, refcList, cond, windows, params = {}, doys = []) 
         [...HZ, "any"].forEach(hz => {
             const m = new Float32Array(G.npts); idx.forEach(h => { const a = q[hz][h]; for (let i = 0; i < G.npts; i++) if (a[i] > m[i]) m[i] = a[i]; });
             const c = curveOf(hz, kind); o[hz] = m.map(v => sat(c, v));
+            const mi = new Float32Array(G.npts); idx.forEach(h => { const a = ifst[hz][h]; for (let i = 0; i < G.npts; i++) if (a[i] > mi[i]) mi[i] = a[i]; });
+            o["ifst_" + hz] = mi.map(v => sat(c, v));
         });
         if (cond.ff) { const m = new Float32Array(G.npts); idx.forEach(h => { const a = hours[h].ff; for (let i = 0; i < G.npts; i++) if (a[i] > m[i]) m[i] = a[i]; }); o.ff = m; }
         if (params.stpe) HZ.forEach(hz => { o["cig_" + hz] = cig(G, hz, o[hz], idx, cov, P); });
@@ -151,9 +155,14 @@ function cig(G, hz, prob, idx, cov, P) {
 }
 
 // The hour windows used for period products: 4-hour blocks, then the whole run
-export function standardWindows(n) {
+export function standardWindows(n, validMs = null) {
     const w = [];
     for (let s = 0; s + 3 < n; s += 4) w.push([s, s + 1, s + 2, s + 3]);
+    if (validMs && n > 24) {                            // long runs (Euro, REFS): each 12Z-12Z convective day with ≥ 6 hours
+        const day = {};
+        validMs.forEach((t, i) => { const d = new Date(t - 12 * 3600e3).toISOString().slice(0, 10); (day[d] = day[d] || []).push(i); });
+        Object.values(day).forEach(ix => { if (ix.length >= 6) w.push(ix); });
+    }
     w.push(Array.from({ length: n }, (_, i) => i));
     return w;
 }

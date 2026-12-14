@@ -215,6 +215,7 @@ def main():
         print(hz, "coefficients:", dict(zip(model[hz]["features"], model[hz]["coef"])))
     if a.write:
         model["_about"] = cfg.get("calibration", {}).get("_about", "")
+        cfg = json.load(open(a.config))          # re-read: only the calibration changes (the fit can take a while)
         cfg["calibration"] = model
         json.dump(cfg, open(a.config, "w"), indent=1, ensure_ascii=False)
         print("written to", a.config)

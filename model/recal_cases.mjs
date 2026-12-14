@@ -11,7 +11,7 @@ import { derive, makeGrid, HZ, PARAMS_NEEDED, dayOfYear } from "./calib.mjs";
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const cfg = JSON.parse(fs.readFileSync(arg("config", "model/config.json"), "utf8"));
 const root = arg("cases", "_site/data/cases");
-const CODE_VERSION = "2026-12-13-cig";             // bump when the derived products change (re-derives every saved case)
+const CODE_VERSION = "2026-12-13-ifst15";             // bump when the derived products change (re-derives every saved case)
 const stamp = crypto.createHash("sha1").update(JSON.stringify({ s: cfg.storm, c: cfg.calibration, v: CODE_VERSION })).digest("hex").slice(0, 12);
 
 function readArr(dir, name, type) {
@@ -59,17 +59,19 @@ for (const id of fs.readdirSync(root).sort()) {
         const d = path.join(dir, h), o = D.hours[k];
         writeU8(d, "storm.u8", o.storm, meta.gz);
         ["any", ...HZ].forEach(hz => writeU8(d, `prob_${hz}.u8`, o[hz], meta.gz));
-        HZ.forEach(hz => writeU8(d, `ifst_${hz}.u8`, o["ifst_" + hz], meta.gz));
+        ["any", ...HZ].forEach(hz => writeU8(d, `ifst_${hz}.u8`, o["ifst_" + hz], meta.gz));
         if (o.ff) writeU8(d, "prob_ff.u8", o.ff, meta.gz);
     });
     meta.periods.forEach((p, k) => {
         const d = path.join(dir, p.id), o = D.periods[k];
         fs.mkdirSync(d, { recursive: true });
         ["any", ...HZ].forEach(hz => writeU8(d, `prob_${hz}.u8`, o[hz], meta.gz));
+        ["any", ...HZ].forEach(hz => writeU8(d, `ifst_${hz}.u8`, o["ifst_" + hz], meta.gz));
         if (o.ff) writeU8(d, "prob_ff.u8", o.ff, meta.gz);
         HZ.forEach(hz => { if (o["cig_" + hz]) writeU8(d, `cig_${hz}.u8`, o["cig_" + hz].map(v => v / 100), meta.gz); });   // stored as 0-3
     });
-    meta.cig = !!(D.periods[0] && D.periods[0].cig_tor);
+    meta.cig = !!(D.periods[0] && D.periods[0].cig_tor); meta.ifst_periods = true;
+    if (!meta.analysis) meta.model = "RAP";                // older runs stored the download URL here
     meta.config = { ...(meta.config || {}), storm: cfg.storm, calibration: cfg.calibration };
     delete meta.config.aggregate;
     meta.calib_stamp = stamp; meta.noRefc = D.noRefc;
