@@ -1,3 +1,6 @@
+# GitHub's own scheduler fires "hourly" crons only now and then on busy days, so every run also starts the next one
+# itself (job "next": waits until about :48 past the next hour, when the new RAP/HRRR/RRFS cycles are out, then
+# dispatches this workflow). The cron stays as a backup; overlapping runs just queue (concurrency group below).
 # Hourly: run the contour model on the latest RAP, HRRR and RRFS (in parallel), then publish the site to GitHub Pages
 # with every model's newest run (Euro and REFS come from contour-6h.yml) and the last 24 RAP runs. Each run is kept
 # as an artifact for 2 days (contour-<model>-<cycle>). Once a day the RAP job also saves the Day-1 forecast for the
@@ -15,7 +18,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
-  actions: read
+  actions: write
 
 concurrency:
   group: contour-model
@@ -97,3 +100,19 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # Keep the hourly chain going whatever happened above (schedule-independent)
+  next:
+    needs: [model, site, deploy]
+    if: always() && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Wait for the next cycle, then start the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          m=$(date -u +%-M); wait=$(( (48 - m + 60) % 60 ))
+          if [ "$wait" -lt 2 ]; then wait=$(( wait + 60 )); fi
+          echo "waiting $wait min"; sleep $(( wait * 60 ))
+          gh workflow run contour-model.yml --repo "$GITHUB_REPOSITORY" --ref main

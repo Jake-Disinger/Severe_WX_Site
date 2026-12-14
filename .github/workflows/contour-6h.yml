@@ -1,3 +1,4 @@
+# GitHub's scheduler is unreliable, so each run also starts the next one about 2 hours later (job "next").
 # Every 2 hours: if a new ECMWF (Euro) or REFS cycle is out (00/06/12/18Z), run the contour model on it and keep the
 # result as an artifact (contour-euro-<cycle>, contour-refs-<cycle>). The hourly "Contour model + deploy" run
 # publishes the newest of each. REFS = the RRFS ensemble members, each run through the checklist, then averaged.
@@ -10,7 +11,7 @@ on:
 
 permissions:
   contents: read
-  actions: read
+  actions: write
 
 concurrency:
   group: contour-6h
@@ -117,3 +118,16 @@ jobs:
           retention-days: 2
           compression-level: 0
           overwrite: true
+
+  next:
+    needs: [plan, euro, refs]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Wait about 2 hours, then start the next check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 6600
+          gh workflow run contour-6h.yml --repo "$GITHUB_REPOSITORY" --ref main
