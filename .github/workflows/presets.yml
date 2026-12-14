@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
-      max-parallel: 1
+      max-parallel: 3
       fail-fast: false
       matrix:
         ev: ${{ fromJSON(needs.list.outputs.todo) }}
@@ -60,6 +60,7 @@ jobs:
           CASE_NOTE: ${{ matrix.ev.note }}
           CASE_PRODUCT: ${{ matrix.ev.product }}
           CASE_SOURCE: ${{ matrix.ev.source }}
+          CASE_FORCE: ${{ matrix.ev.force }}
         run: bash model/run_case.sh "${{ matrix.ev.id }}" "${{ matrix.ev.hours }}" "${{ matrix.ev.label }}"
 
   publish:

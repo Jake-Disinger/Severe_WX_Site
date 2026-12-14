@@ -1,0 +1,37 @@
+# Refit the contour model's probability calibration on every saved case (calibration days + notable events,
+# hindcasts excluded) and commit model/config.json. The log shows the leave-one-case-out skill for each hazard.
+name: Refit calibration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  refit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scipy
+      - name: Get the saved cases
+        run: |
+          git fetch -q --depth 1 origin cases
+          mkdir -p _cases && git archive FETCH_HEAD | tar -x -C _cases
+      - name: Fit
+        run: python model/fit_calibration.py --cases _cases --write
+      - name: Commit and update the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add model/config.json
+          git commit -m "Refit calibration on $(ls _cases | grep -c '^[0-9]') cases" || { echo "no change"; exit 0; }
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          gh workflow run contour-model.yml --ref main

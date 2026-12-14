@@ -1,0 +1,41 @@
+# Add hidden calibration days (quiet, low-end and mid-range severe days, warm and cool season) to model/presets.json,
+# chosen by SPC's report counts, then start "Run preset cases" to run them. Run it from the Actions tab.
+name: Pick calibration days
+
+on:
+  workflow_dispatch:
+    inputs:
+      n:
+        description: "How many days to add (split over null / low / mid severe and warm / cool season)"
+        default: "36"
+      seed:
+        description: "Random seed (change it to get a different set)"
+        default: "7"
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Pick days by SPC report counts
+        run: python model/pick_calib_days.py --n "${{ inputs.n }}" --seed "${{ inputs.seed }}"
+      - name: Commit and start the preset runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add model/presets.json
+          git commit -m "Add calibration days (seed ${{ inputs.seed }})" || { echo "nothing new"; exit 0; }
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          # a push made with the workflow token doesn't start other workflows by itself
+          gh workflow run presets.yml --ref main

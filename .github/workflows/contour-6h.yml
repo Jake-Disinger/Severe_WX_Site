@@ -1,0 +1,119 @@
+# Every 2 hours: if a new ECMWF (Euro) or REFS cycle is out (00/06/12/18Z), run the contour model on it and keep the
+# result as an artifact (contour-euro-<cycle>, contour-refs-<cycle>). The hourly "Contour model + deploy" run
+# publishes the newest of each. REFS = the RRFS ensemble members, each run through the checklist, then averaged.
+name: Contour model (Euro + REFS)
+
+on:
+  schedule:
+    - cron: "25 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: contour-6h
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      euro: ${{ steps.p.outputs.euro }}
+      refs: ${{ steps.p.outputs.refs }}
+      members: ${{ steps.p.outputs.members }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for m in euro refs; do
+            mem=""; [ "$m" = refs ] && mem="--member m001"
+            c=$(python model/model_fetch.py --config model/config.json --model $m $mem --probe 2>/dev/null || true)
+            if [ -n "$c" ] && python model/collect_runs.py --has "contour-$m-$c"; then echo "$m $c already done"; c=""; fi
+            echo "$m=$c" >> "$GITHUB_OUTPUT"; echo "$m: ${c:-nothing new}"
+          done
+          echo "members=$(python3 -c "import json; print(json.dumps(json.load(open('model/config.json'))['models']['refs']['members']))")" >> "$GITHUB_OUTPUT"
+
+  euro:
+    needs: plan
+    if: needs.plan.outputs.euro != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: model/requirements.txt
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: pip install -r model/requirements.txt
+      - run: CYCLE=${{ needs.plan.outputs.euro }} bash model/run_live.sh euro
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contour-euro-${{ needs.plan.outputs.euro }}
+          path: work/out/euro
+          retention-days: 2
+          compression-level: 0
+          overwrite: true
+
+  refs-member:
+    needs: plan
+    if: needs.plan.outputs.refs != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        member: ${{ fromJSON(needs.plan.outputs.members) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: model/requirements.txt
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: pip install -r model/requirements.txt
+      - run: CYCLE=${{ needs.plan.outputs.refs }} NO_GZ=1 bash model/run_live.sh refs ${{ matrix.member }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: refsmem-${{ needs.plan.outputs.refs }}-${{ matrix.member }}
+          path: work/out/refs_${{ matrix.member }}
+          retention-days: 1
+
+  refs:
+    needs: [plan, refs-member]
+    if: always() && needs.plan.outputs.refs != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: refsmem-${{ needs.plan.outputs.refs }}-*
+          path: members
+      - run: |
+          python model/ens_combine.py --out work/out/refs members/*
+          bash model/gz_run.sh work/out/refs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contour-refs-${{ needs.plan.outputs.refs }}
+          path: work/out/refs
+          retention-days: 2
+          compression-level: 0
+          overwrite: true
