@@ -15,6 +15,7 @@ This page is generated from the same file as the repository's `README.md`, so th
 |---|---|
 | **Severe / Winter / Hydro / Discussions** | The original dashboard: SPC mesoanalysis images, outlooks, watches/warnings and discussions for the selected sector and WFO. Unchanged. |
 | **Soundings** | Observed (RAOB), radar-derived (VAD) and model soundings and hodographs for any point and time, an SPC-style parameter panel, and the **office mesoanalysis checklist** filled in automatically. Works for live data and past cases. |
+| **Radar** | A GR2-style NEXRAD Level II viewer: live, archive, notable events or your own files; every tilt; reflectivity, velocity, SRV, spectrum width, dual-pol (ZDR, CC, KDP, PHIDP), rotation, composite reflectivity, echo tops and VIL. Hazard Services–style warning practice is next. |
 | **Contour Model** | Gridded severe-weather probabilities (any severe, tornado, hail, wind) with SPC-style intensity (CIG) hatching, plus a flash-flood score, from the latest **RAP, HRRR and RRFS** (every hour) and **ECMWF (Euro) and REFS** (every 6 hours). The **last 24 RAP runs** can be looked back at. It also has saved **past cases** (including hindcasts of older events) with storm reports, SPC's outlook, radar, and a **Scorecard** that verifies the model against SPC every day. |
 | **About** | This document. |
 
@@ -31,6 +32,7 @@ Everything runs in the browser, so nothing needs to be installed. A GitHub Actio
 | Open-Meteo forecast and historical-forecast APIs | Model soundings at any point, on pressure levels (HRRR, RRFS, GFS) | HRRR since 2018, GFS since Mar 2021 |
 | Unidata NEXRAD Level 3 on AWS (`unidata-nexrad-level3`, NVW product) | VAD wind profiles → VAD hodographs | Years |
 | NOAA RAP on AWS (`noaa-rap-pds`), NOMADS, and NCEI (`model-rap130`, `model-rap130-old`) | Contour model input: 13 km RAP, grid 130 | NCEI: back to 2020 and earlier |
+| NEXRAD Level II on AWS (`unidata-nexrad-level2`, real time `unidata-nexrad-level2-chunks`) | Radar tab | 1991 on; chunks 24 h |
 | NOAA HRRR on AWS (`noaa-hrrr-bdp-pds`), NOMADS | Contour model: HRRR 3 km (pressure-level + surface files) | Live (AWS keeps years) |
 | NOAA RRFS / REFS on AWS (`noaa-rrfs-ops-pds`), NOMADS (`com/rrfs/prod`) | Contour model: RRFS 3 km deterministic; REFS = RRFS ensemble members (operational since Nov 2026) | Live |
 | ECMWF open data, IFS 0.25° (`data.ecmwf.int/forecasts`, AWS mirror `ecmwf-forecasts`) | Contour model: Euro, 3-hourly, 13 pressure levels. © ECMWF, licensed under CC BY 4.0 | Live (a few days) |
@@ -132,6 +134,22 @@ Horizontal vorticity is ω = k × ∂**V**/∂z. The part along the storm-relati
 As a check, the mean streamwise vorticity times the storm-relative inflow speed times the layer depth is about the layer's SRH.
 
 ---
+
+## 3B. Radar (NEXRAD Level II)
+A GR2-style single-site radar viewer that runs entirely in the browser. It is the first step toward Hazard Services–style warning practice (next).
+
+- **Data**: NEXRAD Level II from the NSF Unidata / NOAA archive on AWS: `unidata-nexrad-level2` for completed volumes (back to the 1990s), `unidata-nexrad-level2-chunks` for the real-time feed (each volume arrives in chunks while it is scanned; the chunk feed keeps 24 h). **Live** shows the newest archived volumes plus the volume in progress, refreshed every 30 s. **Archive** loads any date/time; **Events** jumps to notable tornado cases; **File** (or drag and drop) opens Level II files from your computer, which also works if the AWS buckets ever refuse requests from the page.
+- **Decoding**: done in a Web Worker by `radar_core.js`. It handles bzip2-compressed Archive II records, message 31 (2008 on, dual-pol) and legacy message 1 (the 1990s–2008 format), and was checked gate for gate against MetPy's Level II reader on five sample files (1999, 2013, 2015, 2017 and 2020; mean values agree exactly). Values stay as the radar's 8/16-bit words until shown, so about 8 volumes fit in memory for looping.
+- **Tilts**: every elevation in the volume, with split cuts (surveillance + Doppler at the same angle) shown as one tilt and SAILS/MESO-SAILS repeats as extra entries (marked ²).
+- **Base products**: reflectivity, velocity, spectrum width, ZDR, CC, PHIDP. Dual-pol fields are hidden where reflectivity < 5 dBZ (*Clean dual-pol*). Range-folded gates are purple.
+- **Derived products** (computed in the browser):
+  - **SRV**: velocity minus the storm motion's component along each radial (set the motion in the toolbar, direction it comes from).
+  - **KDP**: from PHIDP in echo with CC ≥ 0.9 and REF ≥ 10 dBZ; PHIDP unwrapped across 360°, 5-gate median, least-squares slope over ±1.1 km, halved; −2 to 10 °/km.
+  - **Rotation**: azimuthal shear, the velocity difference across ~2° of azimuth divided by the arc length, in echo ≥ 20 dBZ beyond 5 km, 3×5 median filtered. Differences are wrapped into ±Nyquist, so aliasing doesn't break it. A simple stand-in for MRMS's LLSD shear (shown as ×10⁻³ s⁻¹). Ground clutter near the radar can show up.
+  - **Composite reflectivity, echo tops (18 dBZ), VIL**: from all tilts on the lowest tilt's grid with the 4/3-earth beam height; VIL = Σ 3.44×10⁻⁶ Z^(4/7) Δh with Z capped at 56 dBZ; tops and VIL within 230 km.
+  - **Dealiasing** (option, experimental): each radial is unfolded against the previous radial and the gates inside it, starting from the smoothest radial, then gates that disagree with their neighbourhood by more than the Nyquist interval are refolded. It recovers most folded areas but can over-unfold next to very strong couplets, so raw velocity is the default.
+- **Map**: azimuthal-equidistant about the radar (range and azimuth are exact), US county and state lines (US Census via the `us-atlas` package), range rings every 50 km labelled in nautical miles. Readout: value, lat/lon, range (nm) and azimuth, and beam height above radar level.
+- **Keys**: ← → frames, ↑ ↓ tilts, space loop, 1–9 products (REF, VEL, SRV, SW, ZDR, CC, KDP, PHI, ROT).
 
 ## 4. Contour Model
 
@@ -318,6 +336,7 @@ That makes them **hindcasts**: the environment the atmosphere actually had, with
 | `model/config.json` | Domain, hours, checklist groups, storm coverage, calibration (all tunable). |
 | `model/presets.json` | Notable events and calibration days. |
 | `model/rap_fetch.py`, `build_profiles.py` | Download and regrid RAP (and the older RUC/NARR GRIB1 analyses). |
+| `radar_core.js`, `radar_ui.js`, `radar_parts.html` | Radar tab: Level II decoding and derived products (also used by the Web Worker), viewer and controls. |
 | `model/model_fetch.py` | Downloads HRRR, RRFS, REFS members and ECMWF open data (byte ranges from the inventories). |
 | `model/run_live.sh`, `gz_run.sh` | One live run of one model (what the workflows call); compress a run. |
 | `model/ens_combine.py` | Combines the REFS member runs into the ensemble run. |
@@ -365,6 +384,7 @@ That makes them **hindcasts**: the environment the atmosphere actually had, with
   - **Checklist**: warm / transition / cool threshold sets (Auto by month or chosen), warm = the spreadsheet.
   - **Contour Model**: map layers reordered so the county and state lines sit on top of the fills; CIG1–3 intensity hatching on the model's period maps and on SPC's outlook (SIGN before March 2026).
   - **Events**: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.
+- **Dec 14 2026**: **Radar** tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.
 - **Dec 13 2026 (evening)**:
   - **Contour Model**: HRRR and RRFS hourly, Euro and REFS every 6 hours (Run menu → *Latest runs*); the last 24 RAP runs can be looked back at (*Earlier RAP runs*). Runs are kept as workflow artifacts, not committed.
   - **"If storms form"** now assumes scattered storms (15% coverage) instead of storms everywhere, and has 4-hour and whole-period maps.

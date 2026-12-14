@@ -457,6 +457,34 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 .cig-chip.cig2 { background: repeating-linear-gradient(45deg, transparent 0 3px, #222 3px 4px), repeating-linear-gradient(-45deg, #fff 0 3px, #222 3px 4px); border-style: dashed; }
 .cig-chip.cig3 { background: repeating-linear-gradient(45deg, transparent 0 2px, #111 2px 3.4px), repeating-linear-gradient(-45deg, #fff 0 2px, #111 2px 3.4px); border-width: 2px; }
 .cm-hind { background:#fff6e0; border-left:3px solid #e0a100; padding:4px 8px; margin-bottom:6px; }
+/* ---------- Radar view ---------- */
+#radarView { padding: 6px 4px 12px; }
+.rd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; }
+.rd-bar label { display: inline-flex; align-items: center; gap: 4px; }
+.rd-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid #c9d3de; border-radius: 6px; overflow: hidden; }
+.rd-seg button { border: 0; border-right: 1px solid #dde3ea; background: #fff; padding: 4px 8px; font-size: 12.5px; cursor: pointer; min-width: 34px; }
+.rd-seg button:last-child { border-right: 0; }
+.rd-seg button.on { background: #1b2a3a; color: #fff; }
+.rd-seg button:disabled { color: #b5bec8; cursor: default; }
+.rd-lbl { color: #5a6775; font-weight: 600; font-size: 12px; }
+.rd-sub { display: inline-flex; align-items: center; gap: 5px; }
+.rd-status { color: #3d4a57; font-size: 12px; }
+.rd-status.err { color: #b3261e; }
+.rd-opts { color: #3d4a57; }
+.rd-hint { color: #7a8794; font-size: 11.5px; margin-left: auto; }
+#rdFrame { width: 160px; }
+.rd-wrap { position: relative; background: #05080d; border-radius: 6px; overflow: hidden; touch-action: none; user-select: none; }
+.rd-wrap canvas { position: absolute; left: 0; top: 0; }
+#rdOv { cursor: crosshair; }
+.rd-title { position: absolute; left: 8px; top: 6px; color: #e8eef5; font: 600 13px system-ui; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.rd-read { position: absolute; left: 8px; bottom: 6px; color: #e8eef5; font: 12px ui-monospace, monospace; background: rgba(0,0,0,.55); padding: 3px 7px; border-radius: 4px; pointer-events: none; }
+.rd-legend { position: absolute; right: 10px; bottom: 8px; width: 330px; pointer-events: none; color: #e8eef5; font: 11px system-ui; background: rgba(0,0,0,.5); padding: 4px 8px 3px; border-radius: 4px; }
+.rd-lg-bar { height: 10px; border-radius: 2px; }
+.rd-lg-ticks { position: relative; height: 13px; }
+.rd-lg-ticks span { position: absolute; transform: translateX(-50%); }
+.rd-lg-unit { text-align: center; color: #c5d0db; }
+.rd-drop { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: #fff; font: 600 20px system-ui; background: rgba(30,90,160,.45); border: 3px dashed #9cc7ff; }
+.rd-drop.on { display: flex; }
 </style>
 </head>
 <body class="severe-mode">
@@ -468,13 +496,14 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.4 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.5 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
     <button id="btn-hydro" title="Hydro / heavy rain products">Hydro</button>
     <button id="btn-text" title="SPC outlook and MD text">Discussions</button>
     <button id="btn-snd" title="Observed, model and VAD soundings and hodographs">Soundings</button>
+    <button id="btn-radar" title="NEXRAD Level II radar: live, archive and notable events">Radar</button>
     <button id="btn-cm" title="Gridded mesoanalysis checklist: SPC-style probabilities from the RAP, plus scorecard">Contour Model</button>
     <button id="btn-about" title="What this site is, where the data comes from, and how the models work">About</button>
   </nav>
@@ -701,6 +730,49 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
     </div>
   </div>
 
+  <!-- ===================== RADAR VIEW ===================== -->
+  <div id="radarView" style="display:none">
+    <div class="rd-bar">
+      <label>Site <select id="rdSite"></select></label>
+      <div class="rd-seg" id="rdMode">
+        <button data-m="live" class="on" title="Newest scans from the real-time feed">Live</button>
+        <button data-m="archive" title="Any date in the archive">Archive</button>
+        <button data-m="event" title="Notable events">Events</button>
+        <button data-m="file" title="Open Level II files from your computer">File</button>
+      </div>
+      <span id="rdArch" class="rd-sub" style="display:none"><input type="date" id="rdDate"> <input type="time" id="rdTime" step="60" value="20:00"> UTC
+        <button id="rdGo">Load</button></span>
+      <span id="rdEvt" class="rd-sub" style="display:none"><select id="rdEvent"></select></span>
+      <span id="rdFile" class="rd-sub" style="display:none"><input type="file" id="rdFiles" multiple> or drop files on the map</span>
+      <label title="How many volume scans to keep for looping">Frames <select id="rdFrames"><option>1</option><option>4</option><option selected>6</option><option>8</option><option>12</option></select></label>
+      <button id="rdPlay" title="Loop (space)">▶</button>
+      <input type="range" id="rdFrame" min="0" max="0" value="0" title="Frame (← →)">
+      <span id="rdStatus" class="rd-status"></span>
+    </div>
+    <div class="rd-bar">
+      <div class="rd-seg" id="rdProd"></div>
+      <span class="rd-lbl">Tilt</span><div class="rd-seg" id="rdTilt"></div>
+    </div>
+    <div class="rd-bar rd-opts">
+      <label title="Experimental: unfolds most aliased velocities, but can over-unfold next to very strong couplets"><input type="checkbox" id="rdDealias"> Dealias velocity (experimental)</label>
+      <label title="Hide ZDR, CC, PHI and KDP where reflectivity is below 5 dBZ (noise)"><input type="checkbox" id="rdDpMask" checked> Clean dual-pol</label>
+      <label title="Storm motion for SRV, direction it comes FROM">Storm motion <input type="number" id="rdMdir" value="240" min="0" max="360" step="5" style="width:52px">° /
+        <input type="number" id="rdMspd" value="30" min="0" max="120" step="1" style="width:46px"> kt</label>
+      <label><input type="checkbox" id="rdCounties" checked> Counties</label>
+      <label><input type="checkbox" id="rdRings" checked> Range rings</label>
+      <label><input type="checkbox" id="rdSmooth"> Smooth</label>
+      <span class="rd-hint">Drag to pan · wheel to zoom · ← → frames · ↑ ↓ tilts · keys 1–9 products</span>
+    </div>
+    <div class="rd-wrap" id="rdWrap">
+      <canvas id="rdGL"></canvas><canvas id="rdOv"></canvas>
+      <div class="rd-title" id="rdTitle"></div>
+      <div class="rd-read" id="rdRead"></div>
+      <div class="rd-legend" id="rdLegend"></div>
+      <div class="rd-drop" id="rdDrop">Drop Level II files</div>
+    </div>
+    <div class="cmeta" id="rdNote">NEXRAD Level II from the NSF Unidata / NOAA archive on AWS (<code>unidata-nexrad-level2</code>, real time: <code>unidata-nexrad-level2-chunks</code>), decoded in your browser. Derived products (SRV, KDP, rotation, composite reflectivity, echo tops, VIL) are computed here from the base data; see About.</div>
+  </div>
+
   <!-- ===================== ABOUT VIEW ===================== -->
   <div id="aboutView" style="display:none"><div class="about-doc"><h1>Severe Weather Analysis &amp; Practice Site</h1>
 <p><em>Built from the NWS Jackson KY "SPC Mesoanalysis Dashboard". Everything on the original dashboard is still here; this document covers what was added, where every number comes from, and how the models work.</em></p>
@@ -722,6 +794,10 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <tr>
 <td><strong>Soundings</strong></td>
 <td>Observed (RAOB), radar-derived (VAD) and model soundings and hodographs for any point and time, an SPC-style parameter panel, and the <strong>office mesoanalysis checklist</strong> filled in automatically. Works for live data and past cases.</td>
+</tr>
+<tr>
+<td><strong>Radar</strong></td>
+<td>A GR2-style NEXRAD Level II viewer: live, archive, notable events or your own files; every tilt; reflectivity, velocity, SRV, spectrum width, dual-pol (ZDR, CC, KDP, PHIDP), rotation, composite reflectivity, echo tops and VIL. Hazard Services–style warning practice is next.</td>
 </tr>
 <tr>
 <td><strong>Contour Model</strong></td>
@@ -769,6 +845,11 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <td>NOAA RAP on AWS (<code>noaa-rap-pds</code>), NOMADS, and NCEI (<code>model-rap130</code>, <code>model-rap130-old</code>)</td>
 <td>Contour model input: 13 km RAP, grid 130</td>
 <td>NCEI: back to 2020 and earlier</td>
+</tr>
+<tr>
+<td>NEXRAD Level II on AWS (<code>unidata-nexrad-level2</code>, real time <code>unidata-nexrad-level2-chunks</code>)</td>
+<td>Radar tab</td>
+<td>1991 on; chunks 24 h</td>
 </tr>
 <tr>
 <td>NOAA HRRR on AWS (<code>noaa-hrrr-bdp-pds</code>), NOMADS</td>
@@ -976,6 +1057,22 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 </table>
 <p>As a check, the mean streamwise vorticity times the storm-relative inflow speed times the layer depth is about the layer's SRH.</p>
 <hr />
+<h2>3B. Radar (NEXRAD Level II)</h2>
+<p>A GR2-style single-site radar viewer that runs entirely in the browser. It is the first step toward Hazard Services–style warning practice (next).</p>
+<ul>
+<li><strong>Data</strong>: NEXRAD Level II from the NSF Unidata / NOAA archive on AWS: <code>unidata-nexrad-level2</code> for completed volumes (back to the 1990s), <code>unidata-nexrad-level2-chunks</code> for the real-time feed (each volume arrives in chunks while it is scanned; the chunk feed keeps 24 h). <strong>Live</strong> shows the newest archived volumes plus the volume in progress, refreshed every 30 s. <strong>Archive</strong> loads any date/time; <strong>Events</strong> jumps to notable tornado cases; <strong>File</strong> (or drag and drop) opens Level II files from your computer, which also works if the AWS buckets ever refuse requests from the page.</li>
+<li><strong>Decoding</strong>: done in a Web Worker by <code>radar_core.js</code>. It handles bzip2-compressed Archive II records, message 31 (2008 on, dual-pol) and legacy message 1 (the 1990s–2008 format), and was checked gate for gate against MetPy's Level II reader on five sample files (1999, 2013, 2015, 2017 and 2020; mean values agree exactly). Values stay as the radar's 8/16-bit words until shown, so about 8 volumes fit in memory for looping.</li>
+<li><strong>Tilts</strong>: every elevation in the volume, with split cuts (surveillance + Doppler at the same angle) shown as one tilt and SAILS/MESO-SAILS repeats as extra entries (marked ²).</li>
+<li><strong>Base products</strong>: reflectivity, velocity, spectrum width, ZDR, CC, PHIDP. Dual-pol fields are hidden where reflectivity &lt; 5 dBZ (<em>Clean dual-pol</em>). Range-folded gates are purple.</li>
+<li><strong>Derived products</strong> (computed in the browser):</li>
+<li><strong>SRV</strong>: velocity minus the storm motion's component along each radial (set the motion in the toolbar, direction it comes from).</li>
+<li><strong>KDP</strong>: from PHIDP in echo with CC ≥ 0.9 and REF ≥ 10 dBZ; PHIDP unwrapped across 360°, 5-gate median, least-squares slope over ±1.1 km, halved; −2 to 10 °/km.</li>
+<li><strong>Rotation</strong>: azimuthal shear, the velocity difference across ~2° of azimuth divided by the arc length, in echo ≥ 20 dBZ beyond 5 km, 3×5 median filtered. Differences are wrapped into ±Nyquist, so aliasing doesn't break it. A simple stand-in for MRMS's LLSD shear (shown as ×10⁻³ s⁻¹). Ground clutter near the radar can show up.</li>
+<li><strong>Composite reflectivity, echo tops (18 dBZ), VIL</strong>: from all tilts on the lowest tilt's grid with the 4/3-earth beam height; VIL = Σ 3.44×10⁻⁶ Z^(4/7) Δh with Z capped at 56 dBZ; tops and VIL within 230 km.</li>
+<li><strong>Dealiasing</strong> (option, experimental): each radial is unfolded against the previous radial and the gates inside it, starting from the smoothest radial, then gates that disagree with their neighbourhood by more than the Nyquist interval are refolded. It recovers most folded areas but can over-unfold next to very strong couplets, so raw velocity is the default.</li>
+<li><strong>Map</strong>: azimuthal-equidistant about the radar (range and azimuth are exact), US county and state lines (US Census via the <code>us-atlas</code> package), range rings every 50 km labelled in nautical miles. Readout: value, lat/lon, range (nm) and azimuth, and beam height above radar level.</li>
+<li><strong>Keys</strong>: ← → frames, ↑ ↓ tilts, space loop, 1–9 products (REF, VEL, SRV, SW, ZDR, CC, KDP, PHI, ROT).</li>
+</ul>
 <h2>4. Contour Model</h2>
 <h3>4.1 Pipeline (GitHub Actions)</h3>
 <p><strong>Hourly at :50</strong> (<code>contour-model.yml</code>): the RAP, HRRR and RRFS run side by side, each in its own job. <strong>Every 2 hours</strong> (<code>contour-6h.yml</code>): if a new ECMWF or REFS cycle (00/06/12/18Z) is out, it is run. Every model run is kept for 2 days as a GitHub Actions artifact (<code>contour-&lt;model&gt;-&lt;cycle&gt;</code>). The hourly site job then publishes the newest run of each model plus the 23 RAP runs before the newest one (<code>collect_runs.py</code>), so no model output is committed to the repository.</p>
@@ -1295,6 +1392,10 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <td>Download and regrid RAP (and the older RUC/NARR GRIB1 analyses).</td>
 </tr>
 <tr>
+<td><code>radar_core.js</code>, <code>radar_ui.js</code>, <code>radar_parts.html</code></td>
+<td>Radar tab: Level II decoding and derived products (also used by the Web Worker), viewer and controls.</td>
+</tr>
+<tr>
 <td><code>model/model_fetch.py</code></td>
 <td>Downloads HRRR, RRFS, REFS members and ECMWF open data (byte ranges from the inventories).</td>
 </tr>
@@ -1384,6 +1485,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <li><strong>Checklist</strong>: warm / transition / cool threshold sets (Auto by month or chosen), warm = the spreadsheet.</li>
 <li><strong>Contour Model</strong>: map layers reordered so the county and state lines sit on top of the fills; CIG1–3 intensity hatching on the model's period maps and on SPC's outlook (SIGN before March 2026).</li>
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
+<li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
 <li><strong>Dec 13 2026 (evening)</strong>:</li>
 <li><strong>Contour Model</strong>: HRRR and RRFS hourly, Euro and REFS every 6 hours (Run menu → <em>Latest runs</em>); the last 24 RAP runs can be looked back at (<em>Earlier RAP runs</em>). Runs are kept as workflow artifacts, not committed.</li>
 <li><strong>"If storms form"</strong> now assumes scattered storms (15% coverage) instead of storms everywhere, and has 4-hour and whole-period maps.</li>
@@ -1606,7 +1708,7 @@ function logoFallback(img) {
                 if (e.key === "Escape") { $("productModal").style.display = "none"; alertModal.style.display = "none"; }
                 return;
             }
-            if (currentView === "snd" || currentView === "cm" || currentView === "about") { if (e.key === "Escape") closeImageModal(); return; }
+            if (currentView === "snd" || currentView === "cm" || currentView === "about" || currentView === "radar") { if (e.key === "Escape") closeImageModal(); return; }
             const typing = e.target && (e.target.tagName === "INPUT" && e.target.type !== "range" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA");
             const paramOpen = modal.style.display === "block" && modalState && modalState.type === "param";
             if (paramOpen && (e.key === "," || e.key === "<")) { stepModal(+1); e.preventDefault(); return; }
@@ -3482,6 +3584,8 @@ function logoFallback(img) {
             $("cmView").style.display = v === "cm" ? "" : "none";
             $("btn-cm").classList.toggle("on", v === "cm");
             $("aboutView").style.display = v === "about" ? "" : "none";
+            $("radarView").style.display = v === "radar" ? "" : "none";
+            $("btn-radar").classList.toggle("on", v === "radar");
             $("btn-about").classList.toggle("on", v === "about");
             MODES.forEach(m => {
                 $(`btn-${m}`).classList.toggle("on", v === "dash" && m === state.mode);
@@ -3890,6 +3994,1006 @@ function logoFallback(img) {
             }
         });
     
+</script>
+<script type="text/plain" id="radarCoreSrc">
+// =====================================================================================================
+// RADAR CORE: NEXRAD Level II decoding and derived products (no DOM; also runs under Node for tests)
+//   bunzip2()        bzip2 decompression (Level II records are bzip2-compressed)
+//   L2.parse()       Archive II volumes (AWS archive files, real-time chunks, legacy message 1 and
+//                    message 31) → sweeps of radials with REF, VEL, SW, ZDR, PHI, RHO (CC), CFP
+//   L2.derive()      SRV, KDP, azimuthal shear, composite reflectivity, echo tops, VIL
+// Layouts follow the RDA/RPG ICD 2620002 (checked against MetPy's nexrad.py reader).
+// =====================================================================================================
+const RADAR = (() => {
+    "use strict";
+
+    // ---------------------------------------------------------------- bzip2 ----------------------
+    const CRC = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) { let c = i << 24; for (let k = 0; k < 8; k++) c = (c & 0x80000000) ? (c << 1) ^ 0x04c11db7 : c << 1; CRC[i] = c >>> 0; }
+
+    function bunzip2(src) {
+        let pos = 0, bitBuf = 0, bitCnt = 0;
+        const bits = (n) => {
+            while (bitCnt < n) { if (pos >= src.length) throw new Error("bzip2: unexpected end of data"); bitBuf = ((bitBuf << 8) | src[pos++]) >>> 0; bitCnt += 8; }
+            bitCnt -= n;
+            return (bitBuf >>> bitCnt) & ((1 << n) - 1);
+        };
+        const bit = () => bits(1);
+        const chunks = []; let total = 0;
+        let out = new Uint8Array(1 << 20), outLen = 0;
+        const put = (b) => { if (outLen === out.length) { chunks.push(out); total += out.length; out = new Uint8Array(out.length * 2); outLen = 0; } out[outLen++] = b; };
+        let tt = null;
+        while (true) {                                                    // one or more concatenated streams
+            if (pos + 4 > src.length) break;
+            bitCnt = 0;
+            if (bits(8) !== 0x42 || bits(8) !== 0x5a || bits(8) !== 0x68) break;   // "BZh"
+            const level = bits(8) - 0x30;
+            if (level < 1 || level > 9) throw new Error("bzip2: bad block size");
+            const maxBlock = level * 100000;
+            if (!tt || tt.length < maxBlock) tt = new Uint32Array(maxBlock);
+            while (true) {
+                const m1 = bits(24), m2 = bits(24);
+                if (m1 === 0x177245 && m2 === 0x385090) { bits(32); bitCnt = 0; break; }    // end of stream (+ combined CRC), byte aligned
+                if (m1 !== 0x314159 || m2 !== 0x265359) throw new Error("bzip2: bad block header");
+                bits(32);                                                 // block CRC (not checked)
+                if (bit()) throw new Error("bzip2: randomized blocks not supported");
+                const origPtr = bits(24);
+                // symbol map
+                const used = bits(16), seqToUnseq = new Uint8Array(256); let nInUse = 0;
+                for (let i = 0; i < 16; i++) if (used & (0x8000 >> i)) { const u = bits(16); for (let j = 0; j < 16; j++) if (u & (0x8000 >> j)) seqToUnseq[nInUse++] = i * 16 + j; }
+                const alphaSize = nInUse + 2;
+                const nGroups = bits(3), nSelectors = bits(15);
+                if (nGroups < 2 || nGroups > 6 || nSelectors < 1) throw new Error("bzip2: bad tables");
+                const mtfG = [0, 1, 2, 3, 4, 5].slice(0, nGroups), selectors = new Uint8Array(nSelectors);
+                for (let i = 0; i < nSelectors; i++) {
+                    let j = 0; while (bit()) { j++; if (j >= nGroups) throw new Error("bzip2: bad selector"); }
+                    const v = mtfG[j]; for (; j > 0; j--) mtfG[j] = mtfG[j - 1]; mtfG[0] = v; selectors[i] = v;
+                }
+                // Huffman code lengths → canonical decoding tables
+                const tables = [];
+                for (let g = 0; g < nGroups; g++) {
+                    const len = new Uint8Array(alphaSize); let cur = bits(5);
+                    for (let s = 0; s < alphaSize; s++) {
+                        while (true) { if (cur < 1 || cur > 20) throw new Error("bzip2: bad code length"); if (!bit()) break; cur += bit() ? -1 : 1; }
+                        len[s] = cur;
+                    }
+                    let minLen = 32, maxLen = 0; for (const l of len) { if (l < minLen) minLen = l; if (l > maxLen) maxLen = l; }
+                    const perm = [], limit = new Int32Array(maxLen + 2), base = new Int32Array(maxLen + 2);
+                    for (let l = minLen; l <= maxLen; l++) for (let s = 0; s < alphaSize; s++) if (len[s] === l) perm.push(s);
+                    const count = new Int32Array(maxLen + 2); for (const l of len) count[l]++;
+                    let code = 0, idx = 0;
+                    for (let l = minLen; l <= maxLen; l++) { base[l] = idx - code; code += count[l]; idx += count[l]; limit[l] = code - 1; code <<= 1; }
+                    tables.push({ minLen, maxLen, perm, limit, base });
+                }
+                // MTF/RLE2 decode into tt (byte counts in cftab)
+                const mtf = new Uint8Array(256); for (let i = 0; i < 256; i++) mtf[i] = i;
+                const cnt = new Int32Array(256);
+                let n = 0, sel = 0, left = 0, T = null, runLen = 0, runBit = 1;
+                const EOB = alphaSize - 1;
+                while (true) {
+                    if (left === 0) { if (sel >= nSelectors) throw new Error("bzip2: out of selectors"); T = tables[selectors[sel++]]; left = 50; }
+                    left--;
+                    let l = T.minLen, c = bits(l);
+                    while (c > T.limit[l]) { l++; if (l > T.maxLen) throw new Error("bzip2: bad Huffman code"); c = (c << 1) | bit(); }
+                    const sym = T.perm[T.base[l] + c];
+                    if (sym <= 1) { runLen += runBit << sym; runBit <<= 1; continue; }   // RUNA / RUNB
+                    if (runLen) {
+                        const b = seqToUnseq[mtf[0]]; if (n + runLen > maxBlock) throw new Error("bzip2: block overflow");
+                        cnt[b] += runLen; while (runLen--) tt[n++] = b; runLen = 0; runBit = 1;
+                    }
+                    if (sym === EOB) break;
+                    const k = sym - 1, v = mtf[k]; mtf.copyWithin(1, 0, k); mtf[0] = v;
+                    const b = seqToUnseq[v]; if (n >= maxBlock) throw new Error("bzip2: block overflow");
+                    cnt[b]++; tt[n++] = b;
+                }
+                if (origPtr >= n) throw new Error("bzip2: bad origPtr");
+                // inverse BWT: tt[i] low byte = symbol, high 24 bits = link
+                const cf = new Int32Array(256); for (let i = 0, s = 0; i < 256; i++) { cf[i] = s; s += cnt[i]; }
+                for (let i = 0; i < n; i++) { const b = tt[i] & 0xff; tt[cf[b]++] |= i << 8; }
+                let p = tt[origPtr] >>> 8, last = -1, rep = 0;
+                for (let i = 0; i < n; i++) {
+                    const e = tt[p]; const b = e & 0xff; p = e >>> 8;
+                    if (rep === 4) { for (let r = 0; r < b; r++) put(last); rep = 0; last = -1; continue; }   // RLE1: 4 equal bytes + count
+                    if (b === last) rep++; else { rep = 1; last = b; }
+                    put(b);
+                }
+            }
+        }
+        const res = new Uint8Array(total + outLen); let o = 0;
+        for (const c of chunks) { res.set(c, o); o += c.length; }
+        res.set(out.subarray(0, outLen), o);
+        return res;
+    }
+
+    // ---------------------------------------------------------------- Level II -------------------
+    const MOMENTS = ["REF", "VEL", "SW", "ZDR", "PHI", "RHO", "CFP"];
+    const julToMs = (jd, ms) => (jd - 1) * 86400000 + ms;
+    const str = (u8, o, n) => String.fromCharCode(...u8.subarray(o, o + n));
+
+    // Concatenate the decompressed LDM records (or take the stream as-is if not compressed)
+    function messageStream(u8) {
+        let pos = 0, header = null;
+        const tag = str(u8, 0, 4);
+        if (tag === "AR2V" || tag === "ARCH") {
+            const dv = new DataView(u8.buffer, u8.byteOffset);
+            header = { version: str(u8, 0, 9), stid: str(u8, 20, 4).replace(/[^A-Z0-9]/g, ""), time: julToMs(dv.getUint32(12), dv.getUint32(16)) };
+            pos = 24;
+        }
+        const parts = []; let len = 0;
+        const dv = new DataView(u8.buffer, u8.byteOffset, u8.length);
+        while (pos + 8 <= u8.length) {
+            const size = Math.abs(dv.getInt32(pos));
+            if (u8[pos + 4] === 0x42 && u8[pos + 5] === 0x5a && u8[pos + 6] === 0x68 && size > 0) {
+                let d;
+                try { d = bunzip2(u8.subarray(pos + 4, pos + 4 + size)); }
+                catch (e) { if (parts.length) { console.warn("Level II: bad bzip2 record, stopping", e.message); break; } throw e; }
+                parts.push(d); len += d.length; pos += 4 + size;
+            } else {
+                if (!parts.length) { parts.push(u8.subarray(pos)); len += u8.length - pos; }   // uncompressed (e.g. 1990s files)
+                break;
+            }
+        }
+        const out = new Uint8Array(len); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+        return { header, data: out };
+    }
+
+    function parse(input) {
+        let u8 = input instanceof Uint8Array ? input : new Uint8Array(input);
+        if (u8[0] === 0x42 && u8[1] === 0x5a && u8[2] === 0x68) u8 = bunzip2(u8);   // whole file bzip2-ed
+        const { header, data } = messageStream(u8);
+        const dv = new DataView(data.buffer, data.byteOffset, data.length);
+        const radials = []; let vcp = null, site = null;
+        let off = 0;
+        while (off + 28 <= data.length) {
+            const sizeHw = dv.getUint16(off + 12), type = data[off + 15];
+            let bytes = 2432;
+            if (sizeHw) {
+                if (sizeHw === 65535) bytes = ((dv.getUint16(off + 24) << 16) | dv.getUint16(off + 26)) + 12;
+                else if (type === 29 || type === 31) bytes = 12 + 2 * sizeHw;
+                const m = off + 28;                                      // start of message data (after CTM + 16-byte header)
+                try {
+                    if (type === 31) { const r = msg31(data, dv, m); if (r) { radials.push(r); if (r.vol) { vcp = r.vol.vcp; site = site || r.vol; } } }
+                    else if (type === 1) { const r = msg1(data, dv, m); if (r) { radials.push(r); vcp = vcp || r.vcp; } }
+                } catch (e) { /* truncated radial at the end of a chunk */ }
+            }
+            if (bytes < 28) bytes = 2432;
+            off += bytes;
+        }
+        return build(radials, header, vcp, site);
+    }
+
+    function msg31(u8, dv, m) {
+        const az = dv.getFloat32(m + 12), elNum = u8[m + 22], el = dv.getFloat32(m + 24);
+        const time = julToMs(dv.getUint16(m + 8), dv.getUint32(m + 4)), azRes = u8[m + 18], status = u8[m + 21];
+        const nblk = dv.getUint16(m + 30), r = { az, el, elNum, time, status, azRes: azRes === 1 ? 0.5 : 1, m: {}, vol: null, nyq: null };
+        r.stid = str(u8, m, 4).replace(/[^A-Z0-9]/g, "");
+        for (let k = 0; k < nblk && k < 10; k++) {
+            const ptr = dv.getUint32(m + 32 + 4 * k); if (!ptr) continue;
+            const b = m + ptr, name = str(u8, b, 4);
+            if (name === "RVOL") r.vol = { lat: dv.getFloat32(b + 8), lon: dv.getFloat32(b + 12), elev: dv.getInt16(b + 16), hgt: dv.getUint16(b + 18), vcp: dv.getUint16(b + 40) };
+            else if (name === "RRAD") { r.nyq = dv.getUint16(b + 16) / 100; r.range = dv.getUint16(b + 6) / 10; }
+            else if (name === "RELV") { }
+            else if (u8[b] === 0x44) {                                    // 'D' data block
+                const mom = name.slice(1).trim(); if (mom === "CFP") continue;      // clutter filter power: not displayed
+                const ng = dv.getUint16(b + 8), first = dv.getUint16(b + 10), gw = dv.getUint16(b + 12);
+                const wsz = u8[b + 19], scale = dv.getFloat32(b + 20), offs = dv.getFloat32(b + 24), d0 = b + 28;
+                let raw;
+                if (wsz === 16) { raw = new Uint16Array(ng); for (let g = 0; g < ng; g++) raw[g] = dv.getUint16(d0 + 2 * g); }
+                else raw = u8.slice(d0, d0 + ng);
+                r.m[mom] = { first, gw, raw, scale, offs };                   // value = (raw − offs) / scale; 0 = no data, 1 = range folded
+            }
+        }
+        return r;
+    }
+
+    function msg1(u8, dv, m) {
+        const ang = (v) => v * 360 / 65536;
+        const time = julToMs(dv.getUint16(m + 4), dv.getUint32(m)), az = ang(dv.getUint16(m + 8)), el = ang(dv.getUint16(m + 14)), elNum = dv.getUint16(m + 16);
+        const sFirst = dv.getInt16(m + 18), dFirst = dv.getInt16(m + 20), sGw = dv.getUint16(m + 22), dGw = dv.getUint16(m + 24);
+        const sN = dv.getUint16(m + 26), dN = dv.getUint16(m + 28), refP = dv.getUint16(m + 36), velP = dv.getUint16(m + 38), swP = dv.getUint16(m + 40);
+        const res = dv.getUint16(m + 42) === 4 ? 1 : 0.5, vcp = dv.getUint16(m + 44), nyq = dv.getUint16(m + 60) / 100;
+        const r = { az, el, elNum, time, status: dv.getUint16(m + 12), azRes: 1, m: {}, vol: null, nyq: nyq || null, vcp, legacy: true };
+        const get = (ptr, n, first, gw, scale, offs) => ({ first, gw, raw: u8.slice(m + ptr, m + ptr + n), scale, offs });
+        if (sN && refP) r.m.REF = get(refP, sN, sFirst, sGw, 2, 66);
+        if (dN && velP) r.m.VEL = get(velP, dN, dFirst, dGw, 1 / res, 129);
+        if (dN && swP) r.m.SW = get(swP, dN, dFirst, dGw, 2, 129);
+        return r;
+    }
+
+    // Group radials into sweeps (one per elevation number), sorted by azimuth, gates on a common grid per moment
+    function build(radials, header, vcp, site) {
+        const byEl = new Map();
+        for (const r of radials) { if (!byEl.has(r.elNum)) byEl.set(r.elNum, []); byEl.get(r.elNum).push(r); }
+        const sweeps = [];
+        for (const [elNum, rs] of [...byEl.entries()].sort((a, b) => a[0] - b[0])) {
+            rs.sort((a, b) => a.az - b.az);
+            const moments = {};
+            const names = new Set(); rs.forEach(r => Object.keys(r.m).forEach(k => names.add(k)));
+            for (const name of names) {
+                const have = rs.filter(r => r.m[name]); if (have.length < rs.length * 0.5) continue;
+                const h0 = have[0].m[name], first = h0.first, gw = h0.gw;
+                const ng = Math.max(...have.map(r => r.m[name].raw.length));
+                const raw = h0.raw instanceof Uint16Array ? new Uint16Array(rs.length * ng) : new Uint8Array(rs.length * ng);
+                rs.forEach((r, i) => { const v = r.m[name]; if (v && v.gw === gw) raw.set(v.raw, i * ng); });
+                moments[name] = { first, gw, ng, raw, scale: h0.scale, offs: h0.offs };
+            }
+            if (!Object.keys(moments).length) continue;
+            const els = rs.map(r => r.el).sort((a, b) => a - b);
+            sweeps.push({
+                elNum, el: els[Math.floor(els.length / 2)], nrad: rs.length, az: Float32Array.from(rs.map(r => r.az)),
+                azRes: rs[0].azRes, time: rs[0].time, timeEnd: rs[rs.length - 1].time, nyq: (rs.find(r => r.nyq) || {}).nyq || null, moments
+            });
+        }
+        const vol = site || {};
+        return { stid: (header && header.stid) || (radials[0] && radials[0].stid) || "", time: header ? header.time : (radials[0] || {}).time,
+            lat: vol.lat, lon: vol.lon, elevM: vol.elev != null ? vol.elev + (vol.hgt || 0) : null, vcp, sweeps, legacy: radials.length && radials[0].legacy };
+    }
+
+    // Merge real-time chunks (each parsed separately) into one volume
+    function mergeChunks(parsed) {
+        const all = []; let head = null;
+        for (const p of parsed) { if (!p) continue; head = head || p; }
+        if (!head) return null;
+        // re-group by elevation number, joining radials of split sweeps
+        const by = new Map();
+        for (const p of parsed) if (p) for (const s of p.sweeps) { if (!by.has(s.elNum)) by.set(s.elNum, []); by.get(s.elNum).push(s); }
+        for (const [, ss] of [...by.entries()].sort((a, b) => a[0] - b[0])) all.push(ss.length === 1 ? ss[0] : joinSweeps(ss));
+        const site = parsed.find(p => p && p.lat != null) || head;
+        return { ...head, lat: site.lat, lon: site.lon, elevM: site.elevM, vcp: site.vcp, sweeps: all };
+    }
+    function joinSweeps(ss) {
+        const names = Object.keys(ss[0].moments).filter(n => ss.every(s => s.moments[n]));
+        const nrad = ss.reduce((a, s) => a + s.nrad, 0), az = new Float32Array(nrad); let o = 0;
+        ss.forEach(s => { az.set(s.az, o); o += s.nrad; });
+        const order = Array.from(az.keys()).sort((a, b) => az[a] - az[b]);
+        const moments = {};
+        for (const n of names) {
+            const ng = Math.max(...ss.map(s => s.moments[n].ng)), M0 = ss[0].moments[n];
+            const raw = M0.raw instanceof Uint16Array ? new Uint16Array(nrad * ng) : new Uint8Array(nrad * ng);
+            const rows = [];
+            ss.forEach(s => { const M = s.moments[n]; for (let i = 0; i < s.nrad; i++) rows.push(M.raw.subarray(i * M.ng, (i + 1) * M.ng)); });
+            order.forEach((k, i) => raw.set(rows[k], i * ng));
+            moments[n] = { ...M0, ng, raw };
+        }
+        return { ...ss[0], nrad, az: Float32Array.from(order.map(k => az[k])), moments, timeEnd: ss[ss.length - 1].timeEnd };
+    }
+
+    // Float values of a stored moment (NaN = no data, −Infinity = range folded). Not cached: callers keep what they need.
+    function values(M) {
+        if (!M) return null;
+        if (M.data) return M.data;
+        const out = new Float32Array(M.raw.length), r = M.raw, sc = M.scale, of = M.offs;
+        for (let i = 0; i < r.length; i++) { const x = r[i]; out[i] = x === 0 ? NaN : x === 1 ? -Infinity : (x - of) / sc; }
+        return out;
+    }
+    // A sweep whose moments carry float .data (for the derived-product functions)
+    function withData(sw, names) {
+        const m = {};
+        for (const [k, M] of Object.entries(sw.moments)) m[k] = names && !names.includes(k) ? M : { first: M.first, gw: M.gw, ng: M.ng, data: values(M) };
+        return { ...sw, moments: m };
+    }
+
+    // ---------------------------------------------------------------- geometry -------------------
+    const RE = 6371000 * 4 / 3;                                            // 4/3 effective earth radius
+    const beamHeight = (rangeM, elDeg, siteM = 0) => { const e = elDeg * Math.PI / 180; return Math.sqrt(rangeM * rangeM + RE * RE + 2 * rangeM * RE * Math.sin(e)) - RE + siteM; };
+    const groundRange = (rangeM, elDeg) => { const e = elDeg * Math.PI / 180, h = beamHeight(rangeM, elDeg); return RE * Math.asin(rangeM * Math.cos(e) / (RE + h)); };
+
+    // ---------------------------------------------------------------- derived products -----------
+    // Storm-relative velocity: subtract the storm motion's component along each radial (motion from dirDeg at spdMs)
+    function srv(sw, dirDeg, spdMs) {
+        const V = sw.moments.VEL; if (!V) return null;
+        const to = (dirDeg + 180) * Math.PI / 180, u = spdMs * Math.sin(to), v = spdMs * Math.cos(to);
+        const out = new Float32Array(V.data.length);
+        for (let i = 0; i < sw.nrad; i++) {
+            const a = sw.az[i] * Math.PI / 180, c = u * Math.sin(a) + v * Math.cos(a);
+            for (let g = 0; g < V.ng; g++) { const x = V.data[i * V.ng + g]; out[i * V.ng + g] = isFinite(x) ? x - c : x; }
+        }
+        return { ...V, data: out };
+    }
+
+    // Velocity dealiasing (display option): radials are unfolded in turn, all the way round from the smoothest radial,
+    // each gate against a reference from the previous radial (median of ±2 gates) and the gates just inside it on the
+    // same radial. Works for most convective scans; very strong gate-to-gate shear (tornado cores) can stay folded.
+    function dealias(sw) {
+        const V = sw.moments.VEL, nyq = sw.nyq; if (!V || !nyq) return V;
+        const ng = V.ng, n = sw.nrad, two = 2 * nyq, src = V.data, out = new Float32Array(src.length).fill(NaN);
+        const wrap = (d) => d - two * Math.round(d / two);
+        let seed = 0, best = Infinity;                                     // smoothest radial: least folding along it
+        for (let i = 0; i < n; i++) {
+            let s2 = 0, c = 0, last = NaN;
+            for (let g = 0; g < ng; g++) { const x = src[i * ng + g]; if (!isFinite(x)) continue; if (isFinite(last)) { s2 += Math.abs(wrap(x - last)) > nyq * 0.6 ? 1 : 0; c++; } last = x; }
+            const score = c > 50 ? s2 / c : Infinity; if (score < best) { best = score; seed = i; }
+        }
+        const prev = new Float32Array(ng).fill(NaN), w = [];
+        for (let k = 0; k < n; k++) {
+            const i = (seed + k) % n; let along = NaN;
+            for (let g = 0; g < ng; g++) {
+                let x = src[i * ng + g]; if (!isFinite(x)) { if (x === -Infinity) out[i * ng + g] = x; continue; }
+                w.length = 0; for (let d = -2; d <= 2; d++) { const y = prev[g + d]; if (g + d >= 0 && g + d < ng && isFinite(y)) w.push(y); }
+                let r = w.length ? median(w) : NaN;
+                if (isFinite(along)) r = isFinite(r) ? 0.5 * (r + along) : along;
+                if (isFinite(r)) x += two * Math.round((r - x) / two);
+                out[i * ng + g] = x; along = x;
+            }
+            for (let g = 0; g < ng; g++) { const y = out[i * ng + g]; prev[g] = isFinite(y) ? y : prev[g]; }
+        }
+        // consistency passes: a gate that disagrees with the median of its 3×3 neighbourhood by more than the Nyquist
+        // interval is refolded toward it (removes streaks where one bad reference was carried along a radial)
+        for (let pass = 0; pass < 2; pass++) {
+            for (let i = 0; i < n; i++) for (let g = 1; g < ng - 1; g++) {
+                const k = i * ng + g, x = out[k]; if (!isFinite(x)) continue;
+                w.length = 0;
+                for (let di = -1; di <= 1; di++) { const ii = (i + di + n) % n; for (let d = -1; d <= 1; d++) { if (!di && !d) continue; const y = out[ii * ng + g + d]; if (isFinite(y)) w.push(y); } }
+                if (w.length < 4) continue;
+                const m = median(w); if (Math.abs(x - m) > 1.2 * nyq) out[k] = x + two * Math.round((m - x) / two);
+            }
+        }
+        return { ...V, data: out, dealiased: true };
+    }
+
+    // Map gate g of moment A onto moment B's gate index (moments can have different first gate / spacing)
+    const gateMap = (A, B, g) => Math.round((A.first + g * A.gw - B.first) / B.gw);
+    const median = (a) => { const b = a.filter(Number.isFinite).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : NaN; };
+
+    // KDP (°/km) from differential phase: in meteorological echo (CC ≥ 0.9, REF ≥ 10), PHI is unwrapped across 360°,
+    // median-filtered over 5 gates, then the least-squares slope over ±1.125 km is halved (two-way). Clipped to −2…10.
+    function kdp(sw) {
+        const P = sw.moments.PHI, C = sw.moments.RHO, Z = sw.moments.REF; if (!P) return null;
+        const ng = P.ng, out = new Float32Array(P.data.length).fill(NaN), half = Math.max(2, Math.round(1125 / P.gw));
+        const phi = new Float32Array(ng), sm = new Float32Array(ng);
+        for (let i = 0; i < sw.nrad; i++) {
+            let prev = NaN, wrap = 0;
+            for (let g = 0; g < ng; g++) {
+                let x = P.data[i * ng + g];
+                const gc = C ? gateMap(P, C, g) : -1, gz = Z ? gateMap(P, Z, g) : -1;
+                const cc = C && gc >= 0 && gc < C.ng ? C.data[i * C.ng + gc] : 1, z = Z && gz >= 0 && gz < Z.ng ? Z.data[i * Z.ng + gz] : 99;
+                if (!isFinite(x) || !(cc >= 0.9) || !(z >= 10)) { phi[g] = NaN; continue; }
+                if (isFinite(prev)) { const d = x + wrap - prev; if (d < -180) wrap += 360; else if (d > 180) wrap -= 360; }
+                x += wrap; phi[g] = x; prev = x;
+            }
+            for (let g = 0; g < ng; g++) { const w = []; for (let d = -2; d <= 2; d++) if (g + d >= 0 && g + d < ng) w.push(phi[g + d]); sm[g] = isFinite(phi[g]) ? median(w) : NaN; }
+            for (let g = half; g < ng - half; g++) {
+                if (!isFinite(sm[g])) continue;
+                let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+                for (let d = -half; d <= half; d++) { const y = sm[g + d]; if (!isFinite(y)) continue; const x = d * P.gw / 1000; n++; sx += x; sy += y; sxx += x * x; sxy += x * y; }
+                if (n >= half + 1) { const den = n * sxx - sx * sx; if (den > 0) out[i * ng + g] = Math.max(-2, Math.min(10, 0.5 * (n * sxy - sx * sy) / den)); }
+            }
+        }
+        return { first: P.first, gw: P.gw, ng, data: out };
+    }
+
+    // Azimuthal shear (s⁻¹, positive = cyclonic): difference of dealiased velocity two radials apart over the arc
+    // length, in echo ≥ 20 dBZ beyond 5 km, then a 3-radial × 5-gate median to suppress noise. A simple stand-in for
+    // the LLSD azimuthal shear used in MRMS rotation tracks (values are of the same order).
+    // V: dealiased velocity (used directly where given); otherwise raw velocity with differences wrapped into ±Nyquist
+    function azShear(sw, Vd) {
+        const V = Vd || sw.moments.VEL; if (!V) return null;
+        const two = sw.nyq && !Vd ? 2 * sw.nyq : 0;
+        const Z = sw.moments.REF, ng = V.ng, n = sw.nrad, raw = new Float32Array(V.data.length).fill(NaN);
+        for (let i = 0; i < n; i++) {
+            const st = sw.azRes === 0.5 ? 2 : 1, a = (i - st + n) % n, b = (i + st) % n;   // ~2° baseline
+            let dAz = sw.az[b] - sw.az[a]; if (dAz < 0) dAz += 360; if (dAz <= 0 || dAz > 6) continue;
+            for (let g = 0; g < ng; g++) {
+                const rng = V.first + g * V.gw; if (rng < 5000) continue;
+                const gz = Z ? gateMap(V, Z, g) : -1, z = Z && gz >= 0 && gz < Z.ng ? Z.data[i * Z.ng + gz] : 99;
+                if (!(z >= 20)) continue;
+                const x1 = V.data[b * ng + g], x0 = V.data[a * ng + g];
+                // alias-proof: the velocity difference is wrapped into ±Nyquist (true differences beyond that are ambiguous anyway)
+                if (isFinite(x1) && isFinite(x0)) { let d = x1 - x0; if (two) d -= two * Math.round(d / two); raw[i * ng + g] = d / (rng * dAz * Math.PI / 180); }
+            }
+        }
+        const out = new Float32Array(raw.length).fill(NaN), w = [];
+        for (let i = 0; i < n; i++) for (let g = 2; g < ng - 2; g++) {
+            if (!isFinite(raw[i * ng + g])) continue;
+            w.length = 0;
+            for (let di = -1; di <= 1; di++) { const ii = (i + di + n) % n; for (let d = -2; d <= 2; d++) w.push(raw[ii * ng + g + d]); }
+            out[i * ng + g] = median(w);
+        }
+        return { first: V.first, gw: V.gw, ng, data: out };
+    }
+
+    // Volume products on the lowest sweep's REF polar grid: composite reflectivity, 18 dBZ echo tops (kft), VIL (kg/m²)
+    function volumeProducts(vol) {
+        const sws = vol.sweeps.filter(s => s.moments.REF).map(s => withData(s, ["REF"]));
+        const uniq = []; sws.forEach(s => { if (!uniq.some(u => Math.abs(u.el - s.el) < 0.2)) uniq.push(s); });   // split cuts: first only
+        uniq.sort((a, b) => a.el - b.el);
+        if (!uniq.length) return null;
+        const base = uniq[0], R0 = base.moments.REF, ng = R0.ng, n = base.nrad;
+        const cr = new Float32Array(n * ng).fill(NaN), et = new Float32Array(n * ng).fill(NaN), vil = new Float32Array(n * ng).fill(NaN);
+        const siteM = vol.elevM || 0;
+        const azIndex = uniq.map(s => { const idx = new Int32Array(3600).fill(-1); for (let i = 0; i < s.nrad; i++) { const k = Math.round(s.az[i] * 10) % 3600; idx[k] = i; }
+            let last = -1; for (let k = 0; k < 7200; k++) { const j = k % 3600; if (idx[j] >= 0) last = idx[j]; else if (last >= 0 && k >= 3600) idx[j] = last; } for (let k = 0; k < 3600; k++) if (idx[k] < 0) idx[k] = last; return idx; });
+        for (let i = 0; i < n; i++) {
+            const azk = Math.round(base.az[i] * 10) % 3600;
+            for (let g = 0; g < ng; g++) {
+                const gr = R0.first + g * R0.gw;
+                const far = gr > 230000;                                      // echo tops / VIL only within 230 km (as the RPG)
+                let mx = -Infinity, top = NaN, v = 0, prevZ = null, prevH = null;
+                uniq.forEach((s, k) => {
+                    const R = s.moments.REF, ri = azIndex[k][azk]; if (ri < 0) return;
+                    const gi = Math.round((gr - R.first) / R.gw); if (gi < 0 || gi >= R.ng) return;
+                    const z = R.data[ri * R.ng + gi], h = beamHeight(gr, s.el, siteM);
+                    if (isFinite(z)) { if (z > mx) mx = z; if (z >= 18) top = h; }
+                    const zz = isFinite(z) ? Math.min(z, 56) : null;               // VIL caps Z at 56 dBZ (hail)
+                    if (zz != null && prevZ != null) v += 3.44e-6 * Math.pow((Math.pow(10, zz / 10) + Math.pow(10, prevZ / 10)) / 2, 4 / 7) * (h - prevH);
+                    if (zz != null) { prevZ = zz; prevH = h; }
+                });
+                const k2 = i * ng + g;
+                if (mx > -Infinity) cr[k2] = mx;
+                if (isFinite(top) && !far) et[k2] = (top - siteM) * 3.28084 / 1000;
+                if (v > 0 && !far) vil[k2] = v;
+            }
+        }
+        const grid = { first: R0.first, gw: R0.gw, ng };
+        return { base, CR: { ...grid, data: cr }, ET: { ...grid, data: et }, VIL: { ...grid, data: vil } };
+    }
+
+    // ---------------------------------------------------------------- tilts and fields -----------
+    // Tilts in scan order. Split cuts at the same elevation (surveillance REF + dual-pol, then Doppler VEL/SW) are one
+    // tilt; repeated low tilts (SAILS / MESO-SAILS) stay separate entries with their own times.
+    function tilts(vol) {
+        const T = [];
+        vol.sweeps.forEach((s, k) => {
+            const last = T[T.length - 1], hasV = !!s.moments.VEL, hasP = !!(s.moments.ZDR || s.moments.RHO);
+            if (last && Math.abs(last.el - s.el) < 0.15 && ((hasV && !last.dop) || (!hasV && !last.surv && last.dop))) {
+                if (hasV) last.dop = k; else last.surv = k;
+                return;
+            }
+            T.push({ el: s.el, time: s.time, surv: hasV && !hasP && vol.sweeps[k].moments.REF && !s.moments.SW ? k : (!hasV || hasP ? k : null), dop: hasV ? k : null });
+        });
+        T.forEach(t => { if (t.surv == null) t.surv = t.dop; if (t.dop == null) t.dop = null; });
+        let n = {}; T.forEach(t => { const key = t.el.toFixed(1); n[key] = (n[key] || 0) + 1; t.rep = n[key]; });
+        return T;
+    }
+
+    // One displayable field: product at tilt index. opts: { dealias, motion: {dir, spd} (m/s, direction FROM) }
+    //   REF VEL SW ZDR CC PHI KDP SRV ROT (azimuthal shear) CR ET VIL
+    function field(vol, ti, product, opts = {}) {
+        const T = vol._tilts || (vol._tilts = tilts(vol)), t = T[ti]; if (!t) return null;
+        const surv = vol.sweeps[t.surv], dop = t.dop != null ? vol.sweeps[t.dop] : null;
+        // dual-pol fields are noise in weak echo: hide them where REF < 5 dBZ (opts.dpMask, default on), as GR2 does
+        const masked = (sw, M) => {
+            if (!M || opts.dpMask === false || !sw.moments.REF) return M;
+            const Z = sw.moments.REF, zv = values(Z), d = M.data || values(M), out = new Float32Array(d.length);
+            for (let i = 0; i < sw.nrad; i++) for (let g = 0; g < M.ng; g++) {
+                const gz = Math.round((M.first + g * M.gw - Z.first) / Z.gw), z = gz >= 0 && gz < Z.ng ? zv[i * Z.ng + gz] : NaN;
+                out[i * M.ng + g] = z >= 5 ? d[i * M.ng + g] : NaN;
+            }
+            return { first: M.first, gw: M.gw, ng: M.ng, data: out };
+        };
+        const pack = (sw, M) => M && { first: M.first, gw: M.gw, ng: M.ng, data: M.data || values(M), nrad: sw.nrad, az: sw.az, el: sw.el, time: sw.time, nyq: sw.nyq, product };
+        const vel = () => { if (!dop) return null; const d = withData(dop, ["VEL", "REF"]); const V = opts.dealias ? dealias(d) : d.moments.VEL; return { d, V }; };
+        switch (product) {
+            case "REF": return pack(surv, surv.moments.REF);
+            case "ZDR": return pack(surv, masked(surv, surv.moments.ZDR));
+            case "CC": return pack(surv, masked(surv, surv.moments.RHO));
+            case "PHI": return pack(surv, masked(surv, surv.moments.PHI));
+            case "SW": return dop && pack(dop, dop.moments.SW);
+            case "VEL": { const x = vel(); return x && pack(dop, x.V); }
+            case "SRV": { const x = vel(); if (!x) return null; const m = opts.motion || { dir: 240, spd: 15 };
+                return pack(dop, srv({ ...x.d, moments: { ...x.d.moments, VEL: x.V } }, m.dir, m.spd)); }
+            case "ROT": { const x = vel(); if (!x) return null; return pack(dop, azShear(x.d, opts.dealias ? x.V : null)); }
+            case "KDP": return surv.moments.PHI ? pack(surv, kdp(withData(surv, ["PHI", "RHO", "REF"]))) : null;
+            case "CR": case "ET": case "VIL": {
+                const vp = vol._vp || (vol._vp = volumeProducts(vol)); if (!vp) return null;
+                return pack(vp.base, vp[product]);
+            }
+        }
+        return null;
+    }
+    // What a tilt can show
+    function available(vol, ti) {
+        const T = vol._tilts || (vol._tilts = tilts(vol)), t = T[ti]; if (!t) return [];
+        const s = vol.sweeps[t.surv].moments, d = t.dop != null ? vol.sweeps[t.dop].moments : {};
+        const a = []; if (s.REF) a.push("REF"); if (d.VEL) a.push("VEL", "SRV", "ROT"); if (d.SW) a.push("SW");
+        if (s.ZDR) a.push("ZDR"); if (s.RHO) a.push("CC"); if (s.PHI) a.push("KDP", "PHI");
+        return a.concat(["CR", "ET", "VIL"]);
+    }
+
+    return { bunzip2, parse, mergeChunks, srv, dealias, kdp, azShear, volumeProducts, beamHeight, groundRange, MOMENTS, values, withData, tilts, field, available };
+})();
+if (typeof module !== "undefined") module.exports = RADAR;
+
+</script>
+<script>
+// =====================================================================================================
+// RADAR CORE: NEXRAD Level II decoding and derived products (no DOM; also runs under Node for tests)
+//   bunzip2()        bzip2 decompression (Level II records are bzip2-compressed)
+//   L2.parse()       Archive II volumes (AWS archive files, real-time chunks, legacy message 1 and
+//                    message 31) → sweeps of radials with REF, VEL, SW, ZDR, PHI, RHO (CC), CFP
+//   L2.derive()      SRV, KDP, azimuthal shear, composite reflectivity, echo tops, VIL
+// Layouts follow the RDA/RPG ICD 2620002 (checked against MetPy's nexrad.py reader).
+// =====================================================================================================
+const RADAR = (() => {
+    "use strict";
+
+    // ---------------------------------------------------------------- bzip2 ----------------------
+    const CRC = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) { let c = i << 24; for (let k = 0; k < 8; k++) c = (c & 0x80000000) ? (c << 1) ^ 0x04c11db7 : c << 1; CRC[i] = c >>> 0; }
+
+    function bunzip2(src) {
+        let pos = 0, bitBuf = 0, bitCnt = 0;
+        const bits = (n) => {
+            while (bitCnt < n) { if (pos >= src.length) throw new Error("bzip2: unexpected end of data"); bitBuf = ((bitBuf << 8) | src[pos++]) >>> 0; bitCnt += 8; }
+            bitCnt -= n;
+            return (bitBuf >>> bitCnt) & ((1 << n) - 1);
+        };
+        const bit = () => bits(1);
+        const chunks = []; let total = 0;
+        let out = new Uint8Array(1 << 20), outLen = 0;
+        const put = (b) => { if (outLen === out.length) { chunks.push(out); total += out.length; out = new Uint8Array(out.length * 2); outLen = 0; } out[outLen++] = b; };
+        let tt = null;
+        while (true) {                                                    // one or more concatenated streams
+            if (pos + 4 > src.length) break;
+            bitCnt = 0;
+            if (bits(8) !== 0x42 || bits(8) !== 0x5a || bits(8) !== 0x68) break;   // "BZh"
+            const level = bits(8) - 0x30;
+            if (level < 1 || level > 9) throw new Error("bzip2: bad block size");
+            const maxBlock = level * 100000;
+            if (!tt || tt.length < maxBlock) tt = new Uint32Array(maxBlock);
+            while (true) {
+                const m1 = bits(24), m2 = bits(24);
+                if (m1 === 0x177245 && m2 === 0x385090) { bits(32); bitCnt = 0; break; }    // end of stream (+ combined CRC), byte aligned
+                if (m1 !== 0x314159 || m2 !== 0x265359) throw new Error("bzip2: bad block header");
+                bits(32);                                                 // block CRC (not checked)
+                if (bit()) throw new Error("bzip2: randomized blocks not supported");
+                const origPtr = bits(24);
+                // symbol map
+                const used = bits(16), seqToUnseq = new Uint8Array(256); let nInUse = 0;
+                for (let i = 0; i < 16; i++) if (used & (0x8000 >> i)) { const u = bits(16); for (let j = 0; j < 16; j++) if (u & (0x8000 >> j)) seqToUnseq[nInUse++] = i * 16 + j; }
+                const alphaSize = nInUse + 2;
+                const nGroups = bits(3), nSelectors = bits(15);
+                if (nGroups < 2 || nGroups > 6 || nSelectors < 1) throw new Error("bzip2: bad tables");
+                const mtfG = [0, 1, 2, 3, 4, 5].slice(0, nGroups), selectors = new Uint8Array(nSelectors);
+                for (let i = 0; i < nSelectors; i++) {
+                    let j = 0; while (bit()) { j++; if (j >= nGroups) throw new Error("bzip2: bad selector"); }
+                    const v = mtfG[j]; for (; j > 0; j--) mtfG[j] = mtfG[j - 1]; mtfG[0] = v; selectors[i] = v;
+                }
+                // Huffman code lengths → canonical decoding tables
+                const tables = [];
+                for (let g = 0; g < nGroups; g++) {
+                    const len = new Uint8Array(alphaSize); let cur = bits(5);
+                    for (let s = 0; s < alphaSize; s++) {
+                        while (true) { if (cur < 1 || cur > 20) throw new Error("bzip2: bad code length"); if (!bit()) break; cur += bit() ? -1 : 1; }
+                        len[s] = cur;
+                    }
+                    let minLen = 32, maxLen = 0; for (const l of len) { if (l < minLen) minLen = l; if (l > maxLen) maxLen = l; }
+                    const perm = [], limit = new Int32Array(maxLen + 2), base = new Int32Array(maxLen + 2);
+                    for (let l = minLen; l <= maxLen; l++) for (let s = 0; s < alphaSize; s++) if (len[s] === l) perm.push(s);
+                    const count = new Int32Array(maxLen + 2); for (const l of len) count[l]++;
+                    let code = 0, idx = 0;
+                    for (let l = minLen; l <= maxLen; l++) { base[l] = idx - code; code += count[l]; idx += count[l]; limit[l] = code - 1; code <<= 1; }
+                    tables.push({ minLen, maxLen, perm, limit, base });
+                }
+                // MTF/RLE2 decode into tt (byte counts in cftab)
+                const mtf = new Uint8Array(256); for (let i = 0; i < 256; i++) mtf[i] = i;
+                const cnt = new Int32Array(256);
+                let n = 0, sel = 0, left = 0, T = null, runLen = 0, runBit = 1;
+                const EOB = alphaSize - 1;
+                while (true) {
+                    if (left === 0) { if (sel >= nSelectors) throw new Error("bzip2: out of selectors"); T = tables[selectors[sel++]]; left = 50; }
+                    left--;
+                    let l = T.minLen, c = bits(l);
+                    while (c > T.limit[l]) { l++; if (l > T.maxLen) throw new Error("bzip2: bad Huffman code"); c = (c << 1) | bit(); }
+                    const sym = T.perm[T.base[l] + c];
+                    if (sym <= 1) { runLen += runBit << sym; runBit <<= 1; continue; }   // RUNA / RUNB
+                    if (runLen) {
+                        const b = seqToUnseq[mtf[0]]; if (n + runLen > maxBlock) throw new Error("bzip2: block overflow");
+                        cnt[b] += runLen; while (runLen--) tt[n++] = b; runLen = 0; runBit = 1;
+                    }
+                    if (sym === EOB) break;
+                    const k = sym - 1, v = mtf[k]; mtf.copyWithin(1, 0, k); mtf[0] = v;
+                    const b = seqToUnseq[v]; if (n >= maxBlock) throw new Error("bzip2: block overflow");
+                    cnt[b]++; tt[n++] = b;
+                }
+                if (origPtr >= n) throw new Error("bzip2: bad origPtr");
+                // inverse BWT: tt[i] low byte = symbol, high 24 bits = link
+                const cf = new Int32Array(256); for (let i = 0, s = 0; i < 256; i++) { cf[i] = s; s += cnt[i]; }
+                for (let i = 0; i < n; i++) { const b = tt[i] & 0xff; tt[cf[b]++] |= i << 8; }
+                let p = tt[origPtr] >>> 8, last = -1, rep = 0;
+                for (let i = 0; i < n; i++) {
+                    const e = tt[p]; const b = e & 0xff; p = e >>> 8;
+                    if (rep === 4) { for (let r = 0; r < b; r++) put(last); rep = 0; last = -1; continue; }   // RLE1: 4 equal bytes + count
+                    if (b === last) rep++; else { rep = 1; last = b; }
+                    put(b);
+                }
+            }
+        }
+        const res = new Uint8Array(total + outLen); let o = 0;
+        for (const c of chunks) { res.set(c, o); o += c.length; }
+        res.set(out.subarray(0, outLen), o);
+        return res;
+    }
+
+    // ---------------------------------------------------------------- Level II -------------------
+    const MOMENTS = ["REF", "VEL", "SW", "ZDR", "PHI", "RHO", "CFP"];
+    const julToMs = (jd, ms) => (jd - 1) * 86400000 + ms;
+    const str = (u8, o, n) => String.fromCharCode(...u8.subarray(o, o + n));
+
+    // Concatenate the decompressed LDM records (or take the stream as-is if not compressed)
+    function messageStream(u8) {
+        let pos = 0, header = null;
+        const tag = str(u8, 0, 4);
+        if (tag === "AR2V" || tag === "ARCH") {
+            const dv = new DataView(u8.buffer, u8.byteOffset);
+            header = { version: str(u8, 0, 9), stid: str(u8, 20, 4).replace(/[^A-Z0-9]/g, ""), time: julToMs(dv.getUint32(12), dv.getUint32(16)) };
+            pos = 24;
+        }
+        const parts = []; let len = 0;
+        const dv = new DataView(u8.buffer, u8.byteOffset, u8.length);
+        while (pos + 8 <= u8.length) {
+            const size = Math.abs(dv.getInt32(pos));
+            if (u8[pos + 4] === 0x42 && u8[pos + 5] === 0x5a && u8[pos + 6] === 0x68 && size > 0) {
+                let d;
+                try { d = bunzip2(u8.subarray(pos + 4, pos + 4 + size)); }
+                catch (e) { if (parts.length) { console.warn("Level II: bad bzip2 record, stopping", e.message); break; } throw e; }
+                parts.push(d); len += d.length; pos += 4 + size;
+            } else {
+                if (!parts.length) { parts.push(u8.subarray(pos)); len += u8.length - pos; }   // uncompressed (e.g. 1990s files)
+                break;
+            }
+        }
+        const out = new Uint8Array(len); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+        return { header, data: out };
+    }
+
+    function parse(input) {
+        let u8 = input instanceof Uint8Array ? input : new Uint8Array(input);
+        if (u8[0] === 0x42 && u8[1] === 0x5a && u8[2] === 0x68) u8 = bunzip2(u8);   // whole file bzip2-ed
+        const { header, data } = messageStream(u8);
+        const dv = new DataView(data.buffer, data.byteOffset, data.length);
+        const radials = []; let vcp = null, site = null;
+        let off = 0;
+        while (off + 28 <= data.length) {
+            const sizeHw = dv.getUint16(off + 12), type = data[off + 15];
+            let bytes = 2432;
+            if (sizeHw) {
+                if (sizeHw === 65535) bytes = ((dv.getUint16(off + 24) << 16) | dv.getUint16(off + 26)) + 12;
+                else if (type === 29 || type === 31) bytes = 12 + 2 * sizeHw;
+                const m = off + 28;                                      // start of message data (after CTM + 16-byte header)
+                try {
+                    if (type === 31) { const r = msg31(data, dv, m); if (r) { radials.push(r); if (r.vol) { vcp = r.vol.vcp; site = site || r.vol; } } }
+                    else if (type === 1) { const r = msg1(data, dv, m); if (r) { radials.push(r); vcp = vcp || r.vcp; } }
+                } catch (e) { /* truncated radial at the end of a chunk */ }
+            }
+            if (bytes < 28) bytes = 2432;
+            off += bytes;
+        }
+        return build(radials, header, vcp, site);
+    }
+
+    function msg31(u8, dv, m) {
+        const az = dv.getFloat32(m + 12), elNum = u8[m + 22], el = dv.getFloat32(m + 24);
+        const time = julToMs(dv.getUint16(m + 8), dv.getUint32(m + 4)), azRes = u8[m + 18], status = u8[m + 21];
+        const nblk = dv.getUint16(m + 30), r = { az, el, elNum, time, status, azRes: azRes === 1 ? 0.5 : 1, m: {}, vol: null, nyq: null };
+        r.stid = str(u8, m, 4).replace(/[^A-Z0-9]/g, "");
+        for (let k = 0; k < nblk && k < 10; k++) {
+            const ptr = dv.getUint32(m + 32 + 4 * k); if (!ptr) continue;
+            const b = m + ptr, name = str(u8, b, 4);
+            if (name === "RVOL") r.vol = { lat: dv.getFloat32(b + 8), lon: dv.getFloat32(b + 12), elev: dv.getInt16(b + 16), hgt: dv.getUint16(b + 18), vcp: dv.getUint16(b + 40) };
+            else if (name === "RRAD") { r.nyq = dv.getUint16(b + 16) / 100; r.range = dv.getUint16(b + 6) / 10; }
+            else if (name === "RELV") { }
+            else if (u8[b] === 0x44) {                                    // 'D' data block
+                const mom = name.slice(1).trim(); if (mom === "CFP") continue;      // clutter filter power: not displayed
+                const ng = dv.getUint16(b + 8), first = dv.getUint16(b + 10), gw = dv.getUint16(b + 12);
+                const wsz = u8[b + 19], scale = dv.getFloat32(b + 20), offs = dv.getFloat32(b + 24), d0 = b + 28;
+                let raw;
+                if (wsz === 16) { raw = new Uint16Array(ng); for (let g = 0; g < ng; g++) raw[g] = dv.getUint16(d0 + 2 * g); }
+                else raw = u8.slice(d0, d0 + ng);
+                r.m[mom] = { first, gw, raw, scale, offs };                   // value = (raw − offs) / scale; 0 = no data, 1 = range folded
+            }
+        }
+        return r;
+    }
+
+    function msg1(u8, dv, m) {
+        const ang = (v) => v * 360 / 65536;
+        const time = julToMs(dv.getUint16(m + 4), dv.getUint32(m)), az = ang(dv.getUint16(m + 8)), el = ang(dv.getUint16(m + 14)), elNum = dv.getUint16(m + 16);
+        const sFirst = dv.getInt16(m + 18), dFirst = dv.getInt16(m + 20), sGw = dv.getUint16(m + 22), dGw = dv.getUint16(m + 24);
+        const sN = dv.getUint16(m + 26), dN = dv.getUint16(m + 28), refP = dv.getUint16(m + 36), velP = dv.getUint16(m + 38), swP = dv.getUint16(m + 40);
+        const res = dv.getUint16(m + 42) === 4 ? 1 : 0.5, vcp = dv.getUint16(m + 44), nyq = dv.getUint16(m + 60) / 100;
+        const r = { az, el, elNum, time, status: dv.getUint16(m + 12), azRes: 1, m: {}, vol: null, nyq: nyq || null, vcp, legacy: true };
+        const get = (ptr, n, first, gw, scale, offs) => ({ first, gw, raw: u8.slice(m + ptr, m + ptr + n), scale, offs });
+        if (sN && refP) r.m.REF = get(refP, sN, sFirst, sGw, 2, 66);
+        if (dN && velP) r.m.VEL = get(velP, dN, dFirst, dGw, 1 / res, 129);
+        if (dN && swP) r.m.SW = get(swP, dN, dFirst, dGw, 2, 129);
+        return r;
+    }
+
+    // Group radials into sweeps (one per elevation number), sorted by azimuth, gates on a common grid per moment
+    function build(radials, header, vcp, site) {
+        const byEl = new Map();
+        for (const r of radials) { if (!byEl.has(r.elNum)) byEl.set(r.elNum, []); byEl.get(r.elNum).push(r); }
+        const sweeps = [];
+        for (const [elNum, rs] of [...byEl.entries()].sort((a, b) => a[0] - b[0])) {
+            rs.sort((a, b) => a.az - b.az);
+            const moments = {};
+            const names = new Set(); rs.forEach(r => Object.keys(r.m).forEach(k => names.add(k)));
+            for (const name of names) {
+                const have = rs.filter(r => r.m[name]); if (have.length < rs.length * 0.5) continue;
+                const h0 = have[0].m[name], first = h0.first, gw = h0.gw;
+                const ng = Math.max(...have.map(r => r.m[name].raw.length));
+                const raw = h0.raw instanceof Uint16Array ? new Uint16Array(rs.length * ng) : new Uint8Array(rs.length * ng);
+                rs.forEach((r, i) => { const v = r.m[name]; if (v && v.gw === gw) raw.set(v.raw, i * ng); });
+                moments[name] = { first, gw, ng, raw, scale: h0.scale, offs: h0.offs };
+            }
+            if (!Object.keys(moments).length) continue;
+            const els = rs.map(r => r.el).sort((a, b) => a - b);
+            sweeps.push({
+                elNum, el: els[Math.floor(els.length / 2)], nrad: rs.length, az: Float32Array.from(rs.map(r => r.az)),
+                azRes: rs[0].azRes, time: rs[0].time, timeEnd: rs[rs.length - 1].time, nyq: (rs.find(r => r.nyq) || {}).nyq || null, moments
+            });
+        }
+        const vol = site || {};
+        return { stid: (header && header.stid) || (radials[0] && radials[0].stid) || "", time: header ? header.time : (radials[0] || {}).time,
+            lat: vol.lat, lon: vol.lon, elevM: vol.elev != null ? vol.elev + (vol.hgt || 0) : null, vcp, sweeps, legacy: radials.length && radials[0].legacy };
+    }
+
+    // Merge real-time chunks (each parsed separately) into one volume
+    function mergeChunks(parsed) {
+        const all = []; let head = null;
+        for (const p of parsed) { if (!p) continue; head = head || p; }
+        if (!head) return null;
+        // re-group by elevation number, joining radials of split sweeps
+        const by = new Map();
+        for (const p of parsed) if (p) for (const s of p.sweeps) { if (!by.has(s.elNum)) by.set(s.elNum, []); by.get(s.elNum).push(s); }
+        for (const [, ss] of [...by.entries()].sort((a, b) => a[0] - b[0])) all.push(ss.length === 1 ? ss[0] : joinSweeps(ss));
+        const site = parsed.find(p => p && p.lat != null) || head;
+        return { ...head, lat: site.lat, lon: site.lon, elevM: site.elevM, vcp: site.vcp, sweeps: all };
+    }
+    function joinSweeps(ss) {
+        const names = Object.keys(ss[0].moments).filter(n => ss.every(s => s.moments[n]));
+        const nrad = ss.reduce((a, s) => a + s.nrad, 0), az = new Float32Array(nrad); let o = 0;
+        ss.forEach(s => { az.set(s.az, o); o += s.nrad; });
+        const order = Array.from(az.keys()).sort((a, b) => az[a] - az[b]);
+        const moments = {};
+        for (const n of names) {
+            const ng = Math.max(...ss.map(s => s.moments[n].ng)), M0 = ss[0].moments[n];
+            const raw = M0.raw instanceof Uint16Array ? new Uint16Array(nrad * ng) : new Uint8Array(nrad * ng);
+            const rows = [];
+            ss.forEach(s => { const M = s.moments[n]; for (let i = 0; i < s.nrad; i++) rows.push(M.raw.subarray(i * M.ng, (i + 1) * M.ng)); });
+            order.forEach((k, i) => raw.set(rows[k], i * ng));
+            moments[n] = { ...M0, ng, raw };
+        }
+        return { ...ss[0], nrad, az: Float32Array.from(order.map(k => az[k])), moments, timeEnd: ss[ss.length - 1].timeEnd };
+    }
+
+    // Float values of a stored moment (NaN = no data, −Infinity = range folded). Not cached: callers keep what they need.
+    function values(M) {
+        if (!M) return null;
+        if (M.data) return M.data;
+        const out = new Float32Array(M.raw.length), r = M.raw, sc = M.scale, of = M.offs;
+        for (let i = 0; i < r.length; i++) { const x = r[i]; out[i] = x === 0 ? NaN : x === 1 ? -Infinity : (x - of) / sc; }
+        return out;
+    }
+    // A sweep whose moments carry float .data (for the derived-product functions)
+    function withData(sw, names) {
+        const m = {};
+        for (const [k, M] of Object.entries(sw.moments)) m[k] = names && !names.includes(k) ? M : { first: M.first, gw: M.gw, ng: M.ng, data: values(M) };
+        return { ...sw, moments: m };
+    }
+
+    // ---------------------------------------------------------------- geometry -------------------
+    const RE = 6371000 * 4 / 3;                                            // 4/3 effective earth radius
+    const beamHeight = (rangeM, elDeg, siteM = 0) => { const e = elDeg * Math.PI / 180; return Math.sqrt(rangeM * rangeM + RE * RE + 2 * rangeM * RE * Math.sin(e)) - RE + siteM; };
+    const groundRange = (rangeM, elDeg) => { const e = elDeg * Math.PI / 180, h = beamHeight(rangeM, elDeg); return RE * Math.asin(rangeM * Math.cos(e) / (RE + h)); };
+
+    // ---------------------------------------------------------------- derived products -----------
+    // Storm-relative velocity: subtract the storm motion's component along each radial (motion from dirDeg at spdMs)
+    function srv(sw, dirDeg, spdMs) {
+        const V = sw.moments.VEL; if (!V) return null;
+        const to = (dirDeg + 180) * Math.PI / 180, u = spdMs * Math.sin(to), v = spdMs * Math.cos(to);
+        const out = new Float32Array(V.data.length);
+        for (let i = 0; i < sw.nrad; i++) {
+            const a = sw.az[i] * Math.PI / 180, c = u * Math.sin(a) + v * Math.cos(a);
+            for (let g = 0; g < V.ng; g++) { const x = V.data[i * V.ng + g]; out[i * V.ng + g] = isFinite(x) ? x - c : x; }
+        }
+        return { ...V, data: out };
+    }
+
+    // Velocity dealiasing (display option): radials are unfolded in turn, all the way round from the smoothest radial,
+    // each gate against a reference from the previous radial (median of ±2 gates) and the gates just inside it on the
+    // same radial. Works for most convective scans; very strong gate-to-gate shear (tornado cores) can stay folded.
+    function dealias(sw) {
+        const V = sw.moments.VEL, nyq = sw.nyq; if (!V || !nyq) return V;
+        const ng = V.ng, n = sw.nrad, two = 2 * nyq, src = V.data, out = new Float32Array(src.length).fill(NaN);
+        const wrap = (d) => d - two * Math.round(d / two);
+        let seed = 0, best = Infinity;                                     // smoothest radial: least folding along it
+        for (let i = 0; i < n; i++) {
+            let s2 = 0, c = 0, last = NaN;
+            for (let g = 0; g < ng; g++) { const x = src[i * ng + g]; if (!isFinite(x)) continue; if (isFinite(last)) { s2 += Math.abs(wrap(x - last)) > nyq * 0.6 ? 1 : 0; c++; } last = x; }
+            const score = c > 50 ? s2 / c : Infinity; if (score < best) { best = score; seed = i; }
+        }
+        const prev = new Float32Array(ng).fill(NaN), w = [];
+        for (let k = 0; k < n; k++) {
+            const i = (seed + k) % n; let along = NaN;
+            for (let g = 0; g < ng; g++) {
+                let x = src[i * ng + g]; if (!isFinite(x)) { if (x === -Infinity) out[i * ng + g] = x; continue; }
+                w.length = 0; for (let d = -2; d <= 2; d++) { const y = prev[g + d]; if (g + d >= 0 && g + d < ng && isFinite(y)) w.push(y); }
+                let r = w.length ? median(w) : NaN;
+                if (isFinite(along)) r = isFinite(r) ? 0.5 * (r + along) : along;
+                if (isFinite(r)) x += two * Math.round((r - x) / two);
+                out[i * ng + g] = x; along = x;
+            }
+            for (let g = 0; g < ng; g++) { const y = out[i * ng + g]; prev[g] = isFinite(y) ? y : prev[g]; }
+        }
+        // consistency passes: a gate that disagrees with the median of its 3×3 neighbourhood by more than the Nyquist
+        // interval is refolded toward it (removes streaks where one bad reference was carried along a radial)
+        for (let pass = 0; pass < 2; pass++) {
+            for (let i = 0; i < n; i++) for (let g = 1; g < ng - 1; g++) {
+                const k = i * ng + g, x = out[k]; if (!isFinite(x)) continue;
+                w.length = 0;
+                for (let di = -1; di <= 1; di++) { const ii = (i + di + n) % n; for (let d = -1; d <= 1; d++) { if (!di && !d) continue; const y = out[ii * ng + g + d]; if (isFinite(y)) w.push(y); } }
+                if (w.length < 4) continue;
+                const m = median(w); if (Math.abs(x - m) > 1.2 * nyq) out[k] = x + two * Math.round((m - x) / two);
+            }
+        }
+        return { ...V, data: out, dealiased: true };
+    }
+
+    // Map gate g of moment A onto moment B's gate index (moments can have different first gate / spacing)
+    const gateMap = (A, B, g) => Math.round((A.first + g * A.gw - B.first) / B.gw);
+    const median = (a) => { const b = a.filter(Number.isFinite).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : NaN; };
+
+    // KDP (°/km) from differential phase: in meteorological echo (CC ≥ 0.9, REF ≥ 10), PHI is unwrapped across 360°,
+    // median-filtered over 5 gates, then the least-squares slope over ±1.125 km is halved (two-way). Clipped to −2…10.
+    function kdp(sw) {
+        const P = sw.moments.PHI, C = sw.moments.RHO, Z = sw.moments.REF; if (!P) return null;
+        const ng = P.ng, out = new Float32Array(P.data.length).fill(NaN), half = Math.max(2, Math.round(1125 / P.gw));
+        const phi = new Float32Array(ng), sm = new Float32Array(ng);
+        for (let i = 0; i < sw.nrad; i++) {
+            let prev = NaN, wrap = 0;
+            for (let g = 0; g < ng; g++) {
+                let x = P.data[i * ng + g];
+                const gc = C ? gateMap(P, C, g) : -1, gz = Z ? gateMap(P, Z, g) : -1;
+                const cc = C && gc >= 0 && gc < C.ng ? C.data[i * C.ng + gc] : 1, z = Z && gz >= 0 && gz < Z.ng ? Z.data[i * Z.ng + gz] : 99;
+                if (!isFinite(x) || !(cc >= 0.9) || !(z >= 10)) { phi[g] = NaN; continue; }
+                if (isFinite(prev)) { const d = x + wrap - prev; if (d < -180) wrap += 360; else if (d > 180) wrap -= 360; }
+                x += wrap; phi[g] = x; prev = x;
+            }
+            for (let g = 0; g < ng; g++) { const w = []; for (let d = -2; d <= 2; d++) if (g + d >= 0 && g + d < ng) w.push(phi[g + d]); sm[g] = isFinite(phi[g]) ? median(w) : NaN; }
+            for (let g = half; g < ng - half; g++) {
+                if (!isFinite(sm[g])) continue;
+                let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+                for (let d = -half; d <= half; d++) { const y = sm[g + d]; if (!isFinite(y)) continue; const x = d * P.gw / 1000; n++; sx += x; sy += y; sxx += x * x; sxy += x * y; }
+                if (n >= half + 1) { const den = n * sxx - sx * sx; if (den > 0) out[i * ng + g] = Math.max(-2, Math.min(10, 0.5 * (n * sxy - sx * sy) / den)); }
+            }
+        }
+        return { first: P.first, gw: P.gw, ng, data: out };
+    }
+
+    // Azimuthal shear (s⁻¹, positive = cyclonic): difference of dealiased velocity two radials apart over the arc
+    // length, in echo ≥ 20 dBZ beyond 5 km, then a 3-radial × 5-gate median to suppress noise. A simple stand-in for
+    // the LLSD azimuthal shear used in MRMS rotation tracks (values are of the same order).
+    // V: dealiased velocity (used directly where given); otherwise raw velocity with differences wrapped into ±Nyquist
+    function azShear(sw, Vd) {
+        const V = Vd || sw.moments.VEL; if (!V) return null;
+        const two = sw.nyq && !Vd ? 2 * sw.nyq : 0;
+        const Z = sw.moments.REF, ng = V.ng, n = sw.nrad, raw = new Float32Array(V.data.length).fill(NaN);
+        for (let i = 0; i < n; i++) {
+            const st = sw.azRes === 0.5 ? 2 : 1, a = (i - st + n) % n, b = (i + st) % n;   // ~2° baseline
+            let dAz = sw.az[b] - sw.az[a]; if (dAz < 0) dAz += 360; if (dAz <= 0 || dAz > 6) continue;
+            for (let g = 0; g < ng; g++) {
+                const rng = V.first + g * V.gw; if (rng < 5000) continue;
+                const gz = Z ? gateMap(V, Z, g) : -1, z = Z && gz >= 0 && gz < Z.ng ? Z.data[i * Z.ng + gz] : 99;
+                if (!(z >= 20)) continue;
+                const x1 = V.data[b * ng + g], x0 = V.data[a * ng + g];
+                // alias-proof: the velocity difference is wrapped into ±Nyquist (true differences beyond that are ambiguous anyway)
+                if (isFinite(x1) && isFinite(x0)) { let d = x1 - x0; if (two) d -= two * Math.round(d / two); raw[i * ng + g] = d / (rng * dAz * Math.PI / 180); }
+            }
+        }
+        const out = new Float32Array(raw.length).fill(NaN), w = [];
+        for (let i = 0; i < n; i++) for (let g = 2; g < ng - 2; g++) {
+            if (!isFinite(raw[i * ng + g])) continue;
+            w.length = 0;
+            for (let di = -1; di <= 1; di++) { const ii = (i + di + n) % n; for (let d = -2; d <= 2; d++) w.push(raw[ii * ng + g + d]); }
+            out[i * ng + g] = median(w);
+        }
+        return { first: V.first, gw: V.gw, ng, data: out };
+    }
+
+    // Volume products on the lowest sweep's REF polar grid: composite reflectivity, 18 dBZ echo tops (kft), VIL (kg/m²)
+    function volumeProducts(vol) {
+        const sws = vol.sweeps.filter(s => s.moments.REF).map(s => withData(s, ["REF"]));
+        const uniq = []; sws.forEach(s => { if (!uniq.some(u => Math.abs(u.el - s.el) < 0.2)) uniq.push(s); });   // split cuts: first only
+        uniq.sort((a, b) => a.el - b.el);
+        if (!uniq.length) return null;
+        const base = uniq[0], R0 = base.moments.REF, ng = R0.ng, n = base.nrad;
+        const cr = new Float32Array(n * ng).fill(NaN), et = new Float32Array(n * ng).fill(NaN), vil = new Float32Array(n * ng).fill(NaN);
+        const siteM = vol.elevM || 0;
+        const azIndex = uniq.map(s => { const idx = new Int32Array(3600).fill(-1); for (let i = 0; i < s.nrad; i++) { const k = Math.round(s.az[i] * 10) % 3600; idx[k] = i; }
+            let last = -1; for (let k = 0; k < 7200; k++) { const j = k % 3600; if (idx[j] >= 0) last = idx[j]; else if (last >= 0 && k >= 3600) idx[j] = last; } for (let k = 0; k < 3600; k++) if (idx[k] < 0) idx[k] = last; return idx; });
+        for (let i = 0; i < n; i++) {
+            const azk = Math.round(base.az[i] * 10) % 3600;
+            for (let g = 0; g < ng; g++) {
+                const gr = R0.first + g * R0.gw;
+                const far = gr > 230000;                                      // echo tops / VIL only within 230 km (as the RPG)
+                let mx = -Infinity, top = NaN, v = 0, prevZ = null, prevH = null;
+                uniq.forEach((s, k) => {
+                    const R = s.moments.REF, ri = azIndex[k][azk]; if (ri < 0) return;
+                    const gi = Math.round((gr - R.first) / R.gw); if (gi < 0 || gi >= R.ng) return;
+                    const z = R.data[ri * R.ng + gi], h = beamHeight(gr, s.el, siteM);
+                    if (isFinite(z)) { if (z > mx) mx = z; if (z >= 18) top = h; }
+                    const zz = isFinite(z) ? Math.min(z, 56) : null;               // VIL caps Z at 56 dBZ (hail)
+                    if (zz != null && prevZ != null) v += 3.44e-6 * Math.pow((Math.pow(10, zz / 10) + Math.pow(10, prevZ / 10)) / 2, 4 / 7) * (h - prevH);
+                    if (zz != null) { prevZ = zz; prevH = h; }
+                });
+                const k2 = i * ng + g;
+                if (mx > -Infinity) cr[k2] = mx;
+                if (isFinite(top) && !far) et[k2] = (top - siteM) * 3.28084 / 1000;
+                if (v > 0 && !far) vil[k2] = v;
+            }
+        }
+        const grid = { first: R0.first, gw: R0.gw, ng };
+        return { base, CR: { ...grid, data: cr }, ET: { ...grid, data: et }, VIL: { ...grid, data: vil } };
+    }
+
+    // ---------------------------------------------------------------- tilts and fields -----------
+    // Tilts in scan order. Split cuts at the same elevation (surveillance REF + dual-pol, then Doppler VEL/SW) are one
+    // tilt; repeated low tilts (SAILS / MESO-SAILS) stay separate entries with their own times.
+    function tilts(vol) {
+        const T = [];
+        vol.sweeps.forEach((s, k) => {
+            const last = T[T.length - 1], hasV = !!s.moments.VEL, hasP = !!(s.moments.ZDR || s.moments.RHO);
+            if (last && Math.abs(last.el - s.el) < 0.15 && ((hasV && !last.dop) || (!hasV && !last.surv && last.dop))) {
+                if (hasV) last.dop = k; else last.surv = k;
+                return;
+            }
+            T.push({ el: s.el, time: s.time, surv: hasV && !hasP && vol.sweeps[k].moments.REF && !s.moments.SW ? k : (!hasV || hasP ? k : null), dop: hasV ? k : null });
+        });
+        T.forEach(t => { if (t.surv == null) t.surv = t.dop; if (t.dop == null) t.dop = null; });
+        let n = {}; T.forEach(t => { const key = t.el.toFixed(1); n[key] = (n[key] || 0) + 1; t.rep = n[key]; });
+        return T;
+    }
+
+    // One displayable field: product at tilt index. opts: { dealias, motion: {dir, spd} (m/s, direction FROM) }
+    //   REF VEL SW ZDR CC PHI KDP SRV ROT (azimuthal shear) CR ET VIL
+    function field(vol, ti, product, opts = {}) {
+        const T = vol._tilts || (vol._tilts = tilts(vol)), t = T[ti]; if (!t) return null;
+        const surv = vol.sweeps[t.surv], dop = t.dop != null ? vol.sweeps[t.dop] : null;
+        // dual-pol fields are noise in weak echo: hide them where REF < 5 dBZ (opts.dpMask, default on), as GR2 does
+        const masked = (sw, M) => {
+            if (!M || opts.dpMask === false || !sw.moments.REF) return M;
+            const Z = sw.moments.REF, zv = values(Z), d = M.data || values(M), out = new Float32Array(d.length);
+            for (let i = 0; i < sw.nrad; i++) for (let g = 0; g < M.ng; g++) {
+                const gz = Math.round((M.first + g * M.gw - Z.first) / Z.gw), z = gz >= 0 && gz < Z.ng ? zv[i * Z.ng + gz] : NaN;
+                out[i * M.ng + g] = z >= 5 ? d[i * M.ng + g] : NaN;
+            }
+            return { first: M.first, gw: M.gw, ng: M.ng, data: out };
+        };
+        const pack = (sw, M) => M && { first: M.first, gw: M.gw, ng: M.ng, data: M.data || values(M), nrad: sw.nrad, az: sw.az, el: sw.el, time: sw.time, nyq: sw.nyq, product };
+        const vel = () => { if (!dop) return null; const d = withData(dop, ["VEL", "REF"]); const V = opts.dealias ? dealias(d) : d.moments.VEL; return { d, V }; };
+        switch (product) {
+            case "REF": return pack(surv, surv.moments.REF);
+            case "ZDR": return pack(surv, masked(surv, surv.moments.ZDR));
+            case "CC": return pack(surv, masked(surv, surv.moments.RHO));
+            case "PHI": return pack(surv, masked(surv, surv.moments.PHI));
+            case "SW": return dop && pack(dop, dop.moments.SW);
+            case "VEL": { const x = vel(); return x && pack(dop, x.V); }
+            case "SRV": { const x = vel(); if (!x) return null; const m = opts.motion || { dir: 240, spd: 15 };
+                return pack(dop, srv({ ...x.d, moments: { ...x.d.moments, VEL: x.V } }, m.dir, m.spd)); }
+            case "ROT": { const x = vel(); if (!x) return null; return pack(dop, azShear(x.d, opts.dealias ? x.V : null)); }
+            case "KDP": return surv.moments.PHI ? pack(surv, kdp(withData(surv, ["PHI", "RHO", "REF"]))) : null;
+            case "CR": case "ET": case "VIL": {
+                const vp = vol._vp || (vol._vp = volumeProducts(vol)); if (!vp) return null;
+                return pack(vp.base, vp[product]);
+            }
+        }
+        return null;
+    }
+    // What a tilt can show
+    function available(vol, ti) {
+        const T = vol._tilts || (vol._tilts = tilts(vol)), t = T[ti]; if (!t) return [];
+        const s = vol.sweeps[t.surv].moments, d = t.dop != null ? vol.sweeps[t.dop].moments : {};
+        const a = []; if (s.REF) a.push("REF"); if (d.VEL) a.push("VEL", "SRV", "ROT"); if (d.SW) a.push("SW");
+        if (s.ZDR) a.push("ZDR"); if (s.RHO) a.push("CC"); if (s.PHI) a.push("KDP", "PHI");
+        return a.concat(["CR", "ET", "VIL"]);
+    }
+
+    return { bunzip2, parse, mergeChunks, srv, dealias, kdp, azShear, volumeProducts, beamHeight, groundRange, MOMENTS, values, withData, tilts, field, available };
+})();
+if (typeof module !== "undefined") module.exports = RADAR;
+
 </script>
 <script>
 // https://d3js.org/d3-array/ v3.2.5 Copyright 2010-2026 Mike Bostock
@@ -6730,10 +7834,565 @@ const CMV = (() => {
     return { show };
 })();
 
+
+// =====================================================================================================
+// RADAR VIEW: GR2-style single-site NEXRAD Level II viewer (live, archive, notable events, local files)
+//   Data are decoded in a Web Worker (radar_core.js) and drawn with WebGL straight from the polar grid.
+// =====================================================================================================
+const RADARV = (() => {
+    const $ = (id) => document.getElementById(id);
+    const NEX = [["KABR",45.4558,-98.4131,1302.0],["KABX",35.1497,-106.8233,5870.0],["KAKQ",36.9839,-77.0075,112.0],["KAMA",35.2333,-101.7089,3587.0],["KAMX",25.6106,-80.4131,14.0],["KAPX",44.9072,-84.7197,1464.0],["KARX",43.8228,-91.1911,1276.0],["KATX",48.1947,-122.4944,494.0],["KBBX",39.4961,-121.6317,173.0],["KBGM",42.1997,-75.985,1606.0],["KBHX",40.4983,-124.2919,2402.0],["KBIS",46.7708,-100.7603,1658.0],["KBLX",45.8539,-108.6061,3598.0],["KBMX",33.1719,-86.7697,645.0],["KBOX",41.9558,-71.1375,118.0],["KBRO",25.9156,-97.4186,23.0],["KBUF",42.9486,-78.7369,693.0],["KBYX",24.5969,-81.7033,8.0],["KCAE",33.9486,-81.1186,231.0],["KCBW",46.0392,-67.8069,746.0],["KCBX",43.4908,-116.2344,3061.0],["KCCX",40.9231,-78.0039,2405.0],["KCLE",41.4131,-81.86,763.0],["KCLX",32.6556,-81.0422,97.0],["KCRI",35.2383,-97.4602,1201.0],["KCRP",27.7839,-97.5108,45.0],["KCXX",44.5111,-73.1664,317.0],["KCYS",41.1519,-104.8061,6128.0],["KDAX",38.5011,-121.6767,30.0],["KDDC",37.7608,-99.9683,2590.0],["KDFX",29.2725,-100.2803,1131.0],["KDGX",32.28,-89.9844,-99999.0],["KDIX",39.9469,-74.4111,149.0],["KDLH",46.8369,-92.2097,1428.0],["KDMX",41.7311,-93.7228,981.0],["KDOX",38.8256,-75.44,50.0],["KDTX",42.6997,-83.4717,1072.0],["KDVN",41.6117,-90.5808,754.0],["KDYX",32.5383,-99.2542,1517.0],["KEAX",38.8103,-94.2642,995.0],["KEMX",31.8936,-110.6303,5202.0],["KENX",42.5864,-74.0644,1826.0],["KEOX",31.4603,-85.4594,434.0],["KEPZ",31.8731,-106.6975,4104.0],["KESX",35.7011,-114.8914,4867.0],["KEVX",30.5642,-85.9214,140.0],["KEWX",29.7036,-98.0281,633.0],["KEYX",35.0978,-117.56,2757.0],["KFCX",37.0242,-80.2742,2868.0],["KFDR",34.3622,-98.9761,1267.0],["KFDX",34.6353,-103.6294,4650.0],["KFFC",33.3633,-84.5658,858.0],["KFSD",43.5878,-96.7289,1430.0],["KFSX",34.5744,-111.1983,-99999.0],["KFTG",39.7867,-104.5453,5497.0],["KFWS",32.5728,-97.3028,683.0],["KGGW",48.2064,-106.6242,2276.0],["KGJX",39.0622,-108.2131,9992.0],["KGLD",39.3669,-101.7,3651.0],["KGRB",44.4983,-88.1111,682.0],["KGRK",30.7217,-97.3828,538.0],["KGRR",42.8939,-85.5447,778.0],["KGSP",34.8831,-82.2203,940.0],["KGWX",33.8967,-88.3289,476.0],["KGYX",43.8914,-70.2569,409.0],["KHDC",30.519,-90.407,43.0],["KHDX",33.0764,-106.1222,4222.0],["KHGX",29.4719,-95.0789,18.0],["KHNX",36.3142,-119.6311,243.0],["KHPX",36.7367,-87.285,576.0],["KHTX",34.9306,-86.0836,1760.0],["KICT",37.6544,-97.4425,1335.0],["KICX",37.5908,-112.8622,10600.0],["KILN",39.4203,-83.8217,1056.0],["KILX",40.1506,-89.3367,582.0],["KIND",39.7075,-86.2803,790.0],["KINX",36.175,-95.5644,668.0],["KIWA",33.2892,-111.6692,1353.0],["KIWX",41.4086,-85.7,960.0],["KJAX",30.4844,-81.7019,33.0],["KJGX",32.675,-83.3511,521.0],["KJKL",37.5908,-83.3131,1364.0],["KLBB",33.6542,-101.8136,3259.0],["KLCH",30.125,-93.2158,13.0],["KLGX",47.1158,-124.1069,252.0],["KLIX",30.3367,-89.8253,24.0],["KLNX",41.9578,-100.5758,2970.0],["KLOT",41.6044,-88.0847,663.0],["KLRX",40.7397,-116.8028,6744.0],["KLSX",38.6989,-90.6828,608.0],["KLTX",33.9892,-78.4292,64.0],["KLVX",37.9753,-85.9439,719.0],["KLWX",38.9763,-77.4875,-99999.0],["KLZK",34.8364,-92.2619,568.0],["KMAF",31.9433,-102.1889,2868.0],["KMAX",42.0811,-122.7161,7513.0],["KMBX",48.3925,-100.8644,1493.0],["KMHX",34.7758,-76.8764,31.0],["KMKX",42.9678,-88.5506,958.0],["KMLB",28.1131,-80.6544,99.0],["KMOB",30.6794,-88.2397,208.0],["KMPX",44.8489,-93.5653,946.0],["KMQT",46.5311,-87.5483,1411.0],["KMRX",36.1683,-83.4019,1337.0],["KMSX",47.0411,-113.9861,7855.0],["KMTX",41.2628,-112.4469,6460.0],["KMUX",37.1553,-121.8975,3469.0],["KMVX",47.5281,-97.325,986.0],["KMXX",32.5367,-85.7897,400.0],["KNKX",32.9189,-117.0419,955.0],["KNQA",35.3447,-89.8733,282.0],["KOAX",41.3203,-96.3664,1148.0],["KOHX",36.2472,-86.5625,579.0],["KOKX",40.8656,-72.8644,85.0],["KOTX",47.6806,-117.6258,2384.0],["KPAH",37.0683,-88.7719,392.0],["KPBZ",40.5317,-80.2183,1185.0],["KPDT",45.6906,-118.8528,1515.0],["KPOE",31.1553,-92.9758,408.0],["KPUX",38.4594,-104.1814,5249.0],["KRAX",35.6653,-78.49,348.0],["KRGX",39.7542,-119.4611,8299.0],["KRIW",43.0661,-108.4767,5568.0],["KRLX",38.3119,-81.7239,1080.0],["KRTX",45.715,-122.9642,-99999.0],["KSFX",43.1058,-112.6853,4474.0],["KSGF",37.2353,-93.4003,1278.0],["KSHV",32.4506,-93.8411,273.0],["KSJT",31.3711,-100.4922,1890.0],["KSOX",33.8178,-117.635,3027.0],["KSRX",35.2906,-94.3617,-99999.0],["KTBW",27.7053,-82.4019,41.0],["KTFX",47.4597,-111.3844,3714.0],["KTLH",30.3975,-84.3289,63.0],["KTLX",35.3331,-97.2775,1213.0],["KTWX",38.9969,-96.2325,1367.0],["KTYX",43.7558,-75.68,1846.0],["KUDX",44.125,-102.8294,3016.0],["KUEX",40.3208,-98.4417,1976.0],["KVAX",30.89,-83.0019,178.0],["KVBX",34.8381,-120.3958,1233.0],["KVNX",36.7408,-98.1275,1210.0],["KVTX",34.4117,-119.1786,2726.0],["KVWX",38.26,-87.7247,-99999.0],["KYUX",32.4953,-114.6558,174.0]];                                      // [id, lat, lon, ground elev ft]
+    const ARCH = "unidata-nexrad-level2", CHUNKS = "unidata-nexrad-level2-chunks";
+    const KT = 1.943844;
+
+    // ------------------------------------------------------------------ products / colour tables
+    const P = {
+        REF: { label: "Reflectivity", unit: "dBZ", mul: 1, vmin: -10, vmax: 80, key: "1", stops: [[-10, "#00000000"], [0, "#50505080"], [5, "#04e9e7"], [10, "#019ff4"], [15, "#0300f4"], [20, "#02fd02"], [25, "#01c501"], [30, "#008e00"], [35, "#fdf802"], [40, "#e5bc00"], [45, "#fd9500"], [50, "#fd0000"], [55, "#d40000"], [60, "#bc0000"], [65, "#f800fd"], [70, "#9854c6"], [75, "#fdfdfd"], [80, "#fdfdfd"]] },
+        VEL: { label: "Velocity", unit: "kt", mul: KT, vmin: -100, vmax: 100, key: "2", stops: [[-100, "#c8fff0"], [-80, "#00ffb4"], [-64, "#00ff00"], [-50, "#00d200"], [-36, "#00a000"], [-20, "#006e00"], [-6, "#3c5a3c"], [0, "#5a5a5a"], [6, "#5a3c3c"], [20, "#780000"], [36, "#b40000"], [50, "#ff0000"], [64, "#ff6e6e"], [80, "#ffb4b4"], [100, "#ffe6e6"]] },
+        SRV: { label: "Storm-relative velocity", unit: "kt", mul: KT, vmin: -100, vmax: 100, key: "3" },
+        SW: { label: "Spectrum width", unit: "kt", mul: KT, vmin: 0, vmax: 40, key: "4", stops: [[0, "#202020"], [5, "#606060"], [10, "#a0a0a0"], [15, "#ffff00"], [20, "#ff8000"], [30, "#ff0000"], [40, "#ff00ff"]] },
+        ZDR: { label: "Differential reflectivity", unit: "dB", mul: 1, vmin: -2, vmax: 6, key: "5", stops: [[-2, "#404040"], [-1, "#808080"], [0, "#c8c8c8"], [0.5, "#0050ff"], [1, "#00c8ff"], [1.5, "#00ff80"], [2, "#00c800"], [2.5, "#ffff00"], [3, "#ffb400"], [4, "#ff0000"], [5, "#c80064"], [6, "#ff80ff"]] },
+        CC: { label: "Correlation coefficient", unit: "", mul: 1, vmin: 0.2, vmax: 1.05, key: "6", stops: [[0.2, "#14143c"], [0.45, "#2828a0"], [0.6, "#5050ff"], [0.7, "#00c8c8"], [0.8, "#00ff00"], [0.85, "#c8ff00"], [0.9, "#ffff00"], [0.93, "#ffb400"], [0.95, "#ff6400"], [0.97, "#ff0000"], [0.99, "#c80064"], [1.0, "#ff96ff"], [1.05, "#ffffff"]] },
+        KDP: { label: "Specific differential phase", unit: "°/km", mul: 1, vmin: -1, vmax: 8, key: "7", stops: [[-1, "#404040"], [0, "#707070"], [0.5, "#00c8ff"], [1, "#00ff80"], [2, "#00c800"], [3, "#ffff00"], [4, "#ffb400"], [5, "#ff0000"], [6, "#c80064"], [8, "#ff80ff"]] },
+        PHI: { label: "Differential phase", unit: "°", mul: 1, vmin: 0, vmax: 360, key: "8", stops: [[0, "#4b0082"], [60, "#0000ff"], [120, "#00c8ff"], [180, "#00ff00"], [240, "#ffff00"], [300, "#ff8000"], [360, "#ff0000"]] },
+        ROT: { label: "Rotation (azimuthal shear)", unit: "×10⁻³ s⁻¹", mul: 1000, vmin: -20, vmax: 45, key: "9", stops: [[-20, "#5a78ff"], [-8, "#283c78"], [-3, "#00000000"], [4, "#00000000"], [8, "#646464"], [12, "#c8c800"], [18, "#ff9600"], [25, "#ff0000"], [35, "#ff00ff"], [45, "#ffffff"]] },
+        CR: { label: "Composite reflectivity", unit: "dBZ", mul: 1, vmin: -10, vmax: 80, key: "" },
+        ET: { label: "Echo tops (18 dBZ)", unit: "kft", mul: 1, vmin: 0, vmax: 70, key: "", stops: [[0, "#00000000"], [5, "#646464"], [15, "#00c8ff"], [25, "#00ff00"], [35, "#ffff00"], [45, "#ff9600"], [55, "#ff0000"], [65, "#ff00ff"], [70, "#ffffff"]] },
+        VIL: { label: "Vertically integrated liquid", unit: "kg/m²", mul: 1, vmin: 0, vmax: 80, key: "", stops: [[0, "#00000000"], [2, "#505050"], [10, "#00c8ff"], [20, "#00ff00"], [30, "#ffff00"], [40, "#ff9600"], [50, "#ff0000"], [65, "#ff00ff"], [80, "#ffffff"]] },
+    };
+    P.SRV.stops = P.VEL.stops; P.CR.stops = P.REF.stops;
+    const ORDER = ["REF", "VEL", "SRV", "SW", "ZDR", "CC", "KDP", "PHI", "ROT", "CR", "ET", "VIL"];
+    const VOLPROD = new Set(["CR", "ET", "VIL"]);
+
+    // Notable events (radar, start/end UTC). Times are approximate windows around the main tornadoes.
+    const EVENTS = [
+        { label: "May 16-17 2025 — London/Somerset KY EF4 (KJKL)", site: "KJKL", t: "2025-05-17T03:50Z" },
+        { label: "Dec 10-11 2021 — Mayfield KY EF4 (KPAH)", site: "KPAH", t: "2021-12-11T03:25Z" },
+        { label: "Jun 21 2026 — Southern IL / SW IN tornadoes (KPAH)", site: "KPAH", t: "2026-06-21T22:30Z" },
+        { label: "May 20 2013 — Moore OK EF5 (KTLX)", site: "KTLX", t: "2013-05-20T20:16Z" },
+        { label: "Apr 27 2011 — Tuscaloosa AL EF4 (KBMX)", site: "KBMX", t: "2011-04-27T22:10Z" },
+        { label: "Nov 6 2005 — Evansville IN F3 (KVWX)", site: "KVWX", t: "2005-11-06T07:40Z" },
+        { label: "May 3 1999 — Bridge Creek–Moore F5 (KTLX)", site: "KTLX", t: "1999-05-03T23:56Z" },
+    ];
+
+    const S = { site: "KJKL", mode: "live", frames: [], fi: 0, prod: "REF", tiltEl: 0.5, tiltRep: 1, view: { cx: 0, cy: 0, scale: 1.4 },
+        playing: false, timer: null, liveTimer: null, nframes: 6, inited: false, tok: 0, field: null };
+
+    // ------------------------------------------------------------------ worker
+    let W = null, wid = 0;
+    const pend = new Map();
+    function worker() {
+        if (W) return W;
+        const core = $("radarCoreSrc").textContent;
+        const main = function () {
+            const vols = new Map(); let bytes = 0; const BUDGET = 480e6, chunkCache = new Map();
+            const size = (v) => v.sweeps.reduce((a, s) => a + Object.values(s.moments).reduce((b, M) => b + M.raw.byteLength, 0), 0);
+            const keep = (key, v) => {
+                if (vols.has(key)) { bytes -= vols.get(key)._bytes; vols.delete(key); }
+                v._bytes = size(v); vols.set(key, v); bytes += v._bytes;
+                for (const [k, x] of vols) { if (bytes <= BUDGET || vols.size <= 2) break; if (k === key) continue; bytes -= x._bytes; vols.delete(k); }
+            };
+            const gunzip = async (u8) => {
+                if (u8[0] !== 0x1f || u8[1] !== 0x8b) return u8;
+                const ds = new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"));
+                return new Uint8Array(await new Response(ds).arrayBuffer());
+            };
+            const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} for ${url}`); return new Uint8Array(await r.arrayBuffer()); };
+            const meta = (key, v) => ({ key, stid: v.stid, time: v.time, lat: v.lat, lon: v.lon, vcp: v.vcp, legacy: !!v.legacy, bytes: v._bytes,
+                tilts: RADAR.tilts(v).map((t, i) => ({ el: t.el, rep: t.rep, time: v.sweeps[t.surv].time, avail: RADAR.available(v, i) })) });
+            const NODATA = -1e30, RF = -2e30;
+            self.onmessage = async (e) => {
+                const { id, cmd } = e.data;
+                try {
+                    if (cmd === "load") {
+                        const { key, url, buffer } = e.data;
+                        if (vols.has(key)) return self.postMessage({ id, ok: true, meta: meta(key, vols.get(key)) });
+                        const u8 = await gunzip(buffer ? new Uint8Array(buffer) : await get(url));
+                        const v = RADAR.parse(u8); if (!v.sweeps.length) throw new Error("no radar data in file");
+                        keep(key, v); self.postMessage({ id, ok: true, meta: meta(key, v) });
+                    } else if (cmd === "chunks") {
+                        const { key, urls } = e.data, parsed = [];
+                        for (const u of urls) {
+                            if (!chunkCache.has(u)) { try { chunkCache.set(u, RADAR.parse(await gunzip(await get(u)))); } catch (err) { chunkCache.set(u, null); } }
+                            parsed.push(chunkCache.get(u));
+                        }
+                        if (chunkCache.size > 400) for (const k of [...chunkCache.keys()].slice(0, 200)) chunkCache.delete(k);
+                        const v = RADAR.mergeChunks(parsed); if (!v || !v.sweeps.length) throw new Error("no complete tilt yet");
+                        if (v.lat == null && e.data.site) { v.lat = e.data.site[0]; v.lon = e.data.site[1]; }
+                        v._tilts = null; v._vp = null; keep(key, v); self.postMessage({ id, ok: true, meta: meta(key, v) });
+                    } else if (cmd === "field") {
+                        const { key, ti, product, opts } = e.data, v = vols.get(key);
+                        if (!v) throw new Error("volume no longer cached");
+                        const F = RADAR.field(v, ti, product, opts); if (!F) return self.postMessage({ id, ok: true, field: null });
+                        const data = new Float32Array(F.data.length);
+                        for (let i = 0; i < data.length; i++) { const x = F.data[i]; data[i] = x === -Infinity ? RF : x === x ? x : NODATA; }
+                        const lut = new Float32Array(3600).fill(-1), bw = F.nrad > 400 ? 0.5 : 1;
+                        for (let i = 0; i < F.nrad; i++) { const a = F.az[i]; for (let d = -bw / 2; d < bw / 2 + 1e-6; d += 0.1) lut[((Math.round((a + d) * 10) % 3600) + 3600) % 3600] = i; }
+                        const field = { first: F.first, gw: F.gw, ng: F.ng, nrad: F.nrad, el: F.el, time: F.time, nyq: F.nyq, product, data, lut, az: new Float32Array(F.az) };
+                        self.postMessage({ id, ok: true, field }, [data.buffer, lut.buffer]);
+                    }
+                } catch (err) { self.postMessage({ id, ok: false, error: String(err && err.message || err) }); }
+            };
+        };
+        W = new Worker(URL.createObjectURL(new Blob([core + "\n(" + main.toString() + ")();"], { type: "text/javascript" })));
+        W.onmessage = (e) => { const p = pend.get(e.data.id); if (!p) return; pend.delete(e.data.id); e.data.ok ? p.res(e.data) : p.rej(new Error(e.data.error)); };
+        return W;
+    }
+    const call = (msg, transfer) => new Promise((res, rej) => { const id = ++wid; pend.set(id, { res, rej }); worker().postMessage({ ...msg, id }, transfer || []); });
+
+    // ------------------------------------------------------------------ AWS listing
+    async function s3list(bucket, prefix, delimiter) {
+        const keys = [], prefixes = []; let token = null;
+        do {
+            const u = `https://${bucket}.s3.amazonaws.com/?list-type=2&prefix=${encodeURIComponent(prefix)}${delimiter ? "&delimiter=" + delimiter : ""}${token ? "&continuation-token=" + encodeURIComponent(token) : ""}`;
+            let r;
+            try { r = await fetch(u); } catch (e) { throw new Error(`can't reach ${bucket} (${e.message}). If this keeps happening, the bucket may not allow requests from web pages (CORS); open Level II files with “File” instead.`); }
+            if (!r.ok) throw new Error(`${bucket} listing failed (${r.status})`);
+            const x = await r.text();
+            for (const m of x.matchAll(/<Key>([^<]+)<\/Key>/g)) keys.push(m[1]);
+            for (const m of x.matchAll(/<CommonPrefixes>\s*<Prefix>([^<]+)<\/Prefix>/g)) prefixes.push(m[1]);
+            token = (x.match(/<NextContinuationToken>([^<]+)</) || [])[1];
+        } while (token);
+        return { keys, prefixes };
+    }
+    const keyTime = (k) => { const m = /(\d{8})_(\d{6})/.exec(k); return m ? Date.UTC(+m[1].slice(0, 4), +m[1].slice(4, 6) - 1, +m[1].slice(6, 8), +m[2].slice(0, 2), +m[2].slice(2, 4), +m[2].slice(4, 6)) : NaN; };
+    const ymd = (t) => new Date(t).toISOString().slice(0, 10).replace(/-/g, "/");
+    async function archiveScans(site, t0, t1) {
+        const days = new Set(); for (let t = t0 - 86400e3; t <= t1 + 1; t += 86400e3) days.add(ymd(t)); days.add(ymd(t1));
+        let all = [];
+        for (const d of days) { try { const { keys } = await s3list(ARCH, `${d}/${site}/`); all = all.concat(keys); } catch (e) { if (!all.length && d === ymd(t1)) throw e; } }
+        return all.filter(k => !/_MDM$/.test(k) && !k.endsWith(".tar")).map(k => ({ key: k, url: `https://${ARCH}.s3.amazonaws.com/${k}`, time: keyTime(k) }))
+            .filter(x => isFinite(x.time) && x.time >= t0 && x.time <= t1).sort((a, b) => a.time - b.time);
+    }
+    // newest volume in the real-time chunk feed: volume numbers run 1-999 and wrap; the newest sits just before the gap
+    async function liveVolume(site) {
+        const { prefixes } = await s3list(CHUNKS, `${site}/`, "/");
+        const nums = prefixes.map(p => +p.split("/")[1]).filter(Number.isFinite).sort((a, b) => a - b);
+        if (!nums.length) throw new Error("no real-time data for " + site);
+        let best = nums[nums.length - 1], gap = (nums[0] + 999 - best);
+        for (let i = 1; i < nums.length; i++) if (nums[i] - nums[i - 1] > gap) { gap = nums[i] - nums[i - 1]; best = nums[i - 1]; }
+        const { keys } = await s3list(CHUNKS, `${site}/${best}/`);
+        return { vol: best, keys: keys.sort(), urls: keys.sort().map(k => `https://${CHUNKS}.s3.amazonaws.com/${k}`) };
+    }
+
+    // ------------------------------------------------------------------ loading frames
+    const status = (t, err) => { const el = $("rdStatus"); el.textContent = t || ""; el.classList.toggle("err", !!err); };
+    const siteInfo = (id) => NEX.find(s => s[0] === id);
+    async function loadList(list) {                         // list: [{key, url|buffer, time}]
+        const tok = ++S.tok; stop();
+        S.frames = []; renderFrameSlider();
+        let n = 0;
+        for (const it of list) {
+            if (tok !== S.tok) return;
+            status(`Loading ${++n}/${list.length}: ${it.name || it.key.split("/").pop()}…`);
+            try {
+                const r = await call({ cmd: "load", key: it.key, url: it.url, buffer: it.buffer }, it.buffer ? [it.buffer] : []);
+                if (tok !== S.tok) return;
+                S.frames.push({ ...r.meta, label: it.name || r.meta.stid });
+                S.frames.sort((a, b) => a.time - b.time);
+                S.fi = S.frames.length - 1;
+                renderFrameSlider(); await show();
+            } catch (e) { status(e.message, true); if (list.length === 1) return; }
+        }
+        if (tok === S.tok) status(S.frames.length ? "" : "No scans loaded", !S.frames.length);
+    }
+    async function loadArchive(site, tEnd) {
+        try {
+            status(`Listing ${site} scans…`);
+            const scans = await archiveScans(site, tEnd - 3 * 3600e3, tEnd + 60e3);
+            if (!scans.length) return status(`No ${site} scans in the archive before ${new Date(tEnd).toISOString().slice(0, 16)}Z`, true);
+            await loadList(scans.slice(-S.nframes).map(x => ({ ...x, key: x.key })));
+        } catch (e) { status(e.message, true); }
+    }
+    async function loadLive() {
+        const site = S.site, now = Date.now(), tok = S.tok + 1;
+        try {
+            status(`Listing ${site} scans…`);
+            let scans = [];
+            try { scans = await archiveScans(site, now - 3 * 3600e3, now); } catch (e) { /* chunks may still work */ }
+            const want = scans.slice(-Math.max(1, S.nframes - 1));
+            await loadList(want);
+            if (S.tok !== tok) return;
+            await liveTick(true);
+            clearInterval(S.liveTimer);
+            S.liveTimer = setInterval(() => { if (S.mode === "live" && currentView === "radar") liveTick(false); }, 30000);
+        } catch (e) { status(e.message, true); }
+    }
+    async function liveTick(first) {
+        const site = S.site;
+        try {
+            const lv = await liveVolume(site); if (site !== S.site) return;
+            const key = `live:${site}:${lv.vol}:${lv.keys[0] ? lv.keys[0].split("/").pop().slice(0, 15) : ""}`;
+            const prev = S.frames.find(f => f.key === key);
+            if (prev && prev.nchunks === lv.urls.length) return;
+            const si = siteInfo(site);
+            const r = await call({ cmd: "chunks", key, urls: lv.urls, site: si ? [si[1], si[2]] : null });
+            const fr = { ...r.meta, label: site, live: true, nchunks: lv.urls.length, complete: lv.keys.some(k => k.endsWith("-E")) };
+            const atEnd = S.fi === S.frames.length - 1;
+            S.frames = S.frames.filter(f => f.key !== key && !(f.live && f.key !== key && f.time >= fr.time));
+            // a completed volume also appears in the archive bucket: keep the chunk-built one, drop archive duplicates within 2 min
+            S.frames = S.frames.filter(f => f.live || Math.abs(f.time - fr.time) > 120e3);
+            S.frames.push(fr); S.frames.sort((a, b) => a.time - b.time);
+            while (S.frames.length > S.nframes) S.frames.shift();
+            if (atEnd || first) S.fi = S.frames.length - 1;
+            renderFrameSlider(); await show();
+            status(`Live · ${site} volume ${lv.vol} (${lv.urls.length} chunks${fr.complete ? ", complete" : ", in progress"}) · updates every 30 s`);
+        } catch (e) { if (first) status(`Real-time feed: ${e.message}. Showing the newest archived scans.`, !S.frames.length); }
+    }
+
+    // ------------------------------------------------------------------ tilt / product selection
+    const frame = () => S.frames[S.fi];
+    function tiltIndex(fr) {
+        if (!fr || !fr.tilts.length) return -1;
+        let best = 0, bd = Infinity;
+        fr.tilts.forEach((t, i) => { const d = Math.abs(t.el - S.tiltEl) * 10 + (t.rep === S.tiltRep ? 0 : 0.5); if (d < bd) { bd = d; best = i; } });
+        return best;
+    }
+    const opts = () => ({ dealias: $("rdDealias").checked, dpMask: $("rdDpMask").checked, motion: { dir: +$("rdMdir").value || 0, spd: (+$("rdMspd").value || 0) / KT } });
+    const fcache = new Map();
+    async function getField(fr, prod) {
+        const ti = VOLPROD.has(prod) ? 0 : tiltIndex(fr), o = opts();
+        const k = `${fr.key}|${prod}|${ti}|${o.dealias}|${o.dpMask}|${prod === "SRV" ? o.motion.dir + "/" + o.motion.spd : ""}`;
+        if (fcache.has(k)) { const f = fcache.get(k); fcache.delete(k); fcache.set(k, f); return f; }
+        const r = await call({ cmd: "field", key: fr.key, ti, product: prod, opts: o });
+        const f = r.field ? { ...r.field, tex: null } : null;
+        fcache.set(k, f);
+        while (fcache.size > 30) { const [k0, f0] = fcache.entries().next().value; if (f0 && f0.tex) { gl.deleteTexture(f0.tex); gl.deleteTexture(f0.lutTex); } fcache.delete(k0); }
+        return f;
+    }
+    async function show() {
+        const fr = frame(); if (!fr) { draw(); return; }
+        renderTilts(fr); renderProds(fr);
+        const tok = ++S.drawTok;
+        let f = null;
+        try { f = await getField(fr, S.prod); } catch (e) { status(e.message, true); }
+        if (tok !== S.drawTok) return;
+        S.field = f; S.fr = fr;
+        if (!S.centered || S.centered !== fr.stid + fr.lat) { S.centered = fr.stid + fr.lat; setSite(fr); }
+        draw();
+    }
+    S.drawTok = 0;
+
+    // ------------------------------------------------------------------ WebGL
+    let gl = null, prog = null, cmapTex = {}, U = {};
+    function initGL() {
+        const cv = $("rdGL");
+        gl = cv.getContext("webgl2", { antialias: false, premultipliedAlpha: false });
+        if (!gl) { status("This browser has no WebGL2; the radar view needs it.", true); return false; }
+        const vs = `#version 300 es
+        in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
+        const fs = `#version 300 es
+        precision highp float; precision highp sampler2D;
+        uniform sampler2D uData, uLut, uCmap;
+        uniform vec2 uSize, uCenter; uniform float uScale, uFirst, uGw, uNg, uNrad, uVmin, uVmax, uMul, uSec; uniform int uSmooth;
+        out vec4 o;
+        float val(int g, int r) { return texelFetch(uData, ivec2(g, r), 0).r; }
+        void main() {
+            vec2 px = gl_FragCoord.xy;
+            float x = uCenter.x + (px.x - 0.5 * uSize.x) / uScale, y = uCenter.y + (px.y - 0.5 * uSize.y) / uScale;
+            float r = length(vec2(x, y)) * 1000.0 * uSec;
+            float az = degrees(atan(x, y)); if (az < 0.0) az += 360.0;
+            int ai = int(az * 10.0) % 3600;
+            float row = texelFetch(uLut, ivec2(ai, 0), 0).r; if (row < 0.0) discard;
+            float g = (r - uFirst) / uGw; if (g < 0.0 || g >= uNg) discard;
+            int gi = int(g), ri = int(row);
+            float v = val(gi, ri);
+            if (v < -1.0e29) { if (v < -1.5e30) { o = vec4(0.47, 0.0, 0.62, 1.0); return; } discard; }
+            if (uSmooth == 1) {
+                float s = v, n = 1.0;
+                for (int k = -1; k <= 1; k += 2) {
+                    int gg = clamp(gi + k, 0, int(uNg) - 1); float a = val(gg, ri); if (a > -1.0e29) { s += a; n += 1.0; }
+                    int rr = int(mod(float(ri + k) + uNrad, uNrad)); float b = val(gi, rr); if (b > -1.0e29) { s += b; n += 1.0; }
+                }
+                v = s / n;
+            }
+            v *= uMul;
+            vec4 c = texture(uCmap, vec2(clamp((v - uVmin) / (uVmax - uVmin), 0.0, 1.0), 0.5));
+            if (c.a < 0.02) discard;
+            o = c;
+        }`;
+        const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+        prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+        gl.useProgram(prog);
+        const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        for (const n of ["uData", "uLut", "uCmap", "uSize", "uCenter", "uScale", "uFirst", "uGw", "uNg", "uNrad", "uVmin", "uVmax", "uMul", "uSec", "uSmooth"]) U[n] = gl.getUniformLocation(prog, n);
+        gl.uniform1i(U.uData, 0); gl.uniform1i(U.uLut, 1); gl.uniform1i(U.uCmap, 2);
+        return true;
+    }
+    const hexRGBA = (h) => { h = h.replace("#", ""); return [0, 2, 4, 6].map(i => i < h.length ? parseInt(h.slice(i, i + 2), 16) : 255); };
+    function cmapTexture(prod) {
+        if (cmapTex[prod]) return cmapTex[prod];
+        const p = P[prod], px = new Uint8Array(256 * 4);
+        for (let i = 0; i < 256; i++) {
+            const v = p.vmin + (p.vmax - p.vmin) * i / 255; let k = 0;
+            while (k < p.stops.length - 2 && v > p.stops[k + 1][0]) k++;
+            const [v0, c0] = p.stops[k], [v1, c1] = p.stops[k + 1], t = Math.max(0, Math.min(1, (v - v0) / (v1 - v0 || 1)));
+            const a = hexRGBA(c0), b = hexRGBA(c1);
+            for (let j = 0; j < 4; j++) px[i * 4 + j] = Math.round(a[j] + (b[j] - a[j]) * t);
+        }
+        const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return cmapTex[prod] = tx;
+    }
+    function floatTex(w, h, data) {
+        const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, w, h, 0, gl.RED, gl.FLOAT, data);
+        for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
+        for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
+        return tx;
+    }
+
+    // ------------------------------------------------------------------ map projection + overlays
+    // Azimuthal equidistant about the radar: x/y in km (east/north); range and azimuth are exact on this map
+    const D2R = Math.PI / 180, RKM = 6371.0;
+    let proj = null;
+    function setSite(fr) {
+        const si = siteInfo(fr.stid) || siteInfo(S.site);
+        const lat = fr.lat != null ? fr.lat : si ? si[1] : 37, lon = fr.lon != null ? fr.lon : si ? si[2] : -85;
+        const f1 = lat * D2R, sf1 = Math.sin(f1), cf1 = Math.cos(f1);
+        proj = { lat, lon, fwd: (la, lo) => {
+            const f = la * D2R, dl = (lo - lon) * D2R, sf = Math.sin(f), cf = Math.cos(f), cdl = Math.cos(dl);
+            const cc = Math.max(-1, Math.min(1, sf1 * sf + cf1 * cf * cdl)), c = Math.acos(cc), k = c < 1e-9 ? 1 : c / Math.sin(c);
+            return [RKM * k * cf * Math.sin(dl), RKM * k * (cf1 * sf - sf1 * cf * cdl)];
+        }, inv: (x, y) => {
+            const r = Math.hypot(x, y), c = r / RKM; if (r < 1e-9) return [lat, lon];
+            const sc = Math.sin(c), cc = Math.cos(c);
+            const la = Math.asin(cc * sf1 + y * sc * cf1 / r), lo = lon + Math.atan2(x * sc, r * cf1 * cc - y * sf1 * sc) / D2R;
+            return [la / D2R, lo];
+        } };
+        S.view.cx = 0; S.view.cy = 0;
+        projLines();
+    }
+    let topo = null, lines = null;
+    async function loadTopo() {
+        if (topo) return topo;
+        try { const r = await fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json"); topo = await r.json(); }
+        catch (e) { topo = { failed: true }; }
+        return topo;
+    }
+    function projLines() {
+        if (!topo || topo.failed || !proj) { lines = null; return; }
+        const T = topo.transform, sx = T.scale[0], sy = T.scale[1], tx = T.translate[0], ty = T.translate[1];
+        const arcs = topo.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [x * sx + tx, y * sy + ty]; }); });
+        const used = (obj) => { const s = new Set(); const walk = (a) => { if (typeof a === "number") s.add(a < 0 ? ~a : a); else a.forEach(walk); }; topo.objects[obj].geometries.forEach(g => walk(g.arcs)); return s; };
+        const states = used("states");
+        const out = { county: [], state: [] };
+        arcs.forEach((a, i) => {
+            const pts = []; let near = false;
+            for (const [lo, la] of a) { const p = proj.fwd(la, lo); pts.push(p); if (Math.abs(p[0]) < 900 && Math.abs(p[1]) < 900) near = true; }
+            if (near) (states.has(i) ? out.state : out.county).push(Float32Array.from(pts.flat()));
+        });
+        lines = out;
+    }
+
+    // ------------------------------------------------------------------ drawing
+    function sizeCanvas() {
+        const wrap = $("rdWrap"), dpr = window.devicePixelRatio || 1, w = wrap.clientWidth, h = Math.max(420, Math.min(window.innerHeight - 220, 860));
+        wrap.style.height = h + "px";
+        for (const id of ["rdGL", "rdOv"]) { const c = $(id); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + "px"; c.style.height = h + "px"; }
+        return { w, h, dpr };
+    }
+    function draw() {
+        if (!gl) return;
+        const { w, h, dpr } = S.size || (S.size = sizeCanvas());
+        const cv = $("rdGL"); gl.viewport(0, 0, cv.width, cv.height);
+        gl.clearColor(0.02, 0.03, 0.05, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+        const f = S.field, p = P[S.prod];
+        if (f && f.data) {
+            if (!f.tex) { f.tex = floatTex(f.ng, f.nrad, f.data); f.lutTex = floatTex(3600, 1, f.lut); }
+            gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, f.tex);
+            gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f.lutTex);
+            gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cmapTexture(f.product));
+            gl.uniform2f(U.uSize, cv.width, cv.height); gl.uniform2f(U.uCenter, S.view.cx, S.view.cy); gl.uniform1f(U.uScale, S.view.scale * dpr);
+            gl.uniform1f(U.uFirst, f.first); gl.uniform1f(U.uGw, f.gw); gl.uniform1f(U.uNg, f.ng); gl.uniform1f(U.uNrad, f.nrad);
+            gl.uniform1f(U.uVmin, p.vmin); gl.uniform1f(U.uVmax, p.vmax); gl.uniform1f(U.uMul, p.mul);
+            gl.uniform1f(U.uSec, VOLPROD.has(f.product) ? 1 : 1 / Math.cos(f.el * D2R));
+            gl.uniform1i(U.uSmooth, $("rdSmooth").checked ? 1 : 0);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+        drawOverlay(w, h, dpr);
+        drawLegend(); drawTitle();
+    }
+    function drawOverlay(w, h, dpr) {
+        const c = $("rdOv").getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+        const sx = (x) => w / 2 + (x - S.view.cx) * S.view.scale, sy = (y) => h / 2 - (y - S.view.cy) * S.view.scale;
+        const path = (arr) => { c.moveTo(sx(arr[0]), sy(arr[1])); for (let i = 2; i < arr.length; i += 2) c.lineTo(sx(arr[i]), sy(arr[i + 1])); };
+        if (lines) {
+            if ($("rdCounties").checked) { c.beginPath(); lines.county.forEach(path); c.strokeStyle = "rgba(170,170,170,.45)"; c.lineWidth = 0.7; c.stroke(); }
+            c.beginPath(); lines.state.forEach(path); c.strokeStyle = "rgba(235,235,235,.85)"; c.lineWidth = 1.4; c.stroke();
+        }
+        if ($("rdRings").checked) {
+            c.strokeStyle = "rgba(120,160,200,.35)"; c.lineWidth = 0.8; c.fillStyle = "rgba(150,180,210,.7)"; c.font = "10px system-ui";
+            for (let r = 50; r <= 450; r += 50) { c.beginPath(); c.arc(sx(0), sy(0), r * S.view.scale, 0, 2 * Math.PI); c.stroke(); if (r % 100 === 0) c.fillText(`${Math.round(r / 1.852)} nm`, sx(0) + 3, sy(r) - 2); }
+        }
+        c.fillStyle = "#fff"; c.fillRect(sx(0) - 2, sy(0) - 2, 4, 4);
+        if (S.pick) { c.strokeStyle = "#fff"; c.lineWidth = 1; const x = sx(S.pick[0]), y = sy(S.pick[1]); c.beginPath(); c.moveTo(x - 7, y); c.lineTo(x + 7, y); c.moveTo(x, y - 7); c.lineTo(x, y + 7); c.stroke(); }
+    }
+    function drawLegend() {
+        const p = P[S.prod], el = $("rdLegend");
+        const grad = p.stops.map(([v, col]) => `${col} ${((v - p.vmin) / (p.vmax - p.vmin) * 100).toFixed(1)}%`).join(",");
+        const ticks = []; const step = { REF: 10, CR: 10, VEL: 20, SRV: 20, SW: 10, ZDR: 1, CC: 0.1, KDP: 1, PHI: 60, ROT: 10, ET: 10, VIL: 10 }[S.prod];
+        for (let v = Math.ceil(p.vmin / step) * step; v <= p.vmax + 1e-9; v += step) ticks.push(`<span style="left:${((v - p.vmin) / (p.vmax - p.vmin) * 100).toFixed(1)}%">${+v.toFixed(2)}</span>`);
+        el.innerHTML = `<div class="rd-lg-bar" style="background:linear-gradient(to right,${grad})"></div><div class="rd-lg-ticks">${ticks.join("")}</div><div class="rd-lg-unit">${p.label}${p.unit ? " (" + p.unit + ")" : ""}</div>`;
+    }
+    function drawTitle() {
+        const fr = S.fr, f = S.field;
+        if (!fr) { $("rdTitle").textContent = ""; return; }
+        const t = new Date(f && f.time ? f.time : fr.time).toISOString().replace("T", " ").slice(0, 19) + "Z";
+        const tl = fr.tilts[tiltIndex(fr)];
+        const el = VOLPROD.has(S.prod) ? "volume" : tl ? `${tl.el.toFixed(1)}°${tl.rep > 1 ? " (SAILS " + tl.rep + ")" : ""}` : "";
+        $("rdTitle").textContent = `${fr.stid || (S.mode === "file" ? "" : S.site)} · ${el} · ${P[S.prod].label} · ${t}${fr.vcp ? " · VCP " + fr.vcp : ""}${fr.live ? (fr.complete ? " · live" : " · live (scan in progress)") : ""}${!f ? " · not available for this tilt" : ""}`;
+    }
+
+    // ------------------------------------------------------------------ readout
+    function sample(x, y) {
+        const f = S.field; if (!f) return null;
+        const r = Math.hypot(x, y) * 1000 * (VOLPROD.has(f.product) ? 1 : 1 / Math.cos(f.el * D2R));
+        let az = Math.atan2(x, y) / D2R; if (az < 0) az += 360;
+        const row = f.lut[Math.floor(az * 10) % 3600]; if (row < 0) return null;
+        const g = Math.floor((r - f.first) / f.gw); if (g < 0 || g >= f.ng) return null;
+        const v = f.data[row * f.ng + g];
+        return { v: v < -1.5e30 ? "RF" : v < -1e29 ? null : v * P[f.product].mul, r: r / 1000, az, slant: r };
+    }
+    function readout(ev) {
+        if (!proj) return;
+        const rc = $("rdOv").getBoundingClientRect(), mx = ev.clientX - rc.left, my = ev.clientY - rc.top;
+        const x = S.view.cx + (mx - rc.width / 2) / S.view.scale, y = S.view.cy - (my - rc.height / 2) / S.view.scale;
+        const [la, lo] = proj.inv(x, y), s = sample(x, y), f = S.field;
+        const rng = Math.hypot(x, y), az = ((Math.atan2(x, y) / D2R) + 360) % 360;
+        const beam = f && !VOLPROD.has(f.product) ? RADAR.beamHeight(rng * 1000 / Math.cos(f.el * D2R), f.el) * 3.28084 / 1000 : null;
+        const val = s && s.v != null ? (s.v === "RF" ? "range folded" : `${(+s.v).toFixed(Math.abs(s.v) < 10 ? 2 : 1)} ${P[S.prod].unit}`) : "—";
+        $("rdRead").innerHTML = `<b>${val}</b> · ${la.toFixed(3)}, ${lo.toFixed(3)} · ${(rng / 1.852).toFixed(1)} nm @ ${az.toFixed(0)}°${beam != null ? ` · beam ${beam.toFixed(1)} kft ARL` : ""}`;
+    }
+
+    // ------------------------------------------------------------------ controls
+    function renderProds(fr) {
+        const av = new Set(fr ? fr.tilts[tiltIndex(fr)].avail : ORDER);
+        $("rdProd").innerHTML = ORDER.map(p => `<button data-p="${p}" class="${p === S.prod ? "on" : ""}" ${av.has(p) ? "" : "disabled"} title="${P[p].label}${P[p].key ? " (key " + P[p].key + ")" : ""}">${p}</button>`).join("");
+    }
+    function renderTilts(fr) {
+        const cur = tiltIndex(fr);
+        $("rdTilt").innerHTML = fr.tilts.map((t, i) => `<button data-t="${i}" class="${i === cur && !VOLPROD.has(S.prod) ? "on" : ""}" title="${new Date(t.time).toISOString().slice(11, 19)}Z">${t.el.toFixed(1)}${t.rep > 1 ? "<sup>" + t.rep + "</sup>" : ""}</button>`).join("");
+    }
+    function renderFrameSlider() {
+        const s = $("rdFrame"); s.max = Math.max(0, S.frames.length - 1); s.value = S.fi;
+        s.title = S.frames.map(f => new Date(f.time).toISOString().slice(11, 16) + "Z").join(" · ");
+    }
+    function stop() { S.playing = false; clearTimeout(S.timer); $("rdPlay").textContent = "▶"; }
+    function play() {
+        if (S.playing) return stop();
+        if (S.frames.length < 2) return;
+        S.playing = true; $("rdPlay").textContent = "❚❚";
+        const step = async () => {
+            if (!S.playing) return;
+            S.fi = (S.fi + 1) % S.frames.length; renderFrameSlider(); await show();
+            S.timer = setTimeout(step, S.fi === S.frames.length - 1 ? 1400 : 450);
+        };
+        step();
+    }
+    function setMode(m) {
+        S.mode = m; stop(); clearInterval(S.liveTimer);
+        document.querySelectorAll("#rdMode button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+        $("rdArch").style.display = m === "archive" ? "" : "none"; $("rdEvt").style.display = m === "event" ? "" : "none"; $("rdFile").style.display = m === "file" ? "" : "none";
+        if (m === "live") loadLive();
+        if (m === "event") loadEvent();
+    }
+    function loadEvent() {
+        const e = EVENTS[+$("rdEvent").value || 0]; if (!e) return;
+        S.site = e.site; $("rdSite").value = e.site; S.centered = null;
+        loadArchive(e.site, Date.parse(e.t));
+    }
+    async function openFiles(files) {
+        const list = [];
+        for (const f of files) list.push({ key: "file:" + f.name + ":" + f.size, name: f.name, buffer: await f.arrayBuffer(), time: 0 });
+        S.centered = null; setModeUI("file");
+        await loadList(list);
+    }
+    const setModeUI = (m) => { S.mode = m; document.querySelectorAll("#rdMode button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); clearInterval(S.liveTimer); };
+
+    function wire() {
+        $("rdSite").innerHTML = NEX.map(s => `<option value="${s[0]}">${s[0]}</option>`).join("");
+        $("rdSite").value = S.site;
+        $("rdEvent").innerHTML = EVENTS.map((e, i) => `<option value="${i}">${e.label}</option>`).join("");
+        const now = new Date(); $("rdDate").value = now.toISOString().slice(0, 10); $("rdTime").value = now.toISOString().slice(11, 16);
+        $("rdSite").onchange = () => { S.site = $("rdSite").value; S.centered = null; if (S.mode === "live") loadLive(); else if (S.mode === "archive") go(); };
+        document.querySelectorAll("#rdMode button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+        const go = () => loadArchive(S.site, Date.parse(`${$("rdDate").value}T${$("rdTime").value}:00Z`));
+        $("rdGo").onclick = go;
+        $("rdEvent").onchange = loadEvent;
+        $("rdFiles").onchange = (e) => openFiles([...e.target.files]);
+        $("rdFrames").onchange = () => { S.nframes = +$("rdFrames").value; if (S.mode === "live") loadLive(); else if (S.mode === "archive") go(); else if (S.mode === "event") loadEvent(); };
+        $("rdPlay").onclick = play;
+        $("rdFrame").oninput = () => { stop(); S.fi = +$("rdFrame").value; show(); };
+        $("rdProd").onclick = (e) => { const b = e.target.closest("button[data-p]"); if (b && !b.disabled) { S.prod = b.dataset.p; show(); } };
+        $("rdTilt").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (!b) return; const t = frame().tilts[+b.dataset.t]; S.tiltEl = t.el; S.tiltRep = t.rep; if (VOLPROD.has(S.prod)) S.prod = "REF"; show(); };
+        for (const id of ["rdDealias", "rdDpMask", "rdMdir", "rdMspd"]) $(id).onchange = () => show();
+        for (const id of ["rdCounties", "rdRings", "rdSmooth"]) $(id).onchange = () => draw();
+        // pan / zoom / readout
+        const ov = $("rdOv"); let drag = null;
+        ov.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, cx: S.view.cx, cy: S.view.cy }; ov.setPointerCapture(e.pointerId); });
+        ov.addEventListener("pointermove", (e) => {
+            if (drag) { S.view.cx = drag.cx - (e.clientX - drag.x) / S.view.scale; S.view.cy = drag.cy + (e.clientY - drag.y) / S.view.scale; draw(); }
+            readout(e);
+        });
+        ov.addEventListener("pointerup", (e) => {
+            if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 3) {
+                const rc = ov.getBoundingClientRect(); S.pick = [S.view.cx + (e.clientX - rc.left - rc.width / 2) / S.view.scale, S.view.cy - (e.clientY - rc.top - rc.height / 2) / S.view.scale]; draw();
+            }
+            drag = null;
+        });
+        ov.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            const rc = ov.getBoundingClientRect(), mx = e.clientX - rc.left - rc.width / 2, my = e.clientY - rc.top - rc.height / 2;
+            const k = Math.exp(-e.deltaY * 0.0015), ns = Math.max(0.15, Math.min(60, S.view.scale * k));
+            S.view.cx += mx / S.view.scale - mx / ns; S.view.cy -= my / S.view.scale - my / ns; S.view.scale = ns; draw(); readout(e);
+        }, { passive: false });
+        // drop files
+        const wrap = $("rdWrap");
+        wrap.addEventListener("dragover", (e) => { e.preventDefault(); $("rdDrop").classList.add("on"); });
+        wrap.addEventListener("dragleave", () => $("rdDrop").classList.remove("on"));
+        wrap.addEventListener("drop", (e) => { e.preventDefault(); $("rdDrop").classList.remove("on"); if (e.dataTransfer.files.length) openFiles([...e.dataTransfer.files]); });
+        // keys
+        document.addEventListener("keydown", (e) => {
+            if (currentView !== "radar" || (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) return;
+            const fr = frame();
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); stop(); if (!S.frames.length) return; S.fi = (S.fi + (e.key === "ArrowRight" ? 1 : -1) + S.frames.length) % S.frames.length; renderFrameSlider(); show(); }
+            else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && fr) { e.preventDefault(); const i = Math.max(0, Math.min(fr.tilts.length - 1, tiltIndex(fr) + (e.key === "ArrowUp" ? 1 : -1))); S.tiltEl = fr.tilts[i].el; S.tiltRep = fr.tilts[i].rep; show(); }
+            else if (e.key === " ") { e.preventDefault(); play(); }
+            else { const p = ORDER.find(k => P[k].key === e.key); if (p) { S.prod = p; show(); } }
+        });
+        window.addEventListener("resize", () => { if (currentView === "radar") { S.size = sizeCanvas(); draw(); } });
+    }
+
+    async function showView() {
+        if (!S.inited) {
+            S.inited = true;
+            wire();
+            S.size = sizeCanvas();
+            if (!initGL()) return;
+            const si = siteInfo(S.site); setSite({ stid: S.site, lat: si[1], lon: si[2] });
+            draw();
+            loadTopo().then(() => { projLines(); draw(); });
+            const q = new URLSearchParams(location.search);
+            if (q.get("rsite")) { S.site = q.get("rsite").toUpperCase(); $("rdSite").value = S.site; }
+            if (q.get("rtime")) { $("rdDate").value = q.get("rtime").slice(0, 10); $("rdTime").value = q.get("rtime").slice(11, 16); setModeUI("archive"); $("rdArch").style.display = ""; loadArchive(S.site, Date.parse(q.get("rtime"))); }
+            else setMode("live");
+        } else { S.size = sizeCanvas(); draw(); }
+    }
+    return { show: showView, _S: S, _openFiles: openFiles };
+})();
+
 $("btn-cm").onclick = () => { if (currentView !== "cm") { showView("cm"); window.scrollTo(0, 0); CMV.show(); } };
 if (new URLSearchParams(location.search).get("view") === "cm") { showView("cm"); CMV.show(); }
 $("btn-snd").onclick = () => { if (currentView !== "snd") { showView("snd"); window.scrollTo(0, 0); SNDV.show(); } };
 if (new URLSearchParams(location.search).get("view") === "snd") { showView("snd"); SNDV.show(); }
+$("btn-radar").onclick = () => { if (currentView !== "radar") { showView("radar"); window.scrollTo(0, 0); RADARV.show(); } };
+if (new URLSearchParams(location.search).get("view") === "radar") { showView("radar"); RADARV.show(); }
 $("btn-about").onclick = () => { if (currentView !== "about") { showView("about"); window.scrollTo(0, 0); } };
 if (new URLSearchParams(location.search).get("view") === "about") showView("about");
 </script>
