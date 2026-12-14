@@ -468,7 +468,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.3 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.4 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -725,7 +725,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 </tr>
 <tr>
 <td><strong>Contour Model</strong></td>
-<td>Gridded severe-weather probabilities (any severe, tornado, hail, wind) with SPC-style intensity (CIG) hatching, plus a flash-flood score, built every hour from the latest RAP. It also has saved <strong>past cases</strong> (including hindcasts of older events) with storm reports, SPC's outlook, radar, and a <strong>Scorecard</strong> that verifies the model against SPC every day.</td>
+<td>Gridded severe-weather probabilities (any severe, tornado, hail, wind) with SPC-style intensity (CIG) hatching, plus a flash-flood score, from the latest <strong>RAP, HRRR and RRFS</strong> (every hour) and <strong>ECMWF (Euro) and REFS</strong> (every 6 hours). The <strong>last 24 RAP runs</strong> can be looked back at. It also has saved <strong>past cases</strong> (including hindcasts of older events) with storm reports, SPC's outlook, radar, and a <strong>Scorecard</strong> that verifies the model against SPC every day.</td>
 </tr>
 <tr>
 <td><strong>About</strong></td>
@@ -769,6 +769,21 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <td>NOAA RAP on AWS (<code>noaa-rap-pds</code>), NOMADS, and NCEI (<code>model-rap130</code>, <code>model-rap130-old</code>)</td>
 <td>Contour model input: 13 km RAP, grid 130</td>
 <td>NCEI: back to 2020 and earlier</td>
+</tr>
+<tr>
+<td>NOAA HRRR on AWS (<code>noaa-hrrr-bdp-pds</code>), NOMADS</td>
+<td>Contour model: HRRR 3 km (pressure-level + surface files)</td>
+<td>Live (AWS keeps years)</td>
+</tr>
+<tr>
+<td>NOAA RRFS / REFS on AWS (<code>noaa-rrfs-ops-pds</code>), NOMADS (<code>com/rrfs/prod</code>)</td>
+<td>Contour model: RRFS 3 km deterministic; REFS = RRFS ensemble members (operational since Nov 2026)</td>
+<td>Live</td>
+</tr>
+<tr>
+<td>ECMWF open data, IFS 0.25° (<code>data.ecmwf.int/forecasts</code>, AWS mirror <code>ecmwf-forecasts</code>)</td>
+<td>Contour model: Euro, 3-hourly, 13 pressure levels. © ECMWF, licensed under CC BY 4.0</td>
+<td>Live (a few days)</td>
 </tr>
 <tr>
 <td>SPC storm reports (filtered CSVs)</td>
@@ -914,7 +929,12 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <li><strong>Always drawn</strong>: the freezing level (0 °C, blue), −10 °C (teal), −20 °C (purple) and the <strong>PBL top</strong> (brown), each labelled in kft AGL. The PBL top is the first level where the virtual potential temperature exceeds the surface value by 0.5 K (a parcel-method mixed-layer depth).</li>
 <li><strong>Toggles</strong> (above the plots): the <strong>hail growth zone</strong> (−10 to −30 °C, green band) and the <strong>dendritic growth zone</strong> (−12 to −18 °C, blue band).</li>
 <li><strong>Hover</strong>: move the mouse over the skew-T for that pressure level's height AGL, temperature, dewpoint, RH, wet-bulb, θe, mixing ratio, wind, omega and the parcel's temperature and buoyancy.</li>
-<li><strong>Omega</strong>: model vertical velocity in µb/s (negative = rising), drawn as bars on the right edge, red for rising and blue for sinking, scaled to the profile's strongest value. BUFKIT supplies OMEG directly. For Open-Meteo profiles, <code>vertical_velocity</code> is converted to µb/s (from Pa/s, or from m/s through ω = −ρgw). RAOBs and VADs have no omega.</li>
+<li>
+<p><strong>Omega</strong>: model vertical velocity in µb/s (negative = rising), drawn as bars along the <strong>left</strong> side (so they don't cover the traces, parcel and level labels), red for rising and blue for sinking, scaled to the profile's strongest value. BUFKIT supplies OMEG directly. For Open-Meteo profiles, <code>vertical_velocity</code> is converted to µb/s (from Pa/s, or from m/s through ω = −ρgw). RAOBs and VADs have no omega.</p>
+</li>
+<li>
+<p><strong>Skew</strong>: isotherms are at 45° over a compressed −35 to 110 °C bottom axis (about 165 °C of skew from 1050 to 100 hPa), so a normal tropospheric temperature trace leans to the right as on SPC and SHARPpy charts instead of standing nearly upright. Labels run −30 to 60 °C.</p>
+</li>
 </ul>
 <h3>3.5 Streamwise vorticity (hodograph box and parameter panel)</h3>
 <p>Horizontal vorticity is ω = k × ∂<strong>V</strong>/∂z. The part along the storm-relative inflow, ω_s = ω · (<strong>V</strong> − <strong>C</strong>) / |<strong>V</strong> − <strong>C</strong>|, is the streamwise vorticity that a storm's updraft tilts into rotation. It is computed every 10 m from the interpolated wind profile, using the storm motion selected for the hodograph (Bunkers right by default, left, mean wind or custom), so it changes when you change the motion. Shown for <strong>0–500 m</strong> and <strong>0–1 km</strong>: the layer-mean ω_s and the <strong>streamwiseness</strong> (Σω_s / Σ|ω|: ≥ 80% highly streamwise, 50–80% mostly, &lt; 50% crosswise-dominated).</p>
@@ -957,10 +977,11 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <p>As a check, the mean streamwise vorticity times the storm-relative inflow speed times the layer depth is about the layer's SRH.</p>
 <hr />
 <h2>4. Contour Model</h2>
-<h3>4.1 Pipeline (GitHub Actions, every hour at :50)</h3>
+<h3>4.1 Pipeline (GitHub Actions)</h3>
+<p><strong>Hourly at :50</strong> (<code>contour-model.yml</code>): the RAP, HRRR and RRFS run side by side, each in its own job. <strong>Every 2 hours</strong> (<code>contour-6h.yml</code>): if a new ECMWF or REFS cycle (00/06/12/18Z) is out, it is run. Every model run is kept for 2 days as a GitHub Actions artifact (<code>contour-&lt;model&gt;-&lt;cycle&gt;</code>). The hourly site job then publishes the newest run of each model plus the 23 RAP runs before the newest one (<code>collect_runs.py</code>), so no model output is committed to the repository.</p>
 <ol>
-<li><strong><code>rap_fetch.py</code></strong>: downloads only the needed GRIB2 fields of the latest RAP (AWS, falling back to NOMADS), using the <code>.idx</code> byte ranges. Past cases use NCEI's archive.</li>
-<li><strong><code>build_profiles.py</code></strong>: regrids the RAP (Lambert conformal, grid 130) to a 0.125° lat/lon grid over 102–72°W, 28–46°N (145 × 241 = 34,945 points). It writes, for every point:
+<li><strong>Download</strong>: <code>rap_fetch.py</code> (RAP) and <code>model_fetch.py</code> (other models) download only the needed fields, using each file's <code>.idx</code> (NCEP) or <code>.index</code> (ECMWF) inventory and HTTP byte ranges, from AWS first and NOMADS second. NOMADS requests are throttled to stay under its limit. Past cases use NCEI's RAP archive.</li>
+<li><strong><code>build_profiles.py</code></strong>: regrids the model (Lambert conformal for RAP/HRRR/RRFS, lat/lon for ECMWF) to a 0.125° lat/lon grid over 102–72°W, 28–46°N (145 × 241 = 34,945 points). It writes, for every point:
    - surface fields;
    - a full profile (height, temperature, dewpoint, wind, every 25 hPa from 1000 to 100);
    - composite reflectivity (REFC).</li>
@@ -968,6 +989,51 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <li><strong><code>calib.mjs</code></strong>: turns those fields into probabilities (4.2–4.4).</li>
 <li><strong><code>assemble_site.sh</code></strong>: builds the site, merges in saved past cases (re-deriving them with the current calibration), and publishes to GitHub Pages.</li>
 </ol>
+<p><strong>Models</strong> (<code>config.json</code> → <code>models</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Runs</th>
+<th>Hours</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAP 13 km</td>
+<td>hourly</td>
+<td>f00–f18</td>
+<td>The calibration was fitted on it; past cases and the Scorecard use it</td>
+</tr>
+<tr>
+<td>HRRR 3 km</td>
+<td>hourly</td>
+<td>f00–f18</td>
+<td>Fields smoothed to ~12 km before sampling the 0.125° grid; reflectivity takes the strongest echo in each cell</td>
+</tr>
+<tr>
+<td>RRFS 3 km</td>
+<td>hourly</td>
+<td>f00–f18</td>
+<td>Same treatment as the HRRR (pressure-level <code>prslev</code> + surface <code>2dfld</code> files)</td>
+</tr>
+<tr>
+<td>REFS</td>
+<td>00/06/12/18Z</td>
+<td>f01–f36</td>
+<td>The RRFS ensemble members (m001–m005), each run through the same checklist and calibration, then averaged: probabilities and checklist shares are member means, CIG is the highest level at least half the members have, reflectivity is the member maximum, and "worst member" maps show the highest member probability. Member files stop at 250 hPa, so the levels above are filled isothermally</td>
+</tr>
+<tr>
+<td>ECMWF IFS 0.25° (Euro)</td>
+<td>00/06/12/18Z</td>
+<td>f00–f48</td>
+<td>3-hourly, interpolated to hourly; 13 pressure levels (gaps filled in log-pressure); periods also include each 12Z–12Z day. Open data has no simulated reflectivity, so storm coverage comes from the 3-hour precipitation rate (Marshall–Palmer Z = 200R^1.6 + 10 dB for averaging, so 1 mm/h ≈ 35 dBZ). Treat Euro coverage as rough</td>
+</tr>
+</tbody>
+</table>
+<p>The probability model (4.4) was fitted on the RAP and is applied unchanged to every model. Differences between models are real model differences plus their different storm coverage, not separately calibrated.</p>
+<p><strong>Run menu</strong>: <em>Latest runs</em> (one per model), <em>Earlier RAP runs</em> (the last 23 before the newest), then the saved cases.</p>
 <p>Live runs cover f00–f18 of the latest RAP. Once a day, the 09Z run (f04–f27, valid 13Z–12Z, the same window as SPC's 1300Z Day 1) is saved for the Scorecard.</p>
 <h3>4.2 Storm coverage</h3>
 <p><code>coverage</code> = fraction of grid points within <strong>100 km</strong> where RAP composite reflectivity is <strong>≥ 35 dBZ</strong> at the hour or the hours either side, divided by 0.20 and capped at 1. (A point is fully "covered" when a fifth of its neighborhood has storms.)</p>
@@ -1038,7 +1104,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 </tr>
 </tbody>
 </table>
-<p><strong>"If storms form"</strong> shows the hourly probability with coverage set to 100%. <strong>"If a supercell forms"</strong> maps SPC's conditional table (the SHARPpy/SPC sounding inset, from Thompson et al. 2012): the chance of an EF2+ tornado given a right-moving supercell, by effective-STP band (6% below 0.1 … 25% for 2–4, 32% for 4–6 … 58% above 10). It is shown where STP ≥ 0.5, and it is the closest thing to "how dangerous is this environment" for a tornado day. <strong>Smoothing</strong>: the checklist fields are smoothed with a 30 km Gaussian before use; coverage is already a 100 km neighborhood mean.</p>
+<p><strong>"If storms form"</strong> reads the environment as a whole. It is the same probability with storm coverage fixed at <strong>15%</strong> (<code>storm.ifst_cov</code>) instead of the model's own coverage, available hourly and for every period. 15% is the median coverage wherever the RAP had any storms within 100 km on the calibration days, so it means "scattered storms develop here". It no longer assumes storms everywhere: the old version used 100% coverage and ran hot. The two sets answer different questions. The main probabilities say what is likely given where the model puts storms. "If storms form" says how dangerous the environment is if storms do develop. Where a model has widespread storms, the main probabilities can be higher than "if storms form". On Dec 10 2021, at a point in western Kentucky near Paducah, the whole-day tornado value is 32% with the RAP's coverage and 8% "if storms form". <strong>"If a supercell forms"</strong> maps SPC's conditional table (the SHARPpy/SPC sounding inset, from Thompson et al. 2012): the chance of an EF2+ tornado given a right-moving supercell, by effective-STP band (6% below 0.1 … 25% for 2–4, 32% for 4–6 … 58% above 10). It is shown where STP ≥ 0.5, and it is the closest thing to "how dangerous is this environment" for a tornado day. <strong>Smoothing</strong>: the checklist fields are smoothed with a 30 km Gaussian before use; coverage is already a 100 km neighborhood mean.</p>
 <p>Hourly numbers are naturally small, because a report near one point within one particular hour is rare. Compare <strong>period</strong> maps with SPC's outlook, not hourly ones.</p>
 <h3>4.5 Conditional intensity groups (CIG hatching)</h3>
 <p>SPC replaced its "significant severe" (SIGN) hatching with <strong>Conditional Intensity Groups</strong> on March 2, 2026. A CIG says how intense the hazard could reasonably get <em>if</em> it occurs; the probability contours still say how likely it is. The definitions:</p>
@@ -1120,7 +1186,8 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <li><strong>Honesty check</strong>: every skill number below is <strong>leave-one-case-out</strong>. The model is refitted without a case, then scored on it.</li>
 <li><strong>Refit</strong>: <code>python model/fit_calibration.py --cases &lt;cases&gt; [--write]</code>. Changing <code>storm</code> or <code>calibration</code> in <code>config.json</code> re-derives every saved case at the next site update (<code>recal_cases.mjs</code>, then <code>verify.py --rescore</code>), because the cases store the inputs (reflectivity, checklist fields and parameters). No archive re-runs are needed.</li>
 </ul>
-<p><strong>Fitted 2026-12-12 on the 11 notable events</strong> — day (13Z–12Z) Brier skill against climatology, leave-one-case-out, with a report within 40 km as the observation:</p>
+<p><strong>Current fit (2026-12-13): 38 days</strong>: the 26 hidden calibration days and the 12 RAP-era notable events (hindcasts excluded). Leave-one-case-out day Brier skill: <strong>tornado +0.085, hail +0.159, wind +0.183, any severe +0.235</strong>. These numbers are lower than the 11-event fit below because quiet and ordinary days are harder to score well on, and they are the honest numbers for everyday use. The time-of-year terms are now kept for tornado and hail, not wind. The highest whole-day wind probability the curve can give fell from 92% to 70%, and any-severe from 87% to 73%: this is the event-day bias coming out. On the same days SPC's outlook still scores better on ordinary days, so more quiet and marginal days should keep helping (<code>pick-calib.yml</code>, then <code>refit.yml</code>).</p>
+<p><strong>Earlier fit (2026-12-12) on the 11 notable events</strong> — day (13Z–12Z) Brier skill against climatology, leave-one-case-out, with a report within 40 km as the observation:</p>
 <table>
 <thead>
 <tr>
@@ -1165,10 +1232,11 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 - <strong>The checklist's own share-score adds little once the raw ingredients are in.</strong> The information is there, but the thresholds throw much of it away.</p>
 <h3>5.2 Known limitations</h3>
 <ul>
-<li><strong>Event-day bias.</strong> All 11 notable events are big days, so the fitted probabilities run high on ordinary days. Wind peaks near 60–80% on most event days. To fix this, 26 randomly chosen ordinary days, 14 warm-season and 12 cool-season (<code>"calib": true</code> in <code>presets.json</code>), are run and used for fitting only; they are not shown on the site. The model will be refitted once they are in.</li>
+<li><strong>Event-day bias.</strong> The first fit used only big days. The current fit adds 26 ordinary days (14 warm-season, 12 cool-season; <code>"calib": true</code> in <code>presets.json</code>), and the probability ceilings came down (wind whole-day 92% → 70%). The <em>Pick calibration days</em> workflow adds more: by default 36 more days in equal shares of no-severe (half of them days SPC had at least a marginal risk), low-end (1–15 reports) and mid-range (16–75 reports) days, half warm season (May–Sep) and half cool/transition season (Oct–Apr), chosen from 2021–2025 by SPC's report counts in the model domain. Run <em>Refit calibration</em> when they are in.</li>
 <li><strong>Season.</strong> Before the time-of-year term, cool-season days ran low and warm-season days high: on Dec 10 2021 the average tornado forecast was 0.020 against 0.034 observed. Tornado is now balanced (0.038 vs 0.034). Wind and hail still lean low on cool days and high on some summer days, which the cool- and warm-season calibration days should fix.</li>
 <li><strong>Small sample.</strong> Eleven days is enough for broad calibration, not fine detail. Expect it to keep improving as cases are added.</li>
-<li><strong>RAP-only.</strong> The model sees one RAP run. Convective mode, timing errors and mesoscale boundaries the RAP misses are invisible to it.</li>
+<li><strong>One calibration for all models.</strong> HRRR, RRFS, REFS and Euro use the RAP-fitted calibration. Convection-allowing models put more of their storms at ≥ 35 dBZ than the RAP, so their coverage, and with it their probabilities, can run higher. The Euro's coverage comes from precipitation. Comparing models is meaningful; reading their absolute numbers as calibrated is not yet. Scoring other models would need their archives as past cases.</li>
+<li><strong>Each run sees one model.</strong> Convective mode, timing errors and mesoscale boundaries the model misses are invisible to it (REFS helps with the spread).</li>
 <li><strong>Coverage depends on RAP reflectivity.</strong> If the RAP has no storms, probabilities are low no matter how good the environment is. The "if storms form" products show the environment alone.</li>
 <li><strong>Hindcast cases</strong> (before 2012, see 6) are excluded from fitting: they use analyses and observed radar, so they are not forecasts.</li>
 </ul>
@@ -1227,6 +1295,26 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <td>Download and regrid RAP (and the older RUC/NARR GRIB1 analyses).</td>
 </tr>
 <tr>
+<td><code>model/model_fetch.py</code></td>
+<td>Downloads HRRR, RRFS, REFS members and ECMWF open data (byte ranges from the inventories).</td>
+</tr>
+<tr>
+<td><code>model/run_live.sh</code>, <code>gz_run.sh</code></td>
+<td>One live run of one model (what the workflows call); compress a run.</td>
+</tr>
+<tr>
+<td><code>model/ens_combine.py</code></td>
+<td>Combines the REFS member runs into the ensemble run.</td>
+</tr>
+<tr>
+<td><code>model/collect_runs.py</code></td>
+<td>Builds the site's live runs (newest of each model, last 24 RAP runs) from workflow artifacts; writes <code>data/contour/runs.json</code>.</td>
+</tr>
+<tr>
+<td><code>model/pick_calib_days.py</code></td>
+<td>Picks hidden calibration days by SPC report counts (null / low / mid severe × warm / cool season) into <code>presets.json</code>.</td>
+</tr>
+<tr>
 <td><code>model/hist_fetch.py</code></td>
 <td>Downloads RUC or NARR analyses and the radar mosaics for hindcast cases.</td>
 </tr>
@@ -1260,7 +1348,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 </tr>
 <tr>
 <td><code>.github/workflows/</code></td>
-<td><code>contour-model.yml</code> (hourly and deploy), <code>scorecard.yml</code> (daily), <code>case.yml</code> (one past case), <code>presets.yml</code> (notable events).</td>
+<td><code>contour-model.yml</code> (hourly RAP/HRRR/RRFS and deploy), <code>contour-6h.yml</code> (Euro and REFS), <code>scorecard.yml</code> (daily), <code>case.yml</code> (one past case), <code>presets.yml</code> (notable events and calibration days, 3 at a time), <code>pick-calib.yml</code> (add calibration days), <code>refit.yml</code> (refit the calibration and commit it).</td>
 </tr>
 </tbody>
 </table>
@@ -1296,6 +1384,11 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <li><strong>Checklist</strong>: warm / transition / cool threshold sets (Auto by month or chosen), warm = the spreadsheet.</li>
 <li><strong>Contour Model</strong>: map layers reordered so the county and state lines sit on top of the fills; CIG1–3 intensity hatching on the model's period maps and on SPC's outlook (SIGN before March 2026).</li>
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
+<li><strong>Dec 13 2026 (evening)</strong>:</li>
+<li><strong>Contour Model</strong>: HRRR and RRFS hourly, Euro and REFS every 6 hours (Run menu → <em>Latest runs</em>); the last 24 RAP runs can be looked back at (<em>Earlier RAP runs</em>). Runs are kept as workflow artifacts, not committed.</li>
+<li><strong>"If storms form"</strong> now assumes scattered storms (15% coverage) instead of storms everywhere, and has 4-hour and whole-period maps.</li>
+<li><strong>Calibration</strong>: refit on all 26 hidden calibration days plus the notable events; <code>pick-calib.yml</code> adds more quiet, low-end and mid-range days by SPC report counts; <code>refit.yml</code> refits on demand. Fixed the May 3 1999 hindcast (NARR has no surface height) and RAP cases showing a download URL as the model name.</li>
+<li><strong>Soundings</strong>: omega moved to the left side; stronger skew so profiles lean as on SPC/SHARPpy charts.</li>
 </ul></div></div>
 
   <!-- ===================== DISCUSSIONS VIEW ===================== -->
@@ -5565,10 +5658,12 @@ const SNDV = (() => {
     // =================================================================
     // SKEW-T (SVG)
     // =================================================================
-    const SK = { W: 640, H: 620, L: 46, R: 86, T: 10, B: 28, pb: 1050, pt: 100, tmin: -40, tmax: 50 };
+    // 45° isotherms over a compressed 145 °C axis (~165 °C of skew bottom to top), so tropospheric temperature traces
+    // lean right as on SPC / SHARPpy charts instead of standing nearly vertical; the stratosphere stays on the plot
+    const SK = { W: 640, H: 620, L: 46, R: 86, T: 10, B: 28, pb: 1050, pt: 100, tmin: -35, tmax: 110, k: 1 };
     SK.pw = SK.W - SK.L - SK.R; SK.ph = SK.H - SK.T - SK.B;
     const yP = (p) => SK.T + SK.ph - SK.ph * (Math.log(SK.pb / p) / Math.log(SK.pb / SK.pt));
-    const xT = (t, p) => SK.L + (t - SK.tmin) / (SK.tmax - SK.tmin) * SK.pw + (SK.T + SK.ph - yP(p));
+    const xT = (t, p) => SK.L + (t - SK.tmin) / (SK.tmax - SK.tmin) * SK.pw + SK.k * (SK.T + SK.ph - yP(p));
     const path = (pts) => {
         let d = "", pen = false;
         pts.forEach(q => { if (!q || !isNum(q[0]) || !isNum(q[1])) { pen = false; return; } d += `${pen ? "L" : "M"}${q[0].toFixed(1)},${q[1].toFixed(1)}`; pen = true; });
@@ -5610,7 +5705,7 @@ const SNDV = (() => {
             s += `<path d="${path(pts)}" class="sk-mix"/><text x="${pts[1][0].toFixed(1)}" y="${(pts[1][1] - 3).toFixed(1)}" class="sk-mixl">${w}</text>`;
         });
         // isotherms
-        for (let t = -120; t <= 50; t += 10)
+        for (let t = -160; t <= SK.tmax; t += 10)
             s += `<path d="M${xT(t, SK.pb).toFixed(1)},${yP(SK.pb).toFixed(1)}L${xT(t, SK.pt).toFixed(1)},${yP(SK.pt).toFixed(1)}" class="${t === 0 ? "sk-zero" : "sk-iso"}"/>`;
         // isobars
         [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 150, 100].forEach(p =>
@@ -5629,7 +5724,7 @@ const SNDV = (() => {
             const a = SND.tempLevel(prof0, lo), b = SND.tempLevel(prof0, hi);
             if (!a || a.atSfc && !b) return "";
             const y0 = yP(a.p), y1 = b ? yP(b.p) : SK.T;
-            return `<rect x="${SK.L}" y="${y1.toFixed(1)}" width="${SK.pw}" height="${(y0 - y1).toFixed(1)}" fill="${fill}"/><text x="${SK.L + 46}" y="${(y1 + 12).toFixed(1)}" class="sk-zone" text-anchor="start">${lab}</text>`;
+            return `<rect x="${SK.L}" y="${y1.toFixed(1)}" width="${SK.pw}" height="${(y0 - y1).toFixed(1)}" fill="${fill}"/><text x="${SK.L + 104}" y="${(y1 + 12).toFixed(1)}" class="sk-zone" text-anchor="start">${lab}</text>`;
         };
         if (prof0 && S.hgz) s += zoneBand(-10, -30, "rgba(46,160,67,.11)", "Hail growth zone (−10 to −30 °C)");
         if (prof0 && S.dgz) s += zoneBand(-12, -18, "rgba(31,119,180,.15)", "DGZ (−12 to −18 °C)");
@@ -5666,19 +5761,20 @@ const SNDV = (() => {
             lvLine(SND.tempLevel(P.prof, -20), "−20 °C", "#7b4fd0", "4 4");
             const pbl = SND.pblTop(P.prof);
             if (pbl && pbl.p) s += `<path d="M${SK.L},${yP(pbl.p).toFixed(1)}H${SK.L + SK.pw * 0.55}" stroke="#a0522d" stroke-width="1.4" stroke-dasharray="2 3"/><text x="${SK.L + SK.pw * 0.55 + 4}" y="${(yP(pbl.p) + 4).toFixed(1)}" class="sk-lvl" fill="#a0522d">PBL ${Math.round(pbl.h)} m</text>`;
-            // omega strip (BUFKIT OMEG / Open-Meteo vertical velocity), µb/s: rising (negative) to the left in red, sinking to the right in blue
+            // omega strip (BUFKIT OMEG / Open-Meteo vertical velocity), µb/s, near the LEFT edge so it doesn't cover the traces,
+            // the parcel and the level labels on the right: rising (negative) bars go left in red, sinking right in blue
             const om = P.prof.omeg || [], okIdx = om.map((o, i) => isNum(o) && P.prof.p[i] >= SK.pt ? i : -1).filter(i => i >= 0);
             if (okIdx.length >= 3) {
-                const mx = Math.max(2, ...okIdx.map(i => Math.abs(om[i]))), x0 = SK.L + SK.pw - 44, sc = 34 / mx;
+                const mx = Math.max(2, ...okIdx.map(i => Math.abs(om[i]))), x0 = SK.L + 66, sc = 22 / mx;
                 s += `<path d="M${x0},${SK.T}V${SK.T + SK.ph}" stroke="#c8cdd3" stroke-width="1"/><text x="${x0}" y="${SK.T + 22}" class="sk-lvl" fill="#5f6b78" text-anchor="middle">ω µb/s (±${mx.toFixed(0)})</text>`;
-                okIdx.forEach(i => { const y = yP(P.prof.p[i]), w = -om[i] * sc; s += `<rect x="${(w >= 0 ? x0 - w : x0).toFixed(1)}" y="${(y - 1.6).toFixed(1)}" width="${Math.abs(w).toFixed(1)}" height="3.2" fill="${w >= 0 ? "#d62728" : "#1f77b4"}" opacity=".75"/>`; });
+                okIdx.forEach(i => { const y = yP(P.prof.p[i]), w = -om[i] * sc; s += `<rect x="${(w >= 0 ? x0 - w : x0).toFixed(1)}" y="${(y - 1.6).toFixed(1)}" width="${Math.abs(w).toFixed(1)}" height="3.2" fill="${w >= 0 ? "#d62728" : "#1f77b4"}" opacity=".6"/>`; });
             }
         }
         s += `<g id="skHover" style="display:none"><path id="skHoverLine" d="" stroke="#14243a" stroke-width="0.8" stroke-dasharray="3 2"/></g>`;
         s += `</g>`;
         // pressure labels
         [1000, 850, 700, 500, 300, 200, 100].forEach(p => s += `<text x="${SK.L - 5}" y="${(yP(p) + 4).toFixed(1)}" class="sk-lab" text-anchor="end">${p}</text>`);
-        for (let t = -40; t <= 50; t += 10) s += `<text x="${xT(t, SK.pb).toFixed(1)}" y="${SK.T + SK.ph + 14}" class="sk-lab" text-anchor="middle">${t}</text>`;
+        for (let t = -30; t <= 60; t += 10) s += `<text x="${xT(t, SK.pb).toFixed(1)}" y="${SK.T + SK.ph + 14}" class="sk-lab" text-anchor="middle">${t}</text>`;
         if (P && P.prof) {
             const prof = P.prof;
             // heights AGL
@@ -5694,7 +5790,7 @@ const SNDV = (() => {
                 mark(par.plcl, "LCL"); if (par.plfc && Math.abs(par.plfc - par.plcl) > 8) mark(par.plfc, "LFC"); if (par.pel && !par.elAtTop) mark(par.pel, "EL");
             }
             if (A && A.eff && P.prof.hasThermo) {
-                const y0 = yP(A.eff.pbot), y1 = yP(A.eff.ptop), x = SK.L + 46;
+                const y0 = yP(A.eff.pbot), y1 = yP(A.eff.ptop), x = SK.L + 104;
                 s += `<path d="M${x + 6},${y0.toFixed(1)}h-6V${y1.toFixed(1)}h6" stroke="#0f7c9e" stroke-width="2" fill="none"/>
                       <text x="${x + 8}" y="${((y0 + y1) / 2 + 4).toFixed(1)}" class="sk-eff">${fmt(A.esrh)} m²/s²</text>`;
             }
@@ -6110,12 +6206,17 @@ const CMV = (() => {
         dcp: [1, 2, 4, 6, 8], mbcp: [3, 5, 7, 9], lhp: [4, 5, 8, 10, 12], fzl: [8000, 10000, 12000, 14000], refc: [20, 30, 40, 50, 60]
     };
     const REFC = { th: [20, 30, 40, 50, 60], col: ["#02fd02", "#01c501", "#fdf802", "#fd9500", "#fd0000"] };
+    // "if storms form": the environment as a whole, with storm coverage fixed at a typical scattered-storm value
+    const IFST_LABEL = () => { const c = S.meta && S.meta.config && S.meta.config.storm && S.meta.config.storm.ifst_cov;
+        return c && c < 1 ? `If storms form (environment only, scattered-storm coverage ${Math.round(c * 100)}%)` : "If storms form (storm coverage = 100%)"; };
     function productList() {
-        const L = [[S.meta && S.meta.analysis ? "Probability (storm coverage from observed radar)" : "Probability (with RAP storm coverage)", [["prob_any", "Any severe"], ["prob_tor", "Tornado"], ["prob_hail", "Hail"], ["prob_wind", "Wind"]]],
-            ...(INGR() ? [["If storms form (storm coverage = 100%)", [["ifst_tor", "Tornado"], ["ifst_hail", "Hail"], ["ifst_wind", "Wind"]]],
+        const mk = S.meta && S.meta.model ? (S.meta.model.split(" ")[0]) : "RAP", pcp = S.meta && S.meta.refc_kind === "precip";
+        const L = [[S.meta && S.meta.analysis ? "Probability (storm coverage from observed radar)" : `Probability (with ${mk} storm coverage${pcp ? " from its precipitation" : ""})`, [["prob_any", "Any severe"], ["prob_tor", "Tornado"], ["prob_hail", "Hail"], ["prob_wind", "Wind"]]],
+            ...(S.meta && S.meta.ens ? [["Ensemble: highest member", [["prob_any_max", "Any severe (worst member)"], ["prob_tor_max", "Tornado (worst member)"], ["prob_hail_max", "Hail (worst member)"], ["prob_wind_max", "Wind (worst member)"]]]] : []),
+            ...(INGR() ? [[IFST_LABEL(), [["ifst_any", "Any severe"], ["ifst_tor", "Tornado"], ["ifst_hail", "Hail"], ["ifst_wind", "Wind"]]],
                           ["Office checklist (share of favorable items, raw)", [["cond_tor", "Tornado checklist"], ["cond_hail", "Hail checklist"], ["cond_wind", "Wind checklist"]]]]
                         : [["If storms form (storm coverage = 100%)", [["cond_tor", "Tornado"], ["cond_hail", "Hail"], ["cond_wind", "Wind"]]]]),
-            ["Storms", [["storm", S.meta && S.meta.analysis ? "Storm coverage (observed radar)" : "Storm coverage (RAP)"], ["refc", S.meta && S.meta.analysis ? "Composite reflectivity (observed N0R mosaic)" : "RAP composite reflectivity"]]]];
+            ["Storms", [["storm", S.meta && S.meta.analysis ? "Storm coverage (observed radar)" : `Storm coverage (${mk})`], ["refc", S.meta && S.meta.analysis ? "Composite reflectivity (observed N0R mosaic)" : pcp ? `${mk} precipitation-rate stand-in (dBZ-like)` : S.meta && S.meta.ens ? `${mk} composite reflectivity (member max)` : `${mk} composite reflectivity`]]]];
         if (S.meta && S.meta.params && S.meta.params.some(p => p.name === "stpe"))
             L.splice(2, 0, ["If a supercell forms (SPC climatology)", [["ef2_stpe", "EF2+ tornado chance from effective STP"]]]);
         if (S.meta && S.meta.ff) L.splice(2, 0, ["Flash flood (Flash Flood sheet score, not a probability)", [["prob_ff", "Flash flood score × storm coverage"], ["cond_ff", "Flash flood score (if storms form)"]]]);
@@ -6124,11 +6225,11 @@ const CMV = (() => {
         return L;
     }
     function scaleFor(name) {
-        const hourly = S.time && S.time.startsWith("f") && /^(prob_|ifst_)(tor|hail|wind|any)$|^cond_/.test(name) && CAL() && !(INGR() && name.startsWith("cond_"));
+        const hourly = S.time && S.time.startsWith("f") && /^(prob_|ifst_)(tor|hail|wind|any)(_max)?$|^cond_/.test(name) && CAL() && !(INGR() && name.startsWith("cond_"));
         if (hourly) return /tor$/.test(name) ? PROB_TOR_HR : PROB_HR;
-        if (name === "prob_tor" || name === "cond_tor" || name === "ef2_stpe") return PROB_TOR;
+        if (/^(prob|ifst)_tor(_max)?$/.test(name) || name === "cond_tor" || name === "ef2_stpe") return PROB_TOR;
         if (name === "prob_ff" || name === "cond_ff") return { th: [20, 35, 50, 65, 80], col: ["#c7e9c0", "#74c476", "#31a354", "#006d2c", "#00441b"] };
-        if (name.startsWith("prob_") || name.startsWith("cond_")) return PROB;
+        if (name.startsWith("prob_") || name.startsWith("cond_") || name.startsWith("ifst_")) return PROB;
         if (name === "storm") return { th: [10, 25, 50, 75, 90], col: ["#d6e9f8", "#9ecae1", "#4292c6", "#2171b5", "#08306b"] };
         if (name === "refc") return REFC;
         return seq(PARAM_TH[name] || [1, 2, 3, 4, 5]);
@@ -6138,7 +6239,7 @@ const CMV = (() => {
     // ---------- data ----------
     const cache = new Map();
     async function loadMeta() {
-        BASE = S.run === "latest" ? "data/contour/latest/" : `data/cases/${S.run}/`;
+        BASE = runPath(S.run);
         const r = await fetch(`${BASE}meta.json?t=${Math.floor(Date.now() / 120000)}`, { cache: "no-store" });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         S.meta = await r.json();
@@ -6147,13 +6248,31 @@ const CMV = (() => {
         fetch(`${BASE}reports.json?t=${Math.floor(Date.now() / 300000)}`, { cache: "no-store" }).then(x => x.ok ? x.json() : null).then(j => { S.reports = j; if (S.field) draw(S.field.F, S.field.name); caseBox(); }).catch(() => {});
         if (S.meta.case) fetch(`${BASE}score.json`).then(x => x.ok ? x.json() : null).then(j => { S.caseScore = j; caseBox(); }).catch(() => {});
     }
+    // Run menu values: "latest" (newest RAP), "live:<model>" (newest HRRR/RRFS/REFS/Euro), "past:<YYYYMMDDHH>" (earlier RAP
+    // runs, last 24 kept), or a saved case id. data/contour/runs.json (model/collect_runs.py) lists what is published.
+    function runPath(run) {
+        if (run === "latest") return "data/contour/latest/";
+        if (run.startsWith("live:")) { const e = ((S.runs && S.runs.live) || []).find(x => x.model === run.slice(5)); return e ? e.path : `data/contour/live/${run.slice(5)}/`; }
+        if (run.startsWith("past:")) return `data/contour/runs/rap/${run.slice(5)}/`;
+        return `data/cases/${run}/`;
+    }
+    const shortZ = (iso) => { const d = new Date(iso); return `${String(d.getUTCHours()).padStart(2, "0")}Z ${d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`; };
     async function loadCases() {
-        try { const r = await fetch(`data/cases/index.json?t=${Math.floor(Date.now() / 300000)}`, { cache: "no-store" }); S.cases = r.ok ? (await r.json()).cases || [] : []; }
+        const t5 = Math.floor(Date.now() / 300000);
+        try { const r = await fetch(`data/cases/index.json?t=${t5}`, { cache: "no-store" }); S.cases = r.ok ? (await r.json()).cases || [] : []; }
         catch (e) { S.cases = []; }
+        try { const r = await fetch(`data/contour/runs.json?t=${t5}`, { cache: "no-store" }); S.runs = r.ok ? await r.json() : null; }
+        catch (e) { S.runs = null; }
         const sel = $("cmRun");
         const opts = (L) => L.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join("");
         const pre = S.cases.filter(c => c.preset).sort((a, b) => b.cycle.localeCompare(a.cycle)), oth = S.cases.filter(c => !c.preset);
-        sel.innerHTML = `<option value="latest">Latest RAP run</option>` + (pre.length ? `<optgroup label="Notable events">${opts(pre)}</optgroup>` : "") + (oth.length ? `<optgroup label="Other past cases">${opts(oth)}</optgroup>` : "");
+        const live = (S.runs && S.runs.live) || [], past = (S.runs && S.runs.rap_past) || [];
+        const liveOpts = live.length ? live.map(x => `<option value="${x.model === "rap" ? "latest" : "live:" + escapeHtml(x.model)}">${escapeHtml(x.label)} · ${shortZ(x.cycle)}</option>`).join("")
+            : `<option value="latest">Latest RAP run</option>`;
+        sel.innerHTML = `<optgroup label="Latest runs">${liveOpts}</optgroup>`
+            + (past.length ? `<optgroup label="Earlier RAP runs">${past.map(x => `<option value="past:${escapeHtml(x.id)}">RAP ${shortZ(x.cycle)}</option>`).join("")}</optgroup>` : "")
+            + (pre.length ? `<optgroup label="Notable events">${opts(pre)}</optgroup>` : "") + (oth.length ? `<optgroup label="Other past cases">${opts(oth)}</optgroup>` : "");
+        if (![...sel.options].some(o => o.value === S.run)) S.run = "latest";
         sel.value = S.run;
     }
     function caseBox() {
@@ -6183,7 +6302,8 @@ const CMV = (() => {
             return out;
         }
         const isPeriod = time.startsWith("p");
-        if (isPeriod && !/^(prob_|cig_)/.test(name)) name = "prob_any";
+        if (isPeriod && !/^(prob_|cig_)/.test(name) && !(name.startsWith("ifst_") && S.meta.ifst_periods)) name = "prob_any";
+        if (/_max$/.test(name) && !S.meta.ens) name = name.replace(/_max$/, "");
         const k = `${S.meta.cycle}|${time}|${name}`;
         if (cache.has(k)) return cache.get(k);
         const p = (async () => {
@@ -6254,10 +6374,10 @@ const CMV = (() => {
         wireMap(); $("cmMapImg").dataset.retry = "0"; $("cmMapImg").src = exportUrl(REF_SVC, bbox, MW, MH, layers, extra);
         setRadar();
         const isPer = S.time.startsWith("p");
-        const name = isPer && !/^(prob_|spc_)/.test(S.product) ? "prob_any" : S.product;
+        const name = isPer && !/^(prob_|spc_)/.test(S.product) && !(S.meta.ifst_periods && S.product.startsWith("ifst_")) ? "prob_any" : S.product;
         $("cmTitle").textContent = `${labelOf(name)}`;
         $("cmSub").textContent = M.analysis ? `${timeLabel(S.time)} · hindcast: ${M.model} + observed radar (not a forecast)`
-            : `${timeLabel(S.time)} · RAP ${fmtCycle(M.cycle)} · updated ${zuluStamp(new Date(M.generated))}`;
+            : `${timeLabel(S.time)} · ${M.model || "RAP"} ${fmtCycle(M.cycle)} · updated ${zuluStamp(new Date(M.generated))}${S.run.startsWith("past:") ? " · earlier run" : ""}`;
         if (name.startsWith("spc_")) { await drawSpc(name); legend(name); return; }
         let F;
         try { F = await loadField(S.time, name); } catch (e) { box.innerHTML = `<span class="fetch-error">Couldn't load ${escapeHtml(name)}: ${escapeHtml(e.message)}</span>`; return; }
@@ -6459,18 +6579,19 @@ const CMV = (() => {
         S.pick = { lat, lon };
         if (S.field && S.field.F) draw(S.field.F, S.field.name);
         const k = i * g.nlon + j, t = S.time.startsWith("p") ? null : S.time;
-        const want = ["prob_any", "prob_tor", "prob_hail", "prob_wind", "cond_tor", "cond_hail", "cond_wind", "storm", "ef2_stpe"].concat(S.meta.ff ? ["prob_ff", "cond_ff"] : []).concat(INGR() ? ["ifst_tor", "ifst_hail", "ifst_wind"] : []);
+        const want = ["prob_any", "prob_tor", "prob_hail", "prob_wind", "cond_tor", "cond_hail", "cond_wind", "storm", "ef2_stpe"].concat(S.meta.ff ? ["prob_ff", "cond_ff"] : []).concat(INGR() ? ["ifst_any", "ifst_tor", "ifst_hail", "ifst_wind"] : []);
         const pars = ["mlcape", "mucape", "mlcin", "mllcl", "esrh", "ebwd", "stpe", "scp", "ship", "dcape", "lr75", "pw", "dcp", "lhp"];
         const v = {};
         const cigN = !t && S.meta.cig ? ["cig_tor", "cig_hail", "cig_wind"] : [];
-        await Promise.all((t ? want.concat(pars) : want.filter(n => n.startsWith("prob_")).concat(cigN)).map(async n => { try { v[n] = (await loadField(S.time, n))[k]; } catch (e) { v[n] = NaN; } }));
+        await Promise.all((t ? want.concat(pars) : want.filter(n => n.startsWith("prob_") || (S.meta.ifst_periods && n.startsWith("ifst_"))).concat(cigN)).map(async n => { try { v[n] = (await loadField(S.time, n))[k]; } catch (e) { v[n] = NaN; } }));
         const f = (x, d = 0) => isNum(x) ? x.toFixed(d) : "—";
         const pl = (n) => S.meta.params.find(p => p.name === n);
         $("cmReadout").innerHTML = `<div class="cm-ro"><b>${lat.toFixed(2)}, ${lon.toFixed(2)}</b> · ${escapeHtml(timeLabel(S.time))}
             <table class="snd-kv"><tr><th>Any severe / Tor / Hail / Wind</th><td>${f(v.prob_any)}% / ${f(v.prob_tor)}% / ${f(v.prob_hail)}% / ${f(v.prob_wind)}%</td></tr>
+            ${!t && S.meta.ifst_periods ? `<tr><th>If storms form: Any / Tor / Hail / Wind</th><td>${f(v.ifst_any)}% / ${f(v.ifst_tor)}% / ${f(v.ifst_hail)}% / ${f(v.ifst_wind)}%</td></tr>` : ""}
             ${cigN.length ? `<tr><th>Intensity group: Tor / Hail / Wind</th><td>${["cig_tor", "cig_hail", "cig_wind"].map(n => isNum(v[n]) && v[n] > 0 ? "CIG" + v[n] : "—").join(" / ")}</td></tr>` : ""}
             ${S.meta.ff ? `<tr><th>Flash flood score${t ? " × coverage / if storms form" : ""}</th><td>${f(v.prob_ff)}%${t ? ` / ${f(v.cond_ff)}%` : ""}</td></tr>` : ""}
-            ${t ? (INGR() ? `<tr><th>If storms form: Tor / Hail / Wind</th><td>${f(v.ifst_tor, 1)}% / ${f(v.ifst_hail, 1)}% / ${f(v.ifst_wind, 1)}%</td></tr><tr><th>EF2+ tornado if a supercell forms (STP table)</th><td>${isNum(v.ef2_stpe) ? f(v.ef2_stpe) + "%" : "— (STP < 0.5)"}</td></tr><tr><th>Office checklist share: Tor / Hail / Wind</th><td>${f(v.cond_tor)}% / ${f(v.cond_hail)}% / ${f(v.cond_wind)}%</td></tr>`
+            ${t ? (INGR() ? `<tr><th>If storms form: Any / Tor / Hail / Wind</th><td>${isNum(v.ifst_any) ? f(v.ifst_any, 1) + "% / " : ""}${f(v.ifst_tor, 1)}% / ${f(v.ifst_hail, 1)}% / ${f(v.ifst_wind, 1)}%</td></tr><tr><th>EF2+ tornado if a supercell forms (STP table)</th><td>${isNum(v.ef2_stpe) ? f(v.ef2_stpe) + "%" : "— (STP < 0.5)"}</td></tr><tr><th>Office checklist share: Tor / Hail / Wind</th><td>${f(v.cond_tor)}% / ${f(v.cond_hail)}% / ${f(v.cond_wind)}%</td></tr>`
                          : `<tr><th>If storms form: Tor / Hail / Wind</th><td>${f(v.cond_tor)}% / ${f(v.cond_hail)}% / ${f(v.cond_wind)}%</td></tr>`) + `<tr><th>Storm coverage</th><td>${f(v.storm)}%</td></tr>
             ${pars.map(n => `<tr><th>${pl(n) ? pl(n).label : n}</th><td>${f(v[n], ["stpe", "scp", "ship", "dcp", "lhp", "lr75", "pw"].includes(n) ? (n === "pw" ? 2 : 1) : 0)} ${pl(n) ? pl(n).units : ""}</td></tr>`).join("")}` : ""}</table>
             <button id="cmOpenSnd" class="btn-primary" title="Open the Soundings tab here (uses the model selected there) — with the Meso checklist">Open sounding + checklist here</button></div>`;
@@ -6595,7 +6716,7 @@ const CMV = (() => {
         $("cmCv").addEventListener("click", pick);
         $("sector-select").addEventListener("change", () => { if (currentView === "cm" && S.scope === "sector") render(); });
         $("wfo-input").addEventListener("change", () => { if (currentView === "cm" && (S.scope === "cwa" || S.scope === "state")) setTimeout(render, 50); });
-        setInterval(() => { if (currentView === "cm" && S.view === "map" && S.run === "latest") { S.meta = null; S.keepTime = true; render(); } }, 15 * 60000);
+        setInterval(() => { if (currentView === "cm" && S.view === "map" && (S.run === "latest" || S.run.startsWith("live:"))) { S.meta = null; S.keepTime = true; render(); } }, 15 * 60000);
     }
     async function showSub() {
         if (!S.cases) await loadCases();

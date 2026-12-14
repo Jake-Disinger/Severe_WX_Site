@@ -15,7 +15,7 @@ This page is generated from the same file as the repository's `README.md`, so th
 |---|---|
 | **Severe / Winter / Hydro / Discussions** | The original dashboard: SPC mesoanalysis images, outlooks, watches/warnings and discussions for the selected sector and WFO. Unchanged. |
 | **Soundings** | Observed (RAOB), radar-derived (VAD) and model soundings and hodographs for any point and time, an SPC-style parameter panel, and the **office mesoanalysis checklist** filled in automatically. Works for live data and past cases. |
-| **Contour Model** | Gridded severe-weather probabilities (any severe, tornado, hail, wind) with SPC-style intensity (CIG) hatching, plus a flash-flood score, built every hour from the latest RAP. It also has saved **past cases** (including hindcasts of older events) with storm reports, SPC's outlook, radar, and a **Scorecard** that verifies the model against SPC every day. |
+| **Contour Model** | Gridded severe-weather probabilities (any severe, tornado, hail, wind) with SPC-style intensity (CIG) hatching, plus a flash-flood score, from the latest **RAP, HRRR and RRFS** (every hour) and **ECMWF (Euro) and REFS** (every 6 hours). The **last 24 RAP runs** can be looked back at. It also has saved **past cases** (including hindcasts of older events) with storm reports, SPC's outlook, radar, and a **Scorecard** that verifies the model against SPC every day. |
 | **About** | This document. |
 
 Everything runs in the browser, so nothing needs to be installed. A GitHub Action builds the contour model; the page only reads its output.
@@ -31,6 +31,9 @@ Everything runs in the browser, so nothing needs to be installed. A GitHub Actio
 | Open-Meteo forecast and historical-forecast APIs | Model soundings at any point, on pressure levels (HRRR, RRFS, GFS) | HRRR since 2018, GFS since Mar 2021 |
 | Unidata NEXRAD Level 3 on AWS (`unidata-nexrad-level3`, NVW product) | VAD wind profiles → VAD hodographs | Years |
 | NOAA RAP on AWS (`noaa-rap-pds`), NOMADS, and NCEI (`model-rap130`, `model-rap130-old`) | Contour model input: 13 km RAP, grid 130 | NCEI: back to 2020 and earlier |
+| NOAA HRRR on AWS (`noaa-hrrr-bdp-pds`), NOMADS | Contour model: HRRR 3 km (pressure-level + surface files) | Live (AWS keeps years) |
+| NOAA RRFS / REFS on AWS (`noaa-rrfs-ops-pds`), NOMADS (`com/rrfs/prod`) | Contour model: RRFS 3 km deterministic; REFS = RRFS ensemble members (operational since Nov 2026) | Live |
+| ECMWF open data, IFS 0.25° (`data.ecmwf.int/forecasts`, AWS mirror `ecmwf-forecasts`) | Contour model: Euro, 3-hourly, 13 pressure levels. © ECMWF, licensed under CC BY 4.0 | Live (a few days) |
 | SPC storm reports (filtered CSVs) | Verification, report overlays | All past days |
 | SPC Day 1 1300Z probabilistic outlook GeoJSON | Scorecard comparison, case overlays | Archive by year |
 | IEM Local Storm Reports (`/geojson/lsr.geojson`) | Flash flood reports | Long archive |
@@ -111,7 +114,9 @@ On the Mayfield profile (MLCAPE ~1480, ESRH ~445, effective STP ~3), *Warm* read
 - **Always drawn**: the freezing level (0 °C, blue), −10 °C (teal), −20 °C (purple) and the **PBL top** (brown), each labelled in kft AGL. The PBL top is the first level where the virtual potential temperature exceeds the surface value by 0.5 K (a parcel-method mixed-layer depth).
 - **Toggles** (above the plots): the **hail growth zone** (−10 to −30 °C, green band) and the **dendritic growth zone** (−12 to −18 °C, blue band).
 - **Hover**: move the mouse over the skew-T for that pressure level's height AGL, temperature, dewpoint, RH, wet-bulb, θe, mixing ratio, wind, omega and the parcel's temperature and buoyancy.
-- **Omega**: model vertical velocity in µb/s (negative = rising), drawn as bars on the right edge, red for rising and blue for sinking, scaled to the profile's strongest value. BUFKIT supplies OMEG directly. For Open-Meteo profiles, `vertical_velocity` is converted to µb/s (from Pa/s, or from m/s through ω = −ρgw). RAOBs and VADs have no omega.
+- **Omega**: model vertical velocity in µb/s (negative = rising), drawn as bars along the **left** side (so they don't cover the traces, parcel and level labels), red for rising and blue for sinking, scaled to the profile's strongest value. BUFKIT supplies OMEG directly. For Open-Meteo profiles, `vertical_velocity` is converted to µb/s (from Pa/s, or from m/s through ω = −ρgw). RAOBs and VADs have no omega.
+
+- **Skew**: isotherms are at 45° over a compressed −35 to 110 °C bottom axis (about 165 °C of skew from 1050 to 100 hPa), so a normal tropospheric temperature trace leans to the right as on SPC and SHARPpy charts instead of standing nearly upright. Labels run −30 to 60 °C.
 
 ### 3.5 Streamwise vorticity (hodograph box and parameter panel)
 Horizontal vorticity is ω = k × ∂**V**/∂z. The part along the storm-relative inflow, ω_s = ω · (**V** − **C**) / |**V** − **C**|, is the streamwise vorticity that a storm's updraft tilts into rotation. It is computed every 10 m from the interpolated wind profile, using the storm motion selected for the hodograph (Bunkers right by default, left, mean wind or custom), so it changes when you change the motion. Shown for **0–500 m** and **0–1 km**: the layer-mean ω_s and the **streamwiseness** (Σω_s / Σ|ω|: ≥ 80% highly streamwise, 50–80% mostly, < 50% crosswise-dominated).
@@ -130,15 +135,31 @@ As a check, the mean streamwise vorticity times the storm-relative inflow speed 
 
 ## 4. Contour Model
 
-### 4.1 Pipeline (GitHub Actions, every hour at :50)
-1. **`rap_fetch.py`**: downloads only the needed GRIB2 fields of the latest RAP (AWS, falling back to NOMADS), using the `.idx` byte ranges. Past cases use NCEI's archive.
-2. **`build_profiles.py`**: regrids the RAP (Lambert conformal, grid 130) to a 0.125° lat/lon grid over 102–72°W, 28–46°N (145 × 241 = 34,945 points). It writes, for every point:
+### 4.1 Pipeline (GitHub Actions)
+**Hourly at :50** (`contour-model.yml`): the RAP, HRRR and RRFS run side by side, each in its own job. **Every 2 hours** (`contour-6h.yml`): if a new ECMWF or REFS cycle (00/06/12/18Z) is out, it is run. Every model run is kept for 2 days as a GitHub Actions artifact (`contour-<model>-<cycle>`). The hourly site job then publishes the newest run of each model plus the 23 RAP runs before the newest one (`collect_runs.py`), so no model output is committed to the repository.
+
+1. **Download**: `rap_fetch.py` (RAP) and `model_fetch.py` (other models) download only the needed fields, using each file's `.idx` (NCEP) or `.index` (ECMWF) inventory and HTTP byte ranges, from AWS first and NOMADS second. NOMADS requests are throttled to stay under its limit. Past cases use NCEI's RAP archive.
+2. **`build_profiles.py`**: regrids the model (Lambert conformal for RAP/HRRR/RRFS, lat/lon for ECMWF) to a 0.125° lat/lon grid over 102–72°W, 28–46°N (145 × 241 = 34,945 points). It writes, for every point:
    - surface fields;
    - a full profile (height, temperature, dewpoint, wind, every 25 hPa from 1000 to 100);
    - composite reflectivity (REFC).
 3. **`run_model.mjs`**: for every point and hour (worker threads), it runs the dashboard's own sounding code (`snd_core.js`) and checklist (`checklist.js`). So every map value is exactly what the Soundings tab would show for that RAP profile.
 4. **`calib.mjs`**: turns those fields into probabilities (4.2–4.4).
 5. **`assemble_site.sh`**: builds the site, merges in saved past cases (re-deriving them with the current calibration), and publishes to GitHub Pages.
+
+**Models** (`config.json` → `models`):
+
+| Model | Runs | Hours | Notes |
+|---|---|---|---|
+| RAP 13 km | hourly | f00–f18 | The calibration was fitted on it; past cases and the Scorecard use it |
+| HRRR 3 km | hourly | f00–f18 | Fields smoothed to ~12 km before sampling the 0.125° grid; reflectivity takes the strongest echo in each cell |
+| RRFS 3 km | hourly | f00–f18 | Same treatment as the HRRR (pressure-level `prslev` + surface `2dfld` files) |
+| REFS | 00/06/12/18Z | f01–f36 | The RRFS ensemble members (m001–m005), each run through the same checklist and calibration, then averaged: probabilities and checklist shares are member means, CIG is the highest level at least half the members have, reflectivity is the member maximum, and "worst member" maps show the highest member probability. Member files stop at 250 hPa, so the levels above are filled isothermally |
+| ECMWF IFS 0.25° (Euro) | 00/06/12/18Z | f00–f48 | 3-hourly, interpolated to hourly; 13 pressure levels (gaps filled in log-pressure); periods also include each 12Z–12Z day. Open data has no simulated reflectivity, so storm coverage comes from the 3-hour precipitation rate (Marshall–Palmer Z = 200R^1.6 + 10 dB for averaging, so 1 mm/h ≈ 35 dBZ). Treat Euro coverage as rough |
+
+The probability model (4.4) was fitted on the RAP and is applied unchanged to every model. Differences between models are real model differences plus their different storm coverage, not separately calibrated.
+
+**Run menu**: *Latest runs* (one per model), *Earlier RAP runs* (the last 23 before the newest), then the saved cases.
 
 Live runs cover f00–f18 of the latest RAP. Once a day, the 09Z run (f04–f27, valid 13Z–12Z, the same window as SPC's 1300Z Day 1) is saved for the Scorecard.
 
@@ -181,7 +202,7 @@ The coefficients cᵢ come from L2-regularized logistic regression (C = 0.05 on 
 | Whole run / day | highest p_raw over the period | Chance of a report within 25 mi during the period, the same definition as SPC's outlooks |
 | Any severe | the same, on 1 − (1−p_tor)(1−p_hail)(1−p_wind) of the raw signals | — |
 
-**"If storms form"** shows the hourly probability with coverage set to 100%. **"If a supercell forms"** maps SPC's conditional table (the SHARPpy/SPC sounding inset, from Thompson et al. 2012): the chance of an EF2+ tornado given a right-moving supercell, by effective-STP band (6% below 0.1 … 25% for 2–4, 32% for 4–6 … 58% above 10). It is shown where STP ≥ 0.5, and it is the closest thing to "how dangerous is this environment" for a tornado day. **Smoothing**: the checklist fields are smoothed with a 30 km Gaussian before use; coverage is already a 100 km neighborhood mean.
+**"If storms form"** reads the environment as a whole. It is the same probability with storm coverage fixed at **15%** (`storm.ifst_cov`) instead of the model's own coverage, available hourly and for every period. 15% is the median coverage wherever the RAP had any storms within 100 km on the calibration days, so it means "scattered storms develop here". It no longer assumes storms everywhere: the old version used 100% coverage and ran hot. The two sets answer different questions. The main probabilities say what is likely given where the model puts storms. "If storms form" says how dangerous the environment is if storms do develop. Where a model has widespread storms, the main probabilities can be higher than "if storms form". On Dec 10 2021, at a point in western Kentucky near Paducah, the whole-day tornado value is 32% with the RAP's coverage and 8% "if storms form". **"If a supercell forms"** maps SPC's conditional table (the SHARPpy/SPC sounding inset, from Thompson et al. 2012): the chance of an EF2+ tornado given a right-moving supercell, by effective-STP band (6% below 0.1 … 25% for 2–4, 32% for 4–6 … 58% above 10). It is shown where STP ≥ 0.5, and it is the closest thing to "how dangerous is this environment" for a tornado day. **Smoothing**: the checklist fields are smoothed with a 30 km Gaussian before use; coverage is already a 100 km neighborhood mean.
 
 Hourly numbers are naturally small, because a report near one point within one particular hour is rare. Compare **period** maps with SPC's outlook, not hourly ones.
 
@@ -225,7 +246,9 @@ A **checklist score, not a calibrated probability**. It is the weighted mean of 
 - **Honesty check**: every skill number below is **leave-one-case-out**. The model is refitted without a case, then scored on it.
 - **Refit**: `python model/fit_calibration.py --cases <cases> [--write]`. Changing `storm` or `calibration` in `config.json` re-derives every saved case at the next site update (`recal_cases.mjs`, then `verify.py --rescore`), because the cases store the inputs (reflectivity, checklist fields and parameters). No archive re-runs are needed.
 
-**Fitted 2026-12-12 on the 11 notable events** — day (13Z–12Z) Brier skill against climatology, leave-one-case-out, with a report within 40 km as the observation:
+**Current fit (2026-12-13): 38 days**: the 26 hidden calibration days and the 12 RAP-era notable events (hindcasts excluded). Leave-one-case-out day Brier skill: **tornado +0.085, hail +0.159, wind +0.183, any severe +0.235**. These numbers are lower than the 11-event fit below because quiet and ordinary days are harder to score well on, and they are the honest numbers for everyday use. The time-of-year terms are now kept for tornado and hail, not wind. The highest whole-day wind probability the curve can give fell from 92% to 70%, and any-severe from 87% to 73%: this is the event-day bias coming out. On the same days SPC's outlook still scores better on ordinary days, so more quiet and marginal days should keep helping (`pick-calib.yml`, then `refit.yml`).
+
+**Earlier fit (2026-12-12) on the 11 notable events** — day (13Z–12Z) Brier skill against climatology, leave-one-case-out, with a report within 40 km as the observation:
 
 | | Ingredients model | Earlier checklist-share model | SPC 1300Z Day 1 (same days) |
 |---|---|---|---|
@@ -243,10 +266,11 @@ What the fitted weights say:
 - **The checklist's own share-score adds little once the raw ingredients are in.** The information is there, but the thresholds throw much of it away.
 
 ### 5.2 Known limitations
-- **Event-day bias.** All 11 notable events are big days, so the fitted probabilities run high on ordinary days. Wind peaks near 60–80% on most event days. To fix this, 26 randomly chosen ordinary days, 14 warm-season and 12 cool-season (`"calib": true` in `presets.json`), are run and used for fitting only; they are not shown on the site. The model will be refitted once they are in.
+- **Event-day bias.** The first fit used only big days. The current fit adds 26 ordinary days (14 warm-season, 12 cool-season; `"calib": true` in `presets.json`), and the probability ceilings came down (wind whole-day 92% → 70%). The *Pick calibration days* workflow adds more: by default 36 more days in equal shares of no-severe (half of them days SPC had at least a marginal risk), low-end (1–15 reports) and mid-range (16–75 reports) days, half warm season (May–Sep) and half cool/transition season (Oct–Apr), chosen from 2021–2025 by SPC's report counts in the model domain. Run *Refit calibration* when they are in.
 - **Season.** Before the time-of-year term, cool-season days ran low and warm-season days high: on Dec 10 2021 the average tornado forecast was 0.020 against 0.034 observed. Tornado is now balanced (0.038 vs 0.034). Wind and hail still lean low on cool days and high on some summer days, which the cool- and warm-season calibration days should fix.
 - **Small sample.** Eleven days is enough for broad calibration, not fine detail. Expect it to keep improving as cases are added.
-- **RAP-only.** The model sees one RAP run. Convective mode, timing errors and mesoscale boundaries the RAP misses are invisible to it.
+- **One calibration for all models.** HRRR, RRFS, REFS and Euro use the RAP-fitted calibration. Convection-allowing models put more of their storms at ≥ 35 dBZ than the RAP, so their coverage, and with it their probabilities, can run higher. The Euro's coverage comes from precipitation. Comparing models is meaningful; reading their absolute numbers as calibrated is not yet. Scoring other models would need their archives as past cases.
+- **Each run sees one model.** Convective mode, timing errors and mesoscale boundaries the model misses are invisible to it (REFS helps with the spread).
 - **Coverage depends on RAP reflectivity.** If the RAP has no storms, probabilities are low no matter how good the environment is. The "if storms form" products show the environment alone.
 - **Hindcast cases** (before 2012, see 6) are excluded from fitting: they use analyses and observed radar, so they are not forecasts.
 
@@ -294,6 +318,11 @@ That makes them **hindcasts**: the environment the atmosphere actually had, with
 | `model/config.json` | Domain, hours, checklist groups, storm coverage, calibration (all tunable). |
 | `model/presets.json` | Notable events and calibration days. |
 | `model/rap_fetch.py`, `build_profiles.py` | Download and regrid RAP (and the older RUC/NARR GRIB1 analyses). |
+| `model/model_fetch.py` | Downloads HRRR, RRFS, REFS members and ECMWF open data (byte ranges from the inventories). |
+| `model/run_live.sh`, `gz_run.sh` | One live run of one model (what the workflows call); compress a run. |
+| `model/ens_combine.py` | Combines the REFS member runs into the ensemble run. |
+| `model/collect_runs.py` | Builds the site's live runs (newest of each model, last 24 RAP runs) from workflow artifacts; writes `data/contour/runs.json`. |
+| `model/pick_calib_days.py` | Picks hidden calibration days by SPC report counts (null / low / mid severe × warm / cool season) into `presets.json`. |
 | `model/hist_fetch.py` | Downloads RUC or NARR analyses and the radar mosaics for hindcast cases. |
 | `model/case_index.py`, `preset_field.py` | Small helpers for `run_case.sh` (case index entry; reading one preset field). |
 | `model/run_model.mjs`, `model_worker.mjs`, `lib/` | Per-point sounding analysis and checklist (the same JS as the page). |
@@ -302,7 +331,7 @@ That makes them **hindcasts**: the environment the atmosphere actually had, with
 | `model/recal_cases.mjs`, `site_cases.py` | Re-derive and re-index saved cases at each site build. |
 | `model/verify.py`, `reports.py` | Scorecard, case scoring, report collection. |
 | `model/run_hourly.sh`, `run_daily.sh`, `run_case.sh`, `assemble_site.sh` | What the Actions run. |
-| `.github/workflows/` | `contour-model.yml` (hourly and deploy), `scorecard.yml` (daily), `case.yml` (one past case), `presets.yml` (notable events). |
+| `.github/workflows/` | `contour-model.yml` (hourly RAP/HRRR/RRFS and deploy), `contour-6h.yml` (Euro and REFS), `scorecard.yml` (daily), `case.yml` (one past case), `presets.yml` (notable events and calibration days, 3 at a time), `pick-calib.yml` (add calibration days), `refit.yml` (refit the calibration and commit it). |
 
 ---
 
@@ -336,3 +365,8 @@ That makes them **hindcasts**: the environment the atmosphere actually had, with
   - **Checklist**: warm / transition / cool threshold sets (Auto by month or chosen), warm = the spreadsheet.
   - **Contour Model**: map layers reordered so the county and state lines sit on top of the fills; CIG1–3 intensity hatching on the model's period maps and on SPC's outlook (SIGN before March 2026).
   - **Events**: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.
+- **Dec 13 2026 (evening)**:
+  - **Contour Model**: HRRR and RRFS hourly, Euro and REFS every 6 hours (Run menu → *Latest runs*); the last 24 RAP runs can be looked back at (*Earlier RAP runs*). Runs are kept as workflow artifacts, not committed.
+  - **"If storms form"** now assumes scattered storms (15% coverage) instead of storms everywhere, and has 4-hour and whole-period maps.
+  - **Calibration**: refit on all 26 hidden calibration days plus the notable events; `pick-calib.yml` adds more quiet, low-end and mid-range days by SPC report counts; `refit.yml` refits on demand. Fixed the May 3 1999 hindcast (NARR has no surface height) and RAP cases showing a download URL as the model name.
+  - **Soundings**: omega moved to the left side; stronger skew so profiles lean as on SPC/SHARPpy charts.
