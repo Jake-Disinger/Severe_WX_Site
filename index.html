@@ -529,7 +529,7 @@ body.rd-full > *:not(#radarHost) { }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.6 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.6.1 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -799,8 +799,9 @@ body.rd-full > *:not(#radarHost) { }
     <div class="rd-right">
       <div class="rd-h">Map</div>
       <label>Basemap <select id="rdBasemap">
-        <option value="dark">Dark</option><option value="light">Light</option><option value="voyager">Streets</option>
-        <option value="sat">Satellite</option><option value="relief">Terrain</option><option value="topo">Topographic</option><option value="black">Black</option></select></label>
+        <option value="dark">Dark gray</option><option value="light">Light gray</option><option value="streets">Streets</option>
+        <option value="sat">Satellite</option><option value="relief">Terrain</option><option value="topo">Topographic</option><option value="black">Black</option>
+        <option value="c_dark" data-carto>CARTO Dark (needs key)</option><option value="c_light" data-carto>CARTO Light (needs key)</option><option value="c_voyager" data-carto>CARTO Voyager (needs key)</option></select></label>
       <label>Radar opacity <input type="range" id="rdOpacity" min="20" max="100" value="100"></label>
       <div class="rd-checks">
         <label><input type="checkbox" id="rdWarn" checked> Warnings</label>
@@ -813,6 +814,7 @@ body.rd-full > *:not(#radarHost) { }
         <label><input type="checkbox" id="rdSites" checked> Radar sites</label>
         <label><input type="checkbox" id="rdRings"> Range rings</label>
       </div>
+      <label title="Optional: a free CARTO basemaps key (carto.com/basemaps/apikey) unlocks the CARTO styles. Stored only in this browser.">CARTO key <input type="text" id="rdCartoKey" placeholder="optional" style="flex:1;min-width:0;background:#1a2330;color:#e6edf4;border:1px solid #344356;border-radius:4px;padding:2px 4px;font-size:11px"></label>
       <div id="rdLayerNote" class="rd-note"></div>
       <div class="rd-h">Display</div>
       <label>Color table <select id="rdCtab"></select></label>
@@ -922,7 +924,7 @@ body.rd-full > *:not(#radarHost) { }
 <td>A few days</td>
 </tr>
 <tr>
-<td>CARTO basemaps (OpenStreetMap data) and Esri World Imagery / Shaded Relief / Topo / Transportation tiles</td>
+<td>Esri tiles (Dark/Light Gray Canvas + reference labels, Street, Imagery, Shaded Relief, Topo, Transportation); optional CARTO basemaps with a key</td>
 <td>Radar tab basemaps, town labels, interstates</td>
 <td>—</td>
 </tr>
@@ -1147,8 +1149,8 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Composite reflectivity, echo tops (18 dBZ), VIL</strong>: from all tilts on the lowest tilt's grid with the 4/3-earth beam height; VIL = Σ 3.44×10⁻⁶ Z^(4/7) Δh with Z capped at 56 dBZ; tops and VIL within 230 km.</li>
 <li><strong>Dealiasing</strong> (option, experimental): each radial is unfolded against the previous radial and the gates inside it, starting from the smoothest radial, then gates that disagree with their neighbourhood by more than the Nyquist interval are refolded. It recovers most folded areas but can over-unfold next to very strong couplets, so raw velocity is the default.</li>
 <li><strong>Map</strong>: Web Mercator, like other web maps, so standard map tiles line up. The radar's polar data are reprojected on the graphics card pixel by pixel (great-circle range and azimuth from the radar), so range and azimuth stay exact. Drag to pan, scroll to zoom.</li>
-<li><strong>Basemaps</strong>: Dark, Light, Streets (CARTO, from OpenStreetMap), Satellite, Terrain (shaded relief) and Topographic (Esri), or plain black. Radar opacity is adjustable.</li>
-<li><strong>Cities &amp; towns</strong>: CARTO place labels drawn above the radar (more towns appear as you zoom in). <strong>Interstates &amp; roads</strong>: Esri's transportation layer.</li>
+<li><strong>Basemaps</strong>: Dark gray, Light gray, Streets, Satellite, Terrain (shaded relief) and Topographic (all Esri, no key needed), or plain black. Radar opacity is adjustable. CARTO's Dark, Light and Voyager styles are also listed: CARTO now watermarks tiles requested without a key, so they unlock when you paste a free CARTO basemaps key (carto.com/basemaps/apikey) in the <em>CARTO key</em> box; the key is kept only in that browser.</li>
+<li><strong>Cities &amp; towns</strong>: the basemap's own place-label layer drawn above the radar (more towns appear as you zoom in; Streets and Topographic have labels built in). <strong>Interstates &amp; roads</strong>: Esri's transportation layer.</li>
 <li><strong>Counties and states</strong>: US Census lines via the <code>us-atlas</code> package (counties appear once zoomed in). <strong>Range rings</strong> every 25 nm.</li>
 <li><strong>Radar sites</strong>: every NEXRAD, clickable (above).</li>
 <li><strong>Warnings and watches</strong> (Iowa Environmental Mesonet), each with its own switch:</li>
@@ -1574,6 +1576,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 <li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
 <li><strong>Dec 14 2026 (V5.6)</strong>: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.</li>
+<li><strong>Dec 14 2026 (V5.6.1)</strong>: Radar basemaps and town labels switched to keyless Esri tiles after CARTO began watermarking keyless tiles ("API key required"); CARTO styles remain available with an optional key.</li>
 <li><strong>Dec 13 2026 (evening)</strong>:</li>
 <li><strong>Contour Model</strong>: HRRR and RRFS hourly, Euro and REFS every 6 hours (Run menu → <em>Latest runs</em>); the last 24 RAP runs can be looked back at (<em>Earlier RAP runs</em>). Runs are kept as workflow artifacts, not committed.</li>
 <li><strong>"If storms form"</strong> now assumes scattered storms (15% coverage) instead of storms everywhere, and has 4-hour and whole-period maps.</li>
@@ -8346,15 +8349,26 @@ const RADARV = (() => {
     }
 
     // ------------------------------------------------------------------ map tiles
-    const CARTO = (n) => ({ url: `https://{s}.basemaps.cartocdn.com/${n}/{z}/{x}/{y}.png`, max: 20, attr: "© OpenStreetMap contributors © CARTO" });
+    // CARTO now watermarks keyless tiles ("API key required"), so the defaults are Esri's keyless tiles;
+    // CARTO styles are offered when someone pastes a free CARTO basemaps key (kept in this browser only).
+    const cartoKey = () => (LS.get("rdCartoKey", "") || "").trim();
+    const CARTO = (n) => ({ url: `https://{s}.basemaps.cartocdn.com/${n}/{z}/{x}/{y}.png`, max: 20, attr: "© OpenStreetMap contributors © CARTO", carto: true });
     const ESRI = (n, max, attr) => ({ url: `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`, max, attr });
+    const EREF = { dark: ESRI("Canvas/World_Dark_Gray_Reference", 16, "Esri"), light: ESRI("Canvas/World_Light_Gray_Reference", 16, "Esri"), places: ESRI("Reference/World_Boundaries_and_Places", 19, "Esri") };
     const BASE = {
-        dark: { ...CARTO("dark_nolabels"), dark: true }, light: { ...CARTO("light_nolabels"), dark: false }, voyager: { ...CARTO("rastertiles/voyager_nolabels"), dark: false },
-        sat: { ...ESRI("World_Imagery", 19, "Esri, Maxar, Earthstar Geographics"), dark: true }, relief: { ...ESRI("World_Shaded_Relief", 13, "Esri"), dark: false },
-        topo: { ...ESRI("World_Topo_Map", 19, "Esri, HERE, Garmin, USGS"), dark: false }, black: { url: null, dark: true, attr: "" },
+        dark: { ...ESRI("Canvas/World_Dark_Gray_Base", 16, "Esri, HERE, Garmin, © OpenStreetMap contributors"), dark: true, labels: EREF.dark },
+        light: { ...ESRI("Canvas/World_Light_Gray_Base", 16, "Esri, HERE, Garmin, © OpenStreetMap contributors"), dark: false, labels: EREF.light },
+        streets: { ...ESRI("World_Street_Map", 19, "Esri, HERE, Garmin, USGS"), dark: false, labels: null },
+        sat: { ...ESRI("World_Imagery", 19, "Esri, Maxar, Earthstar Geographics"), dark: true, labels: EREF.places },
+        relief: { ...ESRI("World_Shaded_Relief", 13, "Esri"), dark: false, labels: EREF.light },
+        topo: { ...ESRI("World_Topo_Map", 19, "Esri, HERE, Garmin, USGS"), dark: false, labels: null },
+        black: { url: null, dark: true, attr: "", labels: EREF.dark },
+        c_dark: { ...CARTO("dark_nolabels"), dark: true, labels: CARTO("dark_only_labels") },
+        c_light: { ...CARTO("light_nolabels"), dark: false, labels: CARTO("light_only_labels") },
+        c_voyager: { ...CARTO("rastertiles/voyager_nolabels"), dark: false, labels: CARTO("rastertiles/voyager_only_labels") },
     };
-    const LABELS = { dark: CARTO("dark_only_labels"), light: CARTO("light_only_labels") };
     const ROADS = ESRI("Reference/World_Transportation", 19, "Esri");
+    const curBase = () => { const b = BASE[$("rdBasemap").value]; return !b || (b.carto && !cartoKey()) ? BASE.dark : b; };
     const RE_TILES = "https://realearth.ssec.wisc.edu";
     const tiles = new Map();
     function tileImg(url) {
@@ -8366,7 +8380,7 @@ const RADARV = (() => {
         if (tiles.size > 900) for (const k of [...tiles.keys()].slice(0, 200)) tiles.delete(k);
         return t;
     }
-    const tileURL = (tpl, z, x, y) => tpl.replace("{s}", "abcd"[(x + y) % 4]).replace("{z}", z).replace("{x}", x).replace("{y}", y);
+    const tileURL = (tpl, z, x, y) => { const u = tpl.replace("{s}", "abcd"[(x + y) % 4]).replace("{z}", z).replace("{x}", x).replace("{y}", y); return u.includes("cartocdn.com") && cartoKey() ? u + "?key=" + encodeURIComponent(cartoKey()) : u; };
     function drawTiles(c, def, alpha) {
         if (!def || !def.url) return;
         const { w, h } = S.size, k = kpx(), zi = Math.max(0, Math.min(def.max, Math.round(S.view.z))), n = 1 << zi, tm = WORLD / n, sz = tm * k;
@@ -8589,7 +8603,7 @@ const RADARV = (() => {
     function draw() {
         if (!gl || typeof currentView !== "undefined" && currentView !== "radar") return;
         const { w, h, dpr } = S.size;
-        const bm = BASE[$("rdBasemap").value] || BASE.dark;
+        const bm = curBase();
         const b = $("rdBase").getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0);
         b.fillStyle = bm.dark ? "#05080d" : "#dfe3e8"; b.fillRect(0, 0, w, h);
         drawTiles(b, bm, 1);
@@ -8613,7 +8627,7 @@ const RADARV = (() => {
         cv.style.opacity = (+$("rdOpacity").value || 100) / 100;
         drawOverlay(w, h, dpr, bm);
         drawLegend(); drawTitle();
-        $("rdAttr").textContent = [bm.attr, $("rdRoads").checked ? "roads Esri" : "", $("rdCities").checked ? "labels © CARTO/OSM" : "", LTG.url ? "GLM SSEC RealEarth" : "", wxOn() ? "warnings IEM" : ""].filter(Boolean).join(" · ");
+        $("rdAttr").textContent = [bm.attr, $("rdRoads").checked ? "roads Esri" : "", $("rdCities").checked && bm.labels && bm.labels.attr !== bm.attr ? "labels " + bm.labels.attr : "", LTG.url ? "GLM SSEC RealEarth" : "", wxOn() ? "warnings IEM" : ""].filter(Boolean).join(" · ");
     }
     function drawOverlay(w, h, dpr, bm) {
         const c = $("rdOv").getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
@@ -8626,7 +8640,7 @@ const RADARV = (() => {
         }
         if (LTG.url) drawTiles(c, { url: LTG.url, max: 9 }, 0.9);
         drawWx(c);
-        if ($("rdCities").checked) drawTiles(c, bm.dark ? LABELS.dark : LABELS.light, 1);
+        if ($("rdCities").checked && bm.labels) drawTiles(c, bm.labels, 1);
         if ($("rdRings").checked && S.radar) {
             c.strokeStyle = "rgba(120,170,220,.45)"; c.lineWidth = 0.9; c.fillStyle = "rgba(160,190,220,.85)"; c.font = "10px system-ui";
             for (let nm = 25; nm <= 250; nm += 25) {
@@ -8758,6 +8772,7 @@ const RADARV = (() => {
         NEX.forEach(s => { s._m = merc(s[1], s[2]); });
         const pr = LS.get("rdPrefs", {});
         for (const id of PREF_IDS) if (pr[id] != null) { const e = $(id); if (e.type === "checkbox") e.checked = !!pr[id]; else e.value = pr[id]; }
+        if (!$("rdBasemap").value) $("rdBasemap").value = "dark";
         S.nframes = +$("rdFrames").value || 6;
         $("rdSite").innerHTML = NEX.map(s => `<option value="${s[0]}">${s[0]}</option>`).join("");
         if (!siteInfo(S.site)) S.site = "KJKL";
@@ -8776,6 +8791,9 @@ const RADARV = (() => {
         $("rdTilt").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (!b) return; const t = frame().tilts[+b.dataset.t]; S.tiltEl = t.el; S.tiltRep = t.rep; if (VOLPROD.has(S.prod)) S.prod = "REF"; show(); };
         for (const id of ["rdDealias", "rdDpMask", "rdMdir", "rdMspd"]) $(id).onchange = () => { savePrefs(); show(); };
         for (const id of ["rdCounties", "rdRings", "rdSmooth", "rdBasemap", "rdCities", "rdRoads", "rdSites"]) $(id).onchange = () => { savePrefs(); requestDraw(); };
+        const syncCarto = () => { const k = !!cartoKey(); document.querySelectorAll("#rdBasemap option[data-carto]").forEach(o => o.disabled = !k); $("rdCartoKey").value = cartoKey(); };
+        $("rdCartoKey").onchange = () => { LS.set("rdCartoKey", $("rdCartoKey").value.trim()); tiles.clear(); syncCarto(); requestDraw(); };
+        syncCarto();
         $("rdOpacity").oninput = () => { savePrefs(); requestDraw(); };
         for (const id of ["rdWarn", "rdWatch", "rdSps"]) $(id).onchange = () => { savePrefs(); syncWx(true); renderWxList(); requestDraw(); };
         $("rdLtg").onchange = () => { savePrefs(); syncLtg(); };

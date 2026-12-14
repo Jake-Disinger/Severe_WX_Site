@@ -32,7 +32,7 @@ Everything runs in the browser, so nothing needs to be installed. A GitHub Actio
 | NEXRAD Level II on AWS (`unidata-nexrad-level2`, real time `unidata-nexrad-level2-chunks`) | Radar tab | 1991 on; chunks 24 h |
 | IEM storm-based warnings (`/geojson/sbw.geojson?ts=`), SPC watches (`/json/spcwatch.py?ts=`), special weather statements (`/geojson/sps.py?valid=`) | Radar tab warning, watch and SPS polygons, live or at each frame's time | Polygon warnings since Oct 2007 |
 | SSEC RealEarth tiles (GOES GLM flash extent density) | Radar tab lightning | A few days |
-| CARTO basemaps (OpenStreetMap data) and Esri World Imagery / Shaded Relief / Topo / Transportation tiles | Radar tab basemaps, town labels, interstates | — |
+| Esri tiles (Dark/Light Gray Canvas + reference labels, Street, Imagery, Shaded Relief, Topo, Transportation); optional CARTO basemaps with a key | Radar tab basemaps, town labels, interstates | — |
 | NOAA HRRR on AWS (`noaa-hrrr-bdp-pds`), NOMADS | Contour model: HRRR 3 km (pressure-level + surface files) | Live (AWS keeps years) |
 | NOAA RRFS / REFS on AWS (`noaa-rrfs-ops-pds`), NOMADS (`com/rrfs/prod`) | Contour model: RRFS 3 km deterministic; REFS = RRFS ensemble members (operational since Nov 2026) | Live |
 | ECMWF open data, IFS 0.25° (`data.ecmwf.int/forecasts`, AWS mirror `ecmwf-forecasts`) | Contour model: Euro, 3-hourly, 13 pressure levels. © ECMWF, licensed under CC BY 4.0 | Live (a few days) |
@@ -150,8 +150,8 @@ A GR2/AWIPS-style radar workspace that runs entirely in the browser. Clicking **
   - **Composite reflectivity, echo tops (18 dBZ), VIL**: from all tilts on the lowest tilt's grid with the 4/3-earth beam height; VIL = Σ 3.44×10⁻⁶ Z^(4/7) Δh with Z capped at 56 dBZ; tops and VIL within 230 km.
   - **Dealiasing** (option, experimental): each radial is unfolded against the previous radial and the gates inside it, starting from the smoothest radial, then gates that disagree with their neighbourhood by more than the Nyquist interval are refolded. It recovers most folded areas but can over-unfold next to very strong couplets, so raw velocity is the default.
 - **Map**: Web Mercator, like other web maps, so standard map tiles line up. The radar's polar data are reprojected on the graphics card pixel by pixel (great-circle range and azimuth from the radar), so range and azimuth stay exact. Drag to pan, scroll to zoom.
-  - **Basemaps**: Dark, Light, Streets (CARTO, from OpenStreetMap), Satellite, Terrain (shaded relief) and Topographic (Esri), or plain black. Radar opacity is adjustable.
-  - **Cities & towns**: CARTO place labels drawn above the radar (more towns appear as you zoom in). **Interstates & roads**: Esri's transportation layer.
+  - **Basemaps**: Dark gray, Light gray, Streets, Satellite, Terrain (shaded relief) and Topographic (all Esri, no key needed), or plain black. Radar opacity is adjustable. CARTO's Dark, Light and Voyager styles are also listed: CARTO now watermarks tiles requested without a key, so they unlock when you paste a free CARTO basemaps key (carto.com/basemaps/apikey) in the *CARTO key* box; the key is kept only in that browser.
+  - **Cities & towns**: the basemap's own place-label layer drawn above the radar (more towns appear as you zoom in; Streets and Topographic have labels built in). **Interstates & roads**: Esri's transportation layer.
   - **Counties and states**: US Census lines via the `us-atlas` package (counties appear once zoomed in). **Range rings** every 25 nm.
   - **Radar sites**: every NEXRAD, clickable (above).
 - **Warnings and watches** (Iowa Environmental Mesonet), each with its own switch:
@@ -398,6 +398,7 @@ That makes them **hindcasts**: the environment the atmosphere actually had, with
   - **Events**: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.
 - **Dec 14 2026**: **Radar** tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.
 - **Dec 14 2026 (V5.6)**: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.
+- **Dec 14 2026 (V5.6.1)**: Radar basemaps and town labels switched to keyless Esri tiles after CARTO began watermarking keyless tiles ("API key required"); CARTO styles remain available with an optional key.
 - **Dec 13 2026 (evening)**:
   - **Contour Model**: HRRR and RRFS hourly, Euro and REFS every 6 hours (Run menu → *Latest runs*); the last 24 RAP runs can be looked back at (*Earlier RAP runs*). Runs are kept as workflow artifacts, not committed.
   - **"If storms form"** now assumes scattered storms (15% coverage) instead of storms everywhere, and has 4-hour and whole-period maps.
