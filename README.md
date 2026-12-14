@@ -116,7 +116,7 @@ On the Mayfield profile (MLCAPE ~1480, ESRH ~445, effective STP ~3), *Warm* read
 - **Hover**: move the mouse over the skew-T for that pressure level's height AGL, temperature, dewpoint, RH, wet-bulb, θe, mixing ratio, wind, omega and the parcel's temperature and buoyancy.
 - **Omega**: model vertical velocity in µb/s (negative = rising), drawn as bars along the **left** side (so they don't cover the traces, parcel and level labels), red for rising and blue for sinking, scaled to the profile's strongest value. BUFKIT supplies OMEG directly. For Open-Meteo profiles, `vertical_velocity` is converted to µb/s (from Pa/s, or from m/s through ω = −ρgw). RAOBs and VADs have no omega.
 
-- **Skew**: isotherms are at 45° over a compressed −35 to 110 °C bottom axis (about 165 °C of skew from 1050 to 100 hPa), so a normal tropospheric temperature trace leans to the right as on SPC and SHARPpy charts instead of standing nearly upright. Labels run −30 to 60 °C.
+- **Skew**: a −40 to 50 °C bottom axis with a gentle skew (about 80 °C from 1050 to 100 hPa), so a normal temperature trace leans to the left with height, as on Pivotal Weather / SHARPpy charts.
 
 ### 3.5 Streamwise vorticity (hodograph box and parameter panel)
 Horizontal vorticity is ω = k × ∂**V**/∂z. The part along the storm-relative inflow, ω_s = ω · (**V** − **C**) / |**V** − **C**|, is the streamwise vorticity that a storm's updraft tilts into rotation. It is computed every 10 m from the interpolated wind profile, using the storm motion selected for the hodograph (Bunkers right by default, left, mean wind or custom), so it changes when you change the motion. Shown for **0–500 m** and **0–1 km**: the layer-mean ω_s and the **streamwiseness** (Σω_s / Σ|ω|: ≥ 80% highly streamwise, 50–80% mostly, < 50% crosswise-dominated).
@@ -369,4 +369,4 @@ That makes them **hindcasts**: the environment the atmosphere actually had, with
   - **Contour Model**: HRRR and RRFS hourly, Euro and REFS every 6 hours (Run menu → *Latest runs*); the last 24 RAP runs can be looked back at (*Earlier RAP runs*). Runs are kept as workflow artifacts, not committed.
   - **"If storms form"** now assumes scattered storms (15% coverage) instead of storms everywhere, and has 4-hour and whole-period maps.
   - **Calibration**: refit on all 26 hidden calibration days plus the notable events; `pick-calib.yml` adds more quiet, low-end and mid-range days by SPC report counts; `refit.yml` refits on demand. Fixed the May 3 1999 hindcast (NARR has no surface height) and RAP cases showing a download URL as the model name.
-  - **Soundings**: omega moved to the left side; stronger skew so profiles lean as on SPC/SHARPpy charts.
+  - **Soundings**: omega moved to the left side; skew adjusted so profiles lean left as on Pivotal/SHARPpy charts.

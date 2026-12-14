@@ -933,7 +933,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <p><strong>Omega</strong>: model vertical velocity in µb/s (negative = rising), drawn as bars along the <strong>left</strong> side (so they don't cover the traces, parcel and level labels), red for rising and blue for sinking, scaled to the profile's strongest value. BUFKIT supplies OMEG directly. For Open-Meteo profiles, <code>vertical_velocity</code> is converted to µb/s (from Pa/s, or from m/s through ω = −ρgw). RAOBs and VADs have no omega.</p>
 </li>
 <li>
-<p><strong>Skew</strong>: isotherms are at 45° over a compressed −35 to 110 °C bottom axis (about 165 °C of skew from 1050 to 100 hPa), so a normal tropospheric temperature trace leans to the right as on SPC and SHARPpy charts instead of standing nearly upright. Labels run −30 to 60 °C.</p>
+<p><strong>Skew</strong>: a −40 to 50 °C bottom axis with a gentle skew (about 80 °C from 1050 to 100 hPa), so a normal temperature trace leans to the left with height, as on Pivotal Weather / SHARPpy charts.</p>
 </li>
 </ul>
 <h3>3.5 Streamwise vorticity (hodograph box and parameter panel)</h3>
@@ -1388,7 +1388,7 @@ pre.disc-text .risk { font-weight:700; color:#b3261e; }
 <li><strong>Contour Model</strong>: HRRR and RRFS hourly, Euro and REFS every 6 hours (Run menu → <em>Latest runs</em>); the last 24 RAP runs can be looked back at (<em>Earlier RAP runs</em>). Runs are kept as workflow artifacts, not committed.</li>
 <li><strong>"If storms form"</strong> now assumes scattered storms (15% coverage) instead of storms everywhere, and has 4-hour and whole-period maps.</li>
 <li><strong>Calibration</strong>: refit on all 26 hidden calibration days plus the notable events; <code>pick-calib.yml</code> adds more quiet, low-end and mid-range days by SPC report counts; <code>refit.yml</code> refits on demand. Fixed the May 3 1999 hindcast (NARR has no surface height) and RAP cases showing a download URL as the model name.</li>
-<li><strong>Soundings</strong>: omega moved to the left side; stronger skew so profiles lean as on SPC/SHARPpy charts.</li>
+<li><strong>Soundings</strong>: omega moved to the left side; skew adjusted so profiles lean left as on Pivotal/SHARPpy charts.</li>
 </ul></div></div>
 
   <!-- ===================== DISCUSSIONS VIEW ===================== -->
@@ -5658,9 +5658,9 @@ const SNDV = (() => {
     // =================================================================
     // SKEW-T (SVG)
     // =================================================================
-    // 45° isotherms over a compressed 145 °C axis (~165 °C of skew bottom to top), so tropospheric temperature traces
-    // lean right as on SPC / SHARPpy charts instead of standing nearly vertical; the stratosphere stays on the plot
-    const SK = { W: 640, H: 620, L: 46, R: 86, T: 10, B: 28, pb: 1050, pt: 100, tmin: -35, tmax: 110, k: 1 };
+    // -40 to 50 °C axis with a gentler skew (k = 0.8 → ~80 °C of skew from 1050 to 100 hPa), so tropospheric temperature
+    // traces lean LEFT with height as on Pivotal / SHARPpy charts
+    const SK = { W: 640, H: 620, L: 46, R: 86, T: 10, B: 28, pb: 1050, pt: 100, tmin: -40, tmax: 50, k: 0.8 };
     SK.pw = SK.W - SK.L - SK.R; SK.ph = SK.H - SK.T - SK.B;
     const yP = (p) => SK.T + SK.ph - SK.ph * (Math.log(SK.pb / p) / Math.log(SK.pb / SK.pt));
     const xT = (t, p) => SK.L + (t - SK.tmin) / (SK.tmax - SK.tmin) * SK.pw + SK.k * (SK.T + SK.ph - yP(p));
@@ -5774,7 +5774,7 @@ const SNDV = (() => {
         s += `</g>`;
         // pressure labels
         [1000, 850, 700, 500, 300, 200, 100].forEach(p => s += `<text x="${SK.L - 5}" y="${(yP(p) + 4).toFixed(1)}" class="sk-lab" text-anchor="end">${p}</text>`);
-        for (let t = -30; t <= 60; t += 10) s += `<text x="${xT(t, SK.pb).toFixed(1)}" y="${SK.T + SK.ph + 14}" class="sk-lab" text-anchor="middle">${t}</text>`;
+        for (let t = -40; t <= 50; t += 10) s += `<text x="${xT(t, SK.pb).toFixed(1)}" y="${SK.T + SK.ph + 14}" class="sk-lab" text-anchor="middle">${t}</text>`;
         if (P && P.prof) {
             const prof = P.prof;
             // heights AGL
