@@ -35,7 +35,8 @@ Everything runs in the browser, so nothing needs to be installed. A GitHub Actio
 | SSEC RealEarth tiles (GOES GLM flash extent density) | Radar tab lightning | A few days |
 | IEM county lists by office (`/api/1/nws/ugcs.json?wfo=`), warnings issued in a window (`/api/1/vtec/sbw_interval.geojson`), product text (`/api/1/nwstext/`), storm reports (`/geojson/lsr.geojson`) | Hazard Services: the office's counties, the scorecard and the real products | Polygon warnings since 2007 |
 | NWS API (`api.weather.gov/points`, `/offices`) | Hazard Services: the radar's forecast office, its name and time zone | Current |
-| GeoNames populated places (via the `cities.json` package, CC BY 4.0), US places only → `places_us.json` | Hazard Services: "located near…", locations impacted and pathcast towns | — |
+| GeoNames populated places (via the `cities.json` and `all-the-cities` packages, CC BY 4.0), US places with populations → `places_us.json` | Hazard Services: "located near…", locations impacted and pathcast towns | — |
+| NSF Unidata AWIPS Hazard Services source (`github.com/Unidata/awips2-hazards`, branch `unidata_23.4.3`) | Hazard Services HID choices, product wording, CTAs and Storm Track Tool geometry (read only, rewritten in JavaScript) | — |
 | Esri tiles (Dark/Light Gray Canvas + reference labels, Street, Imagery, Shaded Relief, Topo, Transportation); optional CARTO basemaps with a key | Radar tab basemaps, town labels, interstates | — |
 | NOAA HRRR on AWS (`noaa-hrrr-bdp-pds`), NOMADS | Contour model: HRRR 3 km (pressure-level + surface files) | Live (AWS keeps years) |
 | NOAA RRFS / REFS on AWS (`noaa-rrfs-ops-pds`), NOMADS (`com/rrfs/prod`) | Contour model: RRFS 3 km deterministic; REFS = RRFS ensemble members (operational since Nov 2026) | Live |
@@ -172,28 +173,69 @@ A GR2/AWIPS-style radar workspace that runs entirely in the browser. Clicking **
 ## 3C. Hazard Services (warning practice)
 Press **Hazard Services** in the radar's top bar. It is laid out like AWIPS HS-Convective: the **Console** docks under the map, the **Hazard Information Dialog (HID)** opens on the right (the map controls move to the *Map & Display* tab), and the **Product Editor** opens over the map. The light-gray widgets copy CAVE's look. Everything is practice: products are only shown and saved in your browser session, never sent, and ETNs are practice numbers.
 
+**Where the behaviour comes from.** The HID choices, the product wording and the Storm Track Tool's polygon sizes follow the AWIPS Hazard Services baseline source that NSF Unidata publishes (`Unidata/awips2-hazards`, branch `unidata_23.4.3`, merged from NWS build 23.4.2). That source was only read, not run, and its logic was rewritten in the page's JavaScript. The files used:
+- `MetaData_TO_W.py`, `MetaData_SV_W.py` and `CommonMetaData_Convective.py` for the HID;
+- `IBW_InformationDictionary.py` and `IBW_Text.py` for HAZARD/SOURCE/IMPACT and the tags;
+- `CallsToActionAndImpacts.py` and `ShortFuseUtilities.py` for the calls to action and the SVR smart CTA;
+- `IBW_TOR_SVR_SVS_Formatter.py`, `HazardProductParts.py`, `TextProductCommon.py` and `AttributionFirstBulletText_TOR_SVR_SVS.py` for the product layout and the basis sentence;
+- `HazardTypes.py` for durations and end-time rounding;
+- `StormTrackTool.py` and `PointTrack.py` for the polygon.
+
+Your office's local overrides (its own CTAs, durations, wording or area descriptors) aren't included.
+
 **Clock.** In **Live** mode the clock is real time. For a past case, load it under Events or Archive and press **DRT ▶**; the Console clock shows `DRT` and new scans arrive as time passes. Without DRT the clock is stopped at the newest scan.
 
-**Office.** The office comes from the radar's location (NWS API), with its name, time zone and WMO header region. Its counties come from IEM, and the office boundary is drawn dashed on the map. Change it under **Setup**, along with your signature, default durations (TOR 30, SVR 45 min), clipping to the office's counties, and the outline. **Hide real XXX warnings** (on by default) hides the real warnings from your practice office on the map so they don't give the answer away.
+**Office.** The office comes from the radar's location (NWS API), with its name, time zone and WMO header region. Its counties come from IEM, and the office boundary is drawn dashed on the map. Change it under **Setup**, along with your signature, default durations, clipping to the office's counties, and the outline. **Hide real XXX warnings** (on by default) hides the real warnings from your practice office on the map so they don't give the answer away.
 
-**Workflow (as in HS-Convective).**
-1. **Storm Track** (Console) opens the Storm Track Tool dialog: pick **TO.W** or **SV.W** and **One Storm** or **Line of Storms**. A pending hazard appears with its **Drag Me To Storm** dot at the map centre, using the radar's storm motion as a first guess.
+**Workflow.**
+1. **Storm Track** (Console) opens the Storm Track Tool dialog: pick **TO.W** or **SV.W** and **One Storm** or **Line of Storms**. A pending hazard appears with its **Drag Me To Storm** dot at the map centre (a line starts 70 km long), using the radar's storm motion as a first guess.
 2. Drag the dot onto the storm (for a line, drag each end, or the middle square to move the whole line) on the newest frame. Step back 2-4 frames (← key) and drag it onto the storm there: the motion comes from those positions, and the track is anchored at the newest one. Past positions show as circles at each loaded frame, and future positions are marked every 15 minutes in local time.
-3. The first-guess polygon is a WarnGen-style swath from just behind the storm to its position at the end time, widening downstream. It is clipped to the office's counties (raster clip, simplified to at most 20 vertices; slivers under ~4 km² dropped). Edit it by dragging vertices; double-click an edge to add a vertex; right-click a vertex to remove it; Shift-drag to move the whole polygon. **Reset Shape** goes back to the swath. Unedited pending polygons follow the storm as the clock runs.
-4. Fill in the HID: duration; **Source** above **IBW Tags**. For TOR: tornado radar indicated or observed (set by the source), damage threat considerable or catastrophic (Tornado Emergency, with a location), and max hail. For SVR: max wind and hail, tornado possible, and the damage threat (considerable at 70 mph / 1.75", destructive at 80 mph / 2.75", which also requests EAS activation). Also optional report text, a locations-impacted list or pathcast, and calls to action.
+3. The first-guess polygon uses the Storm Track Tool's settings:
+   - Half-width 6 km for TOR and 10 km for SVR at the last observed position, growing 5 km per hour.
+   - 5 km behind the storm (10 km for a line) and 8 km (+1 km/h) beyond its end-time position.
+   - Clipped to the office's counties, at most 20 vertices; slivers under ~4 km² are dropped.
+
+   Edit it by dragging vertices; double-click an edge to add a vertex; right-click a vertex to remove it; Shift-drag to move the whole polygon. **Reset Shape** goes back to the track polygon. Unedited pending polygons follow the storm as the clock runs.
+4. **HID** (as in HS):
+   - **Time Range**: TOR durations 15-60 min (default 30); SVR 15-90 min (default 45). End times round to the nearest 15 minutes.
+   - **Tornado**:
+     - IBW Type: Landspout/Weak Tornado, Base, Considerable, or Tornado Emergency. The emergency needs a location and the (EMER) CTA, and its polygon turns purple.
+     - Source: ten choices, e.g. Doppler radar indicated, squall line with embedded tornadoes, radar confirmed (TDS), spotters, law enforcement, emergency management, media, public, waterspout moving onshore, or a funnel cloud. A tornado emergency only allows confirmed sources.
+     - Max Hail.
+   - **Severe thunderstorm**:
+     - Source: Doppler radar or one of the human reports.
+     - Max Wind (< 50 to > 100 mph) and Max Hail (small to > grapefruit).
+     - IBW Type follows from those: Base, Considerable at 70 mph / 1.75", Destructive at 80 mph / 2.75". Destructive needs a location.
+     - Human sources must tick **observed wind/hail**.
+     - **TORNADO...POSSIBLE** tag.
+   - **Both**: optional report details; Locations Affected as a list of cities (by population), a chronological list, a shortened pathcast (10 min) or a pathcast (5-minute steps, towns within 8 miles of the track).
+   - **Calls to action**:
+     - TOR: (EMER), (C) Large/Violent confirmed, (B) building safety, (B) motorists.
+     - SVR: the **smart CTA** built from the wind/hail magnitudes and whether each was observed, plus (D) tornado-like wind damage.
+     - Special CTAs, offered only when they apply: tornado possible, lightning, wind ahead of the storm, lines can produce tornadoes, supercell hazards, wind-driven hail, torrential rain, lake safety, report to law enforcement.
+   - The HID shows HS's validation messages, and **Preview/Issue** is refused until they are fixed.
 5. **Preview** or **Issue** opens the Product Editor with the product text. It is editable, and framed text `|* *|` must be removed before issuing. **Issue (n)** issues every tab; multi-select rows (Ctrl-click) to issue several at once.
-6. **Follow-ups**: click the warning in the Console or on the map. **Preview Update (CON)** writes a Severe Weather Statement. Polygons can only shrink inside the original warning, and counties that drop out get a CAN segment first. **End This** → choose the ending statement → **CAN**. In the last 5 minutes the status is **ENDING** and **EXP** is the default; within 10 minutes after the end it is **ELAPSING**. **Correct This** re-issues the last product as COR (CCA, ...CORRECTED). Right-click a row or polygon for the Console menu: Preview, Propose, Issue, Delete, End This, Revert This, Correct This, View Products.
+6. **Follow-ups**:
+   - Click the warning in the Console or on the map. **Preview Update (CON)** writes a Severe Weather Statement. Polygons can only shrink inside the original warning, and counties that drop out get a CAN segment first.
+   - **End This** opens HS's Ending Options and Ending Remarks:
+     - Options: weakened; moved out; weakened and moved out; tornado ended with severe still in effect; reissued; SVR upgraded to TOR; or custom framed text.
+     - Remarks: small hail, gusty winds or heavy rain still possible; report to law enforcement; another warning still in effect.
+   - **EXP** is the default within 5 minutes of the end time and up to 10 minutes after it (ENDING, then ELAPSING).
+   - **Correct This** re-issues the last product as COR (CCA, ...CORRECTED).
+   - Right-click a row or polygon for the Console menu: Preview, Propose, Issue, Delete, End This, Revert This, Correct This, View Products.
 
-**Statuses**: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED, as in HS. Console columns: Event ID, Hazard Type, Status, last VTEC action, Start, End, Issue Time, Time Left, IBW tags, county count, and a timeline (30 min back to 90 min ahead, with a now line). Colours: TOR red, SVR yellow; thicker outlines for considerable, magenta (TOR) or orange (SVR) for catastrophic/destructive; pending dashed.
+**Statuses**: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED. Console columns: Event ID, Hazard Type, Status, last VTEC action, Start, End, Issue Time, Time Left, IBW tags, county count, and a timeline (30 min back to 90 min ahead, with a now line). Colours: TOR red, SVR yellow; thicker for considerable; purple for a tornado emergency and orange for destructive SVR; pending dashed.
 
-**Product text** follows the current mixed-case WarnGen/HS templates:
-- WMO header (WFUS/WUUS/WWUS + region digit), UGC line, VTEC, BULLETIN line.
-- The area list with county portions ("Northern Clay County in southeastern Kentucky").
-- The At... sentence with the storm placed "over/near" a town or "N miles DIR of" it.
-- HAZARD/SOURCE/IMPACT, locations impacted or pathcast, PRECAUTIONARY/PREPAREDNESS ACTIONS.
-- LAT...LON, TIME...MOT...LOC and the IBW tag lines.
+**Product text**, as the HS formatter writes it:
+- **NEW** (TOR/SVR):
+  - WMO header (WFUS/WUUS + region digit), UGC, VTEC, and the EAS line. TOR always asks for EAS activation; SVR does at ≥ 80 mph or ≥ 2" hail.
+  - "The National Weather Service in … has issued a"; the area bullet with county portions; "* Until …".
+  - "* At …, [basis] [location], moving [8-point direction] at [speed rounded to 5 mph] mph." The location is "over" a town within 3 mi, "near" within 5 mi, otherwise "N miles DIR of" it, plus ", or …" relative to the nearest city of 10,000+. A line is described "along a line from … to …".
+  - Emergency/PDS/destructive statement, HAZARD/SOURCE/IMPACT, locations, PRECAUTIONARY/PREPAREDNESS ACTIONS, &&.
+  - LAT...LON, TIME...MOT...LOC and the tags. SVR tags include HAIL THREAT…/MAX HAIL SIZE… and WIND THREAT…/MAX WIND GUST….
+- **SVS**: segments with UGC, VTEC, area list and time, then the headline ("...TORNADO WARNING REMAINS IN EFFECT UNTIL … FOR …", "...IS CANCELLED FOR …", "...WILL EXPIRE AT …"). CON repeats the body; CAN/EXP carry the ending synopsis and remarks.
 
-County portions and the "southeastern Kentucky" area names are worked out from geometry, so they can differ slightly from an office's own tables. The town list is GeoNames places (about 17,000 in the US, including many small towns, but not every unincorporated community).
+The "southeastern Kentucky"-style area names and county portions are worked out from geometry, so they can differ slightly from an office's own tables. Towns come from GeoNames (about 17,400 US places, with populations for most).
 
 **Scorecard** (**Score**): for the session window it loads IEM storm reports in the office's area (tornado, hail ≥ 1", wind ≥ 58 mph or damage) and the real warnings the office issued. Your warnings and the real ones are scored the same way:
 - Warning counts and verified warnings: a TOR needs a tornado report, an SVR any severe report, inside the polygon while it was in effect.
@@ -203,7 +245,7 @@ County portions and the "southeastern Kentucky" area names are worked out from g
 
 It also lists each of your warnings with any overlapping real warning and how many minutes earlier or later it came, the real warnings with their tags and full text (IEM archive), and every report. Reports and real polygons can be shown on the map. Reports are often filed late, so live sessions score better after a few hours.
 
-**Not included (yet)**: special marine and extreme wind warnings, special weather statements, watches, partial-county alerting, cross sections.
+**Not included (yet)**: special marine, extreme wind, snow squall and dust storm warnings, special weather statements, Threats-in-Motion, watch auto-inclusion in ending statements, and partial-county alerting.
 
 ## 4. Contour Model
 
@@ -442,6 +484,7 @@ That makes them **hindcasts**: the environment the atmosphere actually had, with
   - **Events**: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.
 - **Dec 14 2026**: **Radar** tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.
 - **Dec 14 2026 (V5.6)**: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.
+- **Dec 14 2026 (V5.7.1)**: Hazard Services rebuilt from the AWIPS HS-Convective baseline source: HID fields and validation, IBW types and sources, smart and special CTAs, ending options/remarks, the formatter's exact wording and tags, Storm Track Tool polygon sizes, 15-minute end times; town populations for city lists and "or … of" references.
 - **Dec 14 2026 (V5.7)**: **Hazard Services** warning practice in the Radar tab (Console, Storm Track Tool, HID, Product Editor, TOR/SVR/SVS NEW-CON-CAN-EXP-COR text, office clipping, scorecard against storm reports and the real warnings) and **DRT** playback of past cases.
 - **Dec 14 2026 (V5.6.1)**: Radar basemaps and town labels switched to keyless Esri tiles after CARTO began watermarking keyless tiles ("API key required"); CARTO styles remain available with an optional key.
 - **Dec 13 2026 (evening)**:

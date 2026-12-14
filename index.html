@@ -580,6 +580,8 @@ body.rd-full > *:not(#radarHost) { }
 .hs-note { color: #333; font-size: 11.5px; line-height: 1.4; margin-top: 4px; }
 .hs-hid-btns { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; position: sticky; bottom: -6px; background: #e4e4e4; padding: 5px 0; border-top: 1px solid #bbb; }
 .hs-st { font-weight: 700; }
+.hs-valid { background: #fff3f3; border: 1px solid #d32f2f; color: #b71c1c; border-radius: 3px; padding: 5px 7px; font-size: 11.5px; line-height: 1.4; margin: 4px 0; }
+.hs-hid textarea { background: #fff; color: #111; border: 1px solid #8a8a8a; font: 12px system-ui; }
 .hs-dlg { background: #e8e8e8; color: #111; border: 1px solid #555; border-radius: 4px; box-shadow: 0 8px 30px rgba(0,0,0,.55); font: 12.5px "DejaVu Sans", "Segoe UI", Arial, sans-serif; }
 .hs-dlg-h { background: linear-gradient(#55708f, #3b546f); color: #fff; padding: 5px 10px; font-weight: 700; border-radius: 3px 3px 0 0; display: flex; align-items: center; gap: 8px; }
 .hs-dlg-b { padding: 9px 11px; }
@@ -615,7 +617,7 @@ body.rd-full > *:not(#radarHost) { }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.7 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.7.1 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -1025,8 +1027,13 @@ body.rd-full > *:not(#radarHost) { }
 <td>Current</td>
 </tr>
 <tr>
-<td>GeoNames populated places (via the <code>cities.json</code> package, CC BY 4.0), US places only → <code>places_us.json</code></td>
+<td>GeoNames populated places (via the <code>cities.json</code> and <code>all-the-cities</code> packages, CC BY 4.0), US places with populations → <code>places_us.json</code></td>
 <td>Hazard Services: "located near…", locations impacted and pathcast towns</td>
+<td>—</td>
+</tr>
+<tr>
+<td>NSF Unidata AWIPS Hazard Services source (<code>github.com/Unidata/awips2-hazards</code>, branch <code>unidata_23.4.3</code>)</td>
+<td>Hazard Services HID choices, product wording, CTAs and Storm Track Tool geometry (read only, rewritten in JavaScript)</td>
 <td>—</td>
 </tr>
 <tr>
@@ -1275,30 +1282,68 @@ body.rd-full > *:not(#radarHost) { }
 </ul>
 <h2>3C. Hazard Services (warning practice)</h2>
 <p>Press <strong>Hazard Services</strong> in the radar's top bar. It is laid out like AWIPS HS-Convective: the <strong>Console</strong> docks under the map, the <strong>Hazard Information Dialog (HID)</strong> opens on the right (the map controls move to the <em>Map &amp; Display</em> tab), and the <strong>Product Editor</strong> opens over the map. The light-gray widgets copy CAVE's look. Everything is practice: products are only shown and saved in your browser session, never sent, and ETNs are practice numbers.</p>
+<p><strong>Where the behaviour comes from.</strong> The HID choices, the product wording and the Storm Track Tool's polygon sizes follow the AWIPS Hazard Services baseline source that NSF Unidata publishes (<code>Unidata/awips2-hazards</code>, branch <code>unidata_23.4.3</code>, merged from NWS build 23.4.2). That source was only read, not run, and its logic was rewritten in the page's JavaScript. The files used:
+- <code>MetaData_TO_W.py</code>, <code>MetaData_SV_W.py</code> and <code>CommonMetaData_Convective.py</code> for the HID;
+- <code>IBW_InformationDictionary.py</code> and <code>IBW_Text.py</code> for HAZARD/SOURCE/IMPACT and the tags;
+- <code>CallsToActionAndImpacts.py</code> and <code>ShortFuseUtilities.py</code> for the calls to action and the SVR smart CTA;
+- <code>IBW_TOR_SVR_SVS_Formatter.py</code>, <code>HazardProductParts.py</code>, <code>TextProductCommon.py</code> and <code>AttributionFirstBulletText_TOR_SVR_SVS.py</code> for the product layout and the basis sentence;
+- <code>HazardTypes.py</code> for durations and end-time rounding;
+- <code>StormTrackTool.py</code> and <code>PointTrack.py</code> for the polygon.</p>
+<p>Your office's local overrides (its own CTAs, durations, wording or area descriptors) aren't included.</p>
 <p><strong>Clock.</strong> In <strong>Live</strong> mode the clock is real time. For a past case, load it under Events or Archive and press <strong>DRT ▶</strong>; the Console clock shows <code>DRT</code> and new scans arrive as time passes. Without DRT the clock is stopped at the newest scan.</p>
-<p><strong>Office.</strong> The office comes from the radar's location (NWS API), with its name, time zone and WMO header region. Its counties come from IEM, and the office boundary is drawn dashed on the map. Change it under <strong>Setup</strong>, along with your signature, default durations (TOR 30, SVR 45 min), clipping to the office's counties, and the outline. <strong>Hide real XXX warnings</strong> (on by default) hides the real warnings from your practice office on the map so they don't give the answer away.</p>
-<p><strong>Workflow (as in HS-Convective).</strong>
-1. <strong>Storm Track</strong> (Console) opens the Storm Track Tool dialog: pick <strong>TO.W</strong> or <strong>SV.W</strong> and <strong>One Storm</strong> or <strong>Line of Storms</strong>. A pending hazard appears with its <strong>Drag Me To Storm</strong> dot at the map centre, using the radar's storm motion as a first guess.
+<p><strong>Office.</strong> The office comes from the radar's location (NWS API), with its name, time zone and WMO header region. Its counties come from IEM, and the office boundary is drawn dashed on the map. Change it under <strong>Setup</strong>, along with your signature, default durations, clipping to the office's counties, and the outline. <strong>Hide real XXX warnings</strong> (on by default) hides the real warnings from your practice office on the map so they don't give the answer away.</p>
+<p><strong>Workflow.</strong>
+1. <strong>Storm Track</strong> (Console) opens the Storm Track Tool dialog: pick <strong>TO.W</strong> or <strong>SV.W</strong> and <strong>One Storm</strong> or <strong>Line of Storms</strong>. A pending hazard appears with its <strong>Drag Me To Storm</strong> dot at the map centre (a line starts 70 km long), using the radar's storm motion as a first guess.
 2. Drag the dot onto the storm (for a line, drag each end, or the middle square to move the whole line) on the newest frame. Step back 2-4 frames (← key) and drag it onto the storm there: the motion comes from those positions, and the track is anchored at the newest one. Past positions show as circles at each loaded frame, and future positions are marked every 15 minutes in local time.
-3. The first-guess polygon is a WarnGen-style swath from just behind the storm to its position at the end time, widening downstream. It is clipped to the office's counties (raster clip, simplified to at most 20 vertices; slivers under ~4 km² dropped). Edit it by dragging vertices; double-click an edge to add a vertex; right-click a vertex to remove it; Shift-drag to move the whole polygon. <strong>Reset Shape</strong> goes back to the swath. Unedited pending polygons follow the storm as the clock runs.
-4. Fill in the HID: duration; <strong>Source</strong> above <strong>IBW Tags</strong>. For TOR: tornado radar indicated or observed (set by the source), damage threat considerable or catastrophic (Tornado Emergency, with a location), and max hail. For SVR: max wind and hail, tornado possible, and the damage threat (considerable at 70 mph / 1.75", destructive at 80 mph / 2.75", which also requests EAS activation). Also optional report text, a locations-impacted list or pathcast, and calls to action.
+3. The first-guess polygon uses the Storm Track Tool's settings:
+   - Half-width 6 km for TOR and 10 km for SVR at the last observed position, growing 5 km per hour.
+   - 5 km behind the storm (10 km for a line) and 8 km (+1 km/h) beyond its end-time position.
+   - Clipped to the office's counties, at most 20 vertices; slivers under ~4 km² are dropped.</p>
+<p>Edit it by dragging vertices; double-click an edge to add a vertex; right-click a vertex to remove it; Shift-drag to move the whole polygon. <strong>Reset Shape</strong> goes back to the track polygon. Unedited pending polygons follow the storm as the clock runs.
+4. <strong>HID</strong> (as in HS):
+   - <strong>Time Range</strong>: TOR durations 15-60 min (default 30); SVR 15-90 min (default 45). End times round to the nearest 15 minutes.
+   - <strong>Tornado</strong>:
+     - IBW Type: Landspout/Weak Tornado, Base, Considerable, or Tornado Emergency. The emergency needs a location and the (EMER) CTA, and its polygon turns purple.
+     - Source: ten choices, e.g. Doppler radar indicated, squall line with embedded tornadoes, radar confirmed (TDS), spotters, law enforcement, emergency management, media, public, waterspout moving onshore, or a funnel cloud. A tornado emergency only allows confirmed sources.
+     - Max Hail.
+   - <strong>Severe thunderstorm</strong>:
+     - Source: Doppler radar or one of the human reports.
+     - Max Wind (&lt; 50 to &gt; 100 mph) and Max Hail (small to &gt; grapefruit).
+     - IBW Type follows from those: Base, Considerable at 70 mph / 1.75", Destructive at 80 mph / 2.75". Destructive needs a location.
+     - Human sources must tick <strong>observed wind/hail</strong>.
+     - <strong>TORNADO...POSSIBLE</strong> tag.
+   - <strong>Both</strong>: optional report details; Locations Affected as a list of cities (by population), a chronological list, a shortened pathcast (10 min) or a pathcast (5-minute steps, towns within 8 miles of the track).
+   - <strong>Calls to action</strong>:
+     - TOR: (EMER), (C) Large/Violent confirmed, (B) building safety, (B) motorists.
+     - SVR: the <strong>smart CTA</strong> built from the wind/hail magnitudes and whether each was observed, plus (D) tornado-like wind damage.
+     - Special CTAs, offered only when they apply: tornado possible, lightning, wind ahead of the storm, lines can produce tornadoes, supercell hazards, wind-driven hail, torrential rain, lake safety, report to law enforcement.
+   - The HID shows HS's validation messages, and <strong>Preview/Issue</strong> is refused until they are fixed.
 5. <strong>Preview</strong> or <strong>Issue</strong> opens the Product Editor with the product text. It is editable, and framed text <code>|* *|</code> must be removed before issuing. <strong>Issue (n)</strong> issues every tab; multi-select rows (Ctrl-click) to issue several at once.
-6. <strong>Follow-ups</strong>: click the warning in the Console or on the map. <strong>Preview Update (CON)</strong> writes a Severe Weather Statement. Polygons can only shrink inside the original warning, and counties that drop out get a CAN segment first. <strong>End This</strong> → choose the ending statement → <strong>CAN</strong>. In the last 5 minutes the status is <strong>ENDING</strong> and <strong>EXP</strong> is the default; within 10 minutes after the end it is <strong>ELAPSING</strong>. <strong>Correct This</strong> re-issues the last product as COR (CCA, ...CORRECTED). Right-click a row or polygon for the Console menu: Preview, Propose, Issue, Delete, End This, Revert This, Correct This, View Products.</p>
-<p><strong>Statuses</strong>: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED, as in HS. Console columns: Event ID, Hazard Type, Status, last VTEC action, Start, End, Issue Time, Time Left, IBW tags, county count, and a timeline (30 min back to 90 min ahead, with a now line). Colours: TOR red, SVR yellow; thicker outlines for considerable, magenta (TOR) or orange (SVR) for catastrophic/destructive; pending dashed.</p>
-<p><strong>Product text</strong> follows the current mixed-case WarnGen/HS templates:
-- WMO header (WFUS/WUUS/WWUS + region digit), UGC line, VTEC, BULLETIN line.
-- The area list with county portions ("Northern Clay County in southeastern Kentucky").
-- The At... sentence with the storm placed "over/near" a town or "N miles DIR of" it.
-- HAZARD/SOURCE/IMPACT, locations impacted or pathcast, PRECAUTIONARY/PREPAREDNESS ACTIONS.
-- LAT...LON, TIME...MOT...LOC and the IBW tag lines.</p>
-<p>County portions and the "southeastern Kentucky" area names are worked out from geometry, so they can differ slightly from an office's own tables. The town list is GeoNames places (about 17,000 in the US, including many small towns, but not every unincorporated community).</p>
+6. <strong>Follow-ups</strong>:
+   - Click the warning in the Console or on the map. <strong>Preview Update (CON)</strong> writes a Severe Weather Statement. Polygons can only shrink inside the original warning, and counties that drop out get a CAN segment first.
+   - <strong>End This</strong> opens HS's Ending Options and Ending Remarks:
+     - Options: weakened; moved out; weakened and moved out; tornado ended with severe still in effect; reissued; SVR upgraded to TOR; or custom framed text.
+     - Remarks: small hail, gusty winds or heavy rain still possible; report to law enforcement; another warning still in effect.
+   - <strong>EXP</strong> is the default within 5 minutes of the end time and up to 10 minutes after it (ENDING, then ELAPSING).
+   - <strong>Correct This</strong> re-issues the last product as COR (CCA, ...CORRECTED).
+   - Right-click a row or polygon for the Console menu: Preview, Propose, Issue, Delete, End This, Revert This, Correct This, View Products.</p>
+<p><strong>Statuses</strong>: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED. Console columns: Event ID, Hazard Type, Status, last VTEC action, Start, End, Issue Time, Time Left, IBW tags, county count, and a timeline (30 min back to 90 min ahead, with a now line). Colours: TOR red, SVR yellow; thicker for considerable; purple for a tornado emergency and orange for destructive SVR; pending dashed.</p>
+<p><strong>Product text</strong>, as the HS formatter writes it:
+- <strong>NEW</strong> (TOR/SVR):
+  - WMO header (WFUS/WUUS + region digit), UGC, VTEC, and the EAS line. TOR always asks for EAS activation; SVR does at ≥ 80 mph or ≥ 2" hail.
+  - "The National Weather Service in … has issued a"; the area bullet with county portions; "<em> Until …".
+  - "</em> At …, [basis] [location], moving [8-point direction] at [speed rounded to 5 mph] mph." The location is "over" a town within 3 mi, "near" within 5 mi, otherwise "N miles DIR of" it, plus ", or …" relative to the nearest city of 10,000+. A line is described "along a line from … to …".
+  - Emergency/PDS/destructive statement, HAZARD/SOURCE/IMPACT, locations, PRECAUTIONARY/PREPAREDNESS ACTIONS, &amp;&amp;.
+  - LAT...LON, TIME...MOT...LOC and the tags. SVR tags include HAIL THREAT…/MAX HAIL SIZE… and WIND THREAT…/MAX WIND GUST….
+- <strong>SVS</strong>: segments with UGC, VTEC, area list and time, then the headline ("...TORNADO WARNING REMAINS IN EFFECT UNTIL … FOR …", "...IS CANCELLED FOR …", "...WILL EXPIRE AT …"). CON repeats the body; CAN/EXP carry the ending synopsis and remarks.</p>
+<p>The "southeastern Kentucky"-style area names and county portions are worked out from geometry, so they can differ slightly from an office's own tables. Towns come from GeoNames (about 17,400 US places, with populations for most).</p>
 <p><strong>Scorecard</strong> (<strong>Score</strong>): for the session window it loads IEM storm reports in the office's area (tornado, hail ≥ 1", wind ≥ 58 mph or damage) and the real warnings the office issued. Your warnings and the real ones are scored the same way:
 - Warning counts and verified warnings: a TOR needs a tornado report, an SVR any severe report, inside the polygon while it was in effect.
 - Probability of detection: reports inside a warning; tornado reports must be inside a TOR.
 - False alarm ratio, CSI and mean lead time.
 - Warned area.</p>
 <p>It also lists each of your warnings with any overlapping real warning and how many minutes earlier or later it came, the real warnings with their tags and full text (IEM archive), and every report. Reports and real polygons can be shown on the map. Reports are often filed late, so live sessions score better after a few hours.</p>
-<p><strong>Not included (yet)</strong>: special marine and extreme wind warnings, special weather statements, watches, partial-county alerting, cross sections.</p>
+<p><strong>Not included (yet)</strong>: special marine, extreme wind, snow squall and dust storm warnings, special weather statements, Threats-in-Motion, watch auto-inclusion in ending statements, and partial-county alerting.</p>
 <h2>4. Contour Model</h2>
 <h3>4.1 Pipeline (GitHub Actions)</h3>
 <p><strong>Hourly at about :50</strong> (<code>contour-model.yml</code>; each run starts the next one, because GitHub's own schedule fires unreliably): the RAP, HRRR and RRFS run side by side, each in its own job. <strong>About every 2 hours</strong> (<code>contour-6h.yml</code>, chained the same way): if a new ECMWF or REFS cycle (00/06/12/18Z) is out, it is run. Every model run is kept for 2 days as a GitHub Actions artifact (<code>contour-&lt;model&gt;-&lt;cycle&gt;</code>). The hourly site job then publishes the newest run of each model plus the 23 RAP runs before the newest one (<code>collect_runs.py</code>), so no model output is committed to the repository.</p>
@@ -1721,6 +1766,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 <li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
 <li><strong>Dec 14 2026 (V5.6)</strong>: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.</li>
+<li><strong>Dec 14 2026 (V5.7.1)</strong>: Hazard Services rebuilt from the AWIPS HS-Convective baseline source: HID fields and validation, IBW types and sources, smart and special CTAs, ending options/remarks, the formatter's exact wording and tags, Storm Track Tool polygon sizes, 15-minute end times; town populations for city lists and "or … of" references.</li>
 <li><strong>Dec 14 2026 (V5.7)</strong>: <strong>Hazard Services</strong> warning practice in the Radar tab (Console, Storm Track Tool, HID, Product Editor, TOR/SVR/SVS NEW-CON-CAN-EXP-COR text, office clipping, scorecard against storm reports and the real warnings) and <strong>DRT</strong> playback of past cases.</li>
 <li><strong>Dec 14 2026 (V5.6.1)</strong>: Radar basemaps and town labels switched to keyless Esri tiles after CARTO began watermarking keyless tiles ("API key required"); CARTO styles remain available with an optional key.</li>
 <li><strong>Dec 13 2026 (evening)</strong>:</li>
@@ -9150,22 +9196,25 @@ const HSCORE = (() => {
     const towardOf = (m) => ((m.dir + 180) % 360);
     function advect(pt, m, dtMs) { if (!m || !m.spd) return [pt[0], pt[1]]; return move(pt[0], pt[1], towardOf(m), m.spd * KM_NM * dtMs / 3600e3); }
 
-    // ------------------------------------------------------------------ first-guess warning polygon (WarnGen/HS style swath)
-    // One storm: trapezoid from a little behind the storm to its position at the end time, widening downstream.
-    // Line of storms: the line swept from behind to its end position, with the ends widened.
-    function swath(track, m, durMin, kind) {
-        const tor = kind === "TO", back = tor ? 4 : 6, w0 = tor ? 5 : 9, grow = 0.3;
-        const len = m && m.spd ? m.spd * KM_NM * durMin / 60 : 5, toward = m && m.spd ? towardOf(m) : 90, w1 = w0 + grow * len;
+    // ------------------------------------------------------------------ first-guess warning polygon (Storm Track Tool settings)
+    // PointTrack.polygonDef: half-width at the start = LR + growth × (start − last observed), at the end = LR + growth × (end − last
+    // observed); the polygon reaches `back` km behind the start position and `fwd` km (+1 km/h) beyond the end position.
+    // TOR LR 6 km, SVR 10 km, growth 5 km/h, fwd 8 km, back 5 km (10 km for a line of storms); a line starts 70 km long.
+    function swath(track, m, durMin, kind, obsLagMin) {
+        const LR = kind === "TO" ? 6 : 10, grow = 5, lag = Math.max(0, (obsLagMin || 0) / 60), hrs = durMin / 60;
+        const w0 = LR + grow * lag, w1 = LR + grow * (lag + hrs), fwd = 8 + 1 * (lag + hrs);
+        const len = m && m.spd ? m.spd * KM_NM * hrs : 0, toward = m && m.spd ? towardOf(m) : 45;
         if (track.line && track.line.length >= 2) {
-            const A = track.line[0], B = track.line[track.line.length - 1], along = bearing(A, B);
+            const back = 10, A = track.line[0], B = track.line[track.line.length - 1], along = bearing(A, B);
             const ext = (p, sgn, w) => move(p[0], p[1], along + (sgn > 0 ? 0 : 180), w);
-            const aB = move(...ext(A, -1, w0 * 0.6), toward + 180, back), bB = move(...ext(B, 1, w0 * 0.6), toward + 180, back);
-            const aF = move(...ext(A, -1, w1 * 0.6), toward, len + 3), bF = move(...ext(B, 1, w1 * 0.6), toward, len + 3);
+            const aB = move(...ext(A, -1, w0), toward + 180, back), bB = move(...ext(B, 1, w0), toward + 180, back);
+            const aF = move(...ext(A, -1, w1), toward, len + fwd), bF = move(...ext(B, 1, w1), toward, len + fwd);
             return [aB, bB, bF, aF];
         }
-        const p = track.point, end = move(p[0], p[1], toward, len), st = move(p[0], p[1], toward + 180, back);
+        const back = 5, p = track.point, end = move(p[0], p[1], toward, len + fwd), st = move(p[0], p[1], toward + 180, back);
         return [move(...st, toward - 90, w0), move(...st, toward + 90, w0), move(...end, toward + 90, w1), move(...end, toward - 90, w1)];
     }
+    const LINE_KM = 70;
 
     // ------------------------------------------------------------------ polygon helpers
     function inRing(r, x, y) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
@@ -9298,43 +9347,6 @@ const HSCORE = (() => {
         return "central";
     }
 
-    // ------------------------------------------------------------------ places
-    function nearest(lat, lon, places, maxKm) {
-        let best = null, bd = maxKm || 80;
-        for (const p of places) { if (Math.abs(p[2] - lat) > 1 || Math.abs(p[3] - lon) > 1.3) continue; const d = distKm([lat, lon], [p[2], p[3]]); if (d < bd) { bd = d; best = p; } }
-        return best ? { p: best, km: bd } : null;
-    }
-    function locPhrase(lat, lon, places) {                             // "over Inez" / "near Inez" / "7 miles southwest of Paintsville"
-        const n = nearest(lat, lon, places, 60); if (!n) return "in a sparsely populated area";
-        const mi = n.km / 1.609;
-        if (mi < 1.5) return `over ${n.p[0]}`;
-        if (mi < 3.5) return `near ${n.p[0]}`;
-        // prefer a reasonably close bigger-name reference: nearest is fine without populations
-        return `${Math.round(mi)} miles ${dir16(bearing([n.p[2], n.p[3]], [lat, lon]))} of ${n.p[0]}`;
-    }
-    // places inside the warning, ordered by when the storm (or line) reaches them
-    function impacted(poly, places, track, m, t0) {
-        if (!poly || poly.length < 3) return [];
-        const P = proj(...centroid(poly)), q = poly.map(p => P.fwd(p[0], p[1]));
-        let s = 90, w = 180, n = -90, e = -180; for (const p of poly) { s = Math.min(s, p[0]); n = Math.max(n, p[0]); w = Math.min(w, p[1]); e = Math.max(e, p[1]); }
-        const out = [];
-        const toward = m && m.spd ? towardOf(m) * D2R : 0, sp = m && m.spd ? m.spd * KM_NM / 60 : 0;   // km per minute
-        const ref = track.line && track.line.length ? track.line : [track.point];
-        for (const p of places) {
-            if (p[2] < s || p[2] > n || p[3] < w || p[3] > e) continue;
-            const [x, y] = P.fwd(p[2], p[3]); if (!inRing(q, x, y)) continue;
-            let mins = 0;
-            if (sp > 0) {
-                let bestAlong = Infinity;
-                for (const r of ref) { const [rx, ry] = P.fwd(r[0], r[1]), along = (x - rx) * Math.sin(toward) + (y - ry) * Math.cos(toward); bestAlong = Math.min(bestAlong, Math.abs(along) < 1 ? 0 : along); }
-                mins = Math.max(0, bestAlong / sp);
-            }
-            out.push({ name: p[0], st: p[1], lat: p[2], lon: p[3], t: t0 + mins * 60e3 });
-        }
-        out.sort((a, b) => a.t - b.t || a.name.localeCompare(b.name));
-        const seen = new Set(); return out.filter(o => !seen.has(o.name) && seen.add(o.name));
-    }
-
     // ------------------------------------------------------------------ time formatting
     function parts(t, tz) {
         const f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit", hour12: true, weekday: "short", month: "short", day: "numeric", year: "numeric", timeZoneName: "short" });
@@ -9348,6 +9360,233 @@ const HSCORE = (() => {
     const vtecT = (t) => { const d = new Date(t); return String(d.getUTCFullYear()).slice(2) + z2(d.getUTCMonth() + 1) + z2(d.getUTCDate()) + "T" + z2(d.getUTCHours()) + z2(d.getUTCMinutes()) + "Z"; };
     const hhmmZ = (t) => { const d = new Date(t); return z2(d.getUTCHours()) + z2(d.getUTCMinutes()) + "Z"; };
 
+    // =================================================================================================
+    // HS-Convective tables (from the AWIPS Hazard Services baseline: MetaData_TO_W/SV_W, CommonMetaData_Convective,
+    // IBW_InformationDictionary, CallsToActionAndImpacts, ShortFuseUtilities)
+    // =================================================================================================
+    const PEOPLE = "People and animals outdoors will be injured. Expect damage to roofs, siding, windows, and vehicles.";
+    const PEOPLE_C = "People and animals outdoors will be injured. Expect hail damage to roofs, siding, windows, and vehicles.";
+    const SEVERE = "People and animals outdoors will be severely injured. Expect shattered windows, extensive damage to roofs, siding, and vehicles.";
+    // id, HID label, magnitude (in), tag, HAZARD text, IMPACT text, IMPACT text when combined with wind
+    const HAILOPT = [
+        ["noHail", "No hail", 0, "0.00 IN", "", "", ""],
+        ["hailSmall", 'Small (< 1.0")', 0.99, "<1.00 IN", "small hail", "", ""],
+        ["hailQuarterSize", 'Quarter (1")', 1.00, "1.00 IN", "quarter size hail", "Damage to vehicles is expected.", "Hail damage to vehicles is expected."],
+        ["hailHalfDollarSize", 'Half dollar (1 1/4")', 1.25, "1.25 IN", "half dollar size hail", "Damage to vehicles is expected.", "Hail damage to vehicles is expected."],
+        ["hailPingPongSize", 'Ping pong (1 1/2")', 1.50, "1.50 IN", "ping pong ball size hail", PEOPLE, PEOPLE_C],
+        ["hailGolfBallSize", 'Golf ball (1 3/4")', 1.75, "1.75 IN", "golf ball size hail", PEOPLE, PEOPLE_C],
+        ["hailTwoInchSize", 'Two inch (2")', 2.00, "2.00 IN", "two inch hail", PEOPLE, PEOPLE_C],
+        ["hailTennisBallSize", 'Tennis ball (2 1/2")', 2.50, "2.50 IN", "tennis ball size hail", PEOPLE, PEOPLE_C],
+        ["hailBaseballSize", 'Baseball (2 3/4")', 2.75, "2.75 IN", "baseball size hail", SEVERE, ""],
+        ["hailThreeInchSize", 'Three inch (3")', 3.00, "3.00 IN", "three inch hail", SEVERE, ""],
+        ["hailSoftballSize", 'Softball (4")', 4.00, "4.00 IN", "softball size hail", SEVERE, ""],
+        ["hailGrapefruitSize", 'Grapefruit (4 1/2")', 4.50, "4.50 IN", "grapefruit size hail", SEVERE, ""],
+        ["hailGtGrapefruitSize", 'Above Grapefruit (> 4 1/2")', 4.51, ">4.50 IN", "greater than grapefruit size hail", SEVERE, ""],
+    ].map(([id, label, mag, tag, hz, imp, combo]) => ({ id, label, mag, tag, hz, imp, combo }));
+    const LIFE = "You are in a life-threatening situation. Flying debris may be deadly to those caught without shelter. Mobile homes will be destroyed. Expect considerable damage to homes and businesses. Expect extensive tree damage and power outages.";
+    const WINDOPT = [
+        ["windLt50mph", "< 50 mph", 49, "<50 MPH", "", "", ""],
+        ["wind60mph", "60 mph", 60, "60 MPH", "60 mph wind gusts", "Expect damage to roofs, siding, and trees.", "Expect wind damage to roofs, siding, and trees."],
+        ["wind70mph", "70 mph", 70, "70 MPH", "70 mph wind gusts", "Expect considerable tree damage. Damage is likely to mobile homes, roofs, and outbuildings.", "Expect considerable tree damage. Wind damage is also likely to mobile homes, roofs, and outbuildings."],
+        ["wind80mph", "80 mph", 80, "80 MPH", "80 mph wind gusts", "Flying debris will be dangerous to those caught without shelter. Mobile homes will be heavily damaged. Expect considerable damage to roofs, windows, and vehicles. Extensive tree damage and power outages are likely.", ""],
+        ["wind90mph", "90 mph", 90, "90 MPH", "90 mph wind gusts", "You are in a life-threatening situation. Flying debris may be deadly to those caught without shelter. Mobile homes will be heavily damaged or destroyed. Homes and businesses will have substantial roof and window damage. Expect extensive tree damage and power outages.", ""],
+        ["wind100mph", "100 mph", 100, "100 MPH", "100 mph wind gusts", LIFE, ""],
+        ["windGt100mph", "> 100 mph", 101, ">100 MPH", "greater than 100 mph wind gusts", LIFE, ""],
+    ].map(([id, label, mag, tag, hz, imp, combo]) => ({ id, label, mag, tag, hz, imp, combo }));
+    const hailOf = (id) => HAILOPT.find(o => o.id === id) || HAILOPT[0];
+    const windOf = (id) => WINDOPT.find(o => o.id === id) || WINDOPT[0];
+    // Tornado IBW types (HID "IBW Type"), with the IMPACT text for each
+    const TOR_IBW = [
+        { id: "tornadoLandspout", label: "Landspout/Weak Tornado", imp: "Expect damage to mobile homes, roofs, and vehicles." },
+        { id: "tornadoBase", label: "Base", imp: "Flying debris will be dangerous to those caught without shelter. Mobile homes will be damaged or destroyed. Damage to roofs, windows and vehicles will occur. Tree damage is likely." },
+        { id: "tornadoConsiderable", label: "Considerable", imp: "You are in a life-threatening situation. Flying debris may be deadly to those caught without shelter. Mobile homes will be destroyed. Considerable damage to homes, businesses, and vehicles is likely and complete destruction is possible." },
+        { id: "tornadoCatastrophic", label: "Tornado Emergency! With approved usage through shift supervisor. **REQUIRED**", imp: "You are in a life-threatening situation. Flying debris may be deadly to those caught without shelter. Mobile homes will be destroyed. Considerable damage to homes, businesses, and vehicles is likely and complete destruction is possible." },
+    ];
+    const SVR_IBW = [{ id: "svrBase", label: 'Base (60mph, 1.00")' }, { id: "svrConsiderable", label: 'Considerable (70mph, 1.75")' }, { id: "svrDestructive", label: 'Destructive (80mph, 2.75")' }];
+    // id, HID label, SOURCE... text
+    const TOR_SOURCES = [
+        ["torDopplerIndicated", "Doppler radar indicated", "Radar indicated rotation"],
+        ["torDopplerSquall", "Squall line w/embedded tornadoes", "Radar indicated rotation"],
+        ["torConfirmedDoppler", "Radar confirmed tornado (TDS sig; OBSERVED Tag)", "Radar confirmed tornado"],
+        ["torSpotter", "Trained weather spotters reported a tornado", "Weather spotters confirmed tornado"],
+        ["torLawEnforcement", "Law enforcement reported a tornado", "Law enforcement confirmed tornado"],
+        ["torEmergencyManagement", "Emergency management reported a tornado", "Emergency management confirmed tornado"],
+        ["torBroadcastMedia", "Broadcast media reported a tornado", "Broadcast media confirmed tornado"],
+        ["torPublic", "Public reported a tornado", "Public confirmed tornado"],
+        ["torWaterspoutMovingOnshore", "Waterspout moving onshore", "Weather spotters confirmed waterspout moving onshore"],
+        ["torSpotterFunnelCloud", "Spotters reported a funnel cloud", "Weather spotters reported funnel cloud"],
+    ];
+    const TOR_CAT_SOURCES = ["torConfirmedDoppler", "torSpotter", "torLawEnforcement", "torEmergencyManagement", "torBroadcastMedia", "torPublic", "torWaterspoutMovingOnshore"];
+    const TOR_RADAR_TAG = ["torDopplerIndicated", "torDopplerSquall", "torSpotterFunnelCloud"];
+    const SVR_SOURCES = [
+        ["dopplerSource", "Doppler radar indicated", "Radar indicated"],
+        ["trainedSpottersSource", "Trained spotters reported", "Trained spotters reported"],
+        ["localLawEnforcementSource", "Local law enforcement reported", "Law enforcement reported"],
+        ["emergencyManagementSource", "Emergency management reported", "Emergency management reported"],
+        ["broadcastMediaSource", "Broadcast media reported", "Broadcast media reported"],
+        ["publicSource", "Public reported", "Public reported"],
+    ];
+    const svrIbwOfWind = (w) => w.mag >= 80 ? 2 : w.mag >= 70 ? 1 : 0;
+    const svrIbwOfHail = (g) => g.mag >= 2.75 ? 2 : g.mag >= 1.75 ? 1 : 0;
+    function svrIbw(d) { return SVR_IBW[Math.max(svrIbwOfWind(windOf(d.wind)), svrIbwOfHail(hailOf(d.hail)))].id; }
+    function svrTier(d) { const id = typeof d === "string" ? d : svrIbw(d); return id === "svrDestructive" ? "DESTRUCTIVE" : id === "svrConsiderable" ? "CONSIDERABLE" : ""; }
+    const isHumanSvr = (src) => src && src !== "dopplerSource";
+    const isLine = (h) => !!(h.track && h.track.line && h.track.line.length >= 2);
+
+    // Calls to action. Main list and "special" list per hazard type. `when` decides whether the choice is offered.
+    const T = (line, pt, ln) => line ? ln : pt;
+    const CTA = {
+        TO: {
+            main: [
+                { id: "ibwTorEmergencyCTA", label: "(EMER) TORNADO EMERGENCY", text: "TAKE COVER NOW! An extremely dangerous and potentially deadly tornado has been confirmed. Move to an interior room on the lowest floor of a well-built building. If in a mobile home, vehicle, or outdoors, move to the closest structure and protect yourself from flying debris.", when: (h) => h.details.ibw === "tornadoCatastrophic" },
+                { id: "ibwLargeTorCTA", label: "(C) Large/Violent tornado confirmed", text: "A large and extremely dangerous tornado has been confirmed. Move to an interior room on the lowest floor of a well-built building. If in a mobile home, vehicle, or outdoors, move to the closest structure and protect yourself from flying debris.", when: (h) => h.details.ibw === "tornadoConsiderable" && !["torDopplerIndicated", "torDopplerSquall", "torSpotterFunnelCloud"].includes(h.details.source) },
+                { id: "ibwDefaultBuildingCTA", label: "(B) Default building safety rules - includes mobile homes", text: "Move to an interior room on the lowest floor of a well-built building away from windows. If you are outdoors, in a mobile home, or in a vehicle, move to the closest substantial shelter and protect yourself from flying debris." },
+                { id: "ibwMotoristsCTA", label: "(B) Safety rules for motorists", text: "Highway overpasses are not safe shelters. If you cannot safely drive away from the tornado, as a last resort, abandon your vehicle and lie down in a low lying area and protect yourself from flying debris." },
+            ],
+            special: [
+                { id: "ibwRainWrappedCTA", label: "Rain wrapped tornado", text: "Heavy rainfall is hiding this tornado. Do not wait to see or hear the tornado. Take cover now!" },
+                { id: "ibwNighttimeTorCTA", label: "Tornadoes at night are difficult to see and confirm", text: "Tornadoes are difficult to observe at night. Take cover now!" },
+                { id: "ibwHistoryOfTornadoes", label: "History of producing tornadoes", text: "This storm has a history of producing tornadoes." },
+                { id: "ibwFlashFloodingOccurring", label: "Flash flooding is also occurring", text: "Life-threatening flash flooding is also occurring or imminent in this area. Avoid flood prone areas when seeking shelter." },
+                { id: "ibwTorrentialRainfallCTA_All", label: "Torrential rainfall is also occurring; vehicle safety", text: "Torrential rainfall is also occurring with $[thisTheseStorms] and may lead to flash flooding. Do not drive your vehicle through flooded roadways." },
+                { id: "ibwLawEnforcementCTA", label: "Report severe weather to law enforcement", text: "Report severe weather to your nearest law enforcement agency or the National Weather Service office in $[officeLoc]." },
+            ],
+        },
+        SV: {
+            main: [
+                { id: "severeSmartCTA", label: null, text: null },
+                { id: "ibwWindDamageLikeTornadoCTA", label: "(D) Winds expected to produce damage similar to a tornado", text: "This is a dangerous situation with winds expected to produce damage similar to a tornado. Move to an interior room on the lowest floor of a well-built structure. Mobile homes and high profile vehicles are at an enhanced risk for damage.", when: (h) => windOf(h.details.wind).mag >= 80 },
+            ],
+            special: [
+                { id: "ibwTornadoPossibleCTA", label: "Tornadoes can develop quickly (TORNADO...POSSIBLE tag)", text: "Tornadoes can develop quickly from severe thunderstorms. Seek shelter immediately in an interior room on the lowest floor of a well-built structure.", when: (h) => !!h.details.torPossible },
+                { id: "ibwLightningCTA", label: "Continuous cloud-to-ground lightning; lightning safety", text: "Continuous cloud to ground lightning is occurring with $[thisTheseStorms]. Lightning is one of nature's leading killers. Remember, if you can hear thunder, you are close enough to be struck by lightning." },
+                { id: "ibwWindDamageAheadOfStormCTA_All", label: "Wind damage possible ahead of storm(s)", text: "Wind damage with $[thisTheseStorms] will occur before any rain or lightning. Do not wait for the sound of thunder before taking cover. Seek shelter immediately inside a sturdy structure and stay away from windows.", when: (h) => windOf(h.details.wind).mag >= 60 },
+                { id: "ibwLinesCanProduceTornadoesCTA", label: "Thunderstorm lines can produce tornadoes", text: "Intense thunderstorm lines can produce brief tornadoes and widespread significant wind damage. Although a tornado is not immediately likely, it is best to move to an interior room on the lowest floor of a building. These storms may cause serious injury and significant property damage.", when: (h) => isLine(h) },
+                { id: "ibwSupercellHazardsCTA", label: "Supercell hazards; wind/hail/tornadoes", text: "$[thisTheseStormsIsAre] capable of producing all types of severe weather including extremely large hail, destructive straight line winds, and tornadoes. Move quickly to a safe shelter such as an interior room, a bathroom, closet or basement.", when: (h) => svrIbw(h.details) !== "svrBase" },
+                { id: "ibwWindDrivenHailPossible_All", label: "Wind driven hail possible", text: "$[thisTheseDangerousStormsIsAre] capable of producing large hail driven by severe winds! Seek shelter now inside a sturdy structure and stay away from windows! If you are caught outdoors, cover your head and neck.", when: (h) => hailOf(h.details.hail).mag >= 1.75 },
+                { id: "ibwWindDrivenHailObserved_All", label: "Wind driven hail observed", text: "$[thisTheseDangerousStormsIsAre] producing large hail driven by severe winds! Seek shelter now inside a sturdy structure and stay away from windows! If you are caught outdoors, cover your head and neck.", when: (h) => hailOf(h.details.hail).mag >= 1.75 && isHumanSvr(h.details.source) && (h.details.observed || []).includes("observedHail") },
+                { id: "ibwTorrentialRainfallCTA_All", label: "Torrential rainfall is also occurring; vehicle safety", text: "Torrential rainfall is also occurring with $[thisTheseStorms] and may lead to flash flooding. Do not drive your vehicle through flooded roadways." },
+                { id: "ibwLakeSafetyCTA", label: "Over lake; boaters seek shelter", text: "If on or near |* NAME OF LAKE *|, get away from the water and move indoors or inside a vehicle. Remember, lightning can strike out to 15 miles from the parent thunderstorm. If you can hear thunder, you  are close enough to be struck by lightning. Move to safe shelter  now!  Do not be caught on the water in a thunderstorm." },
+                { id: "ibwLawEnforcementCTA", label: "Report severe weather to law enforcement", text: "Report severe weather to your nearest law enforcement agency or the National Weather Service office in $[officeLoc]." },
+            ],
+        },
+    };
+    // SVR "smart" CTA, assembled from the wind/hail magnitudes and whether each was observed (ShortFuseUtilities.severeSmartCTA_BuildPhrases)
+    function smartCTA(h) {
+        const d = h.details, w = windOf(d.wind), g = hailOf(d.hail), sw = w.mag >= 60, sg = g.mag >= 1;
+        const iw = svrIbwOfWind(w), ig = svrIbwOfHail(g), max = Math.max(iw, ig), obs = d.observed || [];
+        const hObs = obs.includes("observedHail"), wObs = obs.includes("observedWind");
+        const hailD = ["large hail", "dangerous hail", "destructive hail"][ig], windD = ["damaging winds", "widespread damaging winds", "widespread destructive winds"][iw];
+        let first, fObs, second = "", sObs = null;
+        if ((sw && sg) || (!sw && !sg)) { if (ig > iw) { first = hailD; fObs = hObs; second = windD; sObs = wObs; } else { first = windD; fObs = wObs; second = hailD; sObs = hObs; } }
+        else if (sg) { first = hailD; fObs = hObs; } else { first = windD; fObs = wObs; }
+        const exp = (o) => o ? "observed" : "expected", conn = (o) => o ? "produced" : "capable of producing";
+        let disp = "Sub-Severe hazards are currently selected", prod = "";
+        if (sw || sg) {
+            disp = `${first} ${exp(fObs)}` + (sObs !== null ? `; ${second} ${exp(sObs)}` : "");
+            disp = disp[0].toUpperCase() + disp.slice(1);
+            prod = `${["Seek shelter inside a well-built structure and stay away from windows.", "Anyone outdoors should move to shelter inside a well-built structure and stay away from windows.", "Seek shelter now inside an interior room on the lowest floor of a well-built structure."][max]} ${fObs ? "$[thisTheseStormsHaveHas]" : "$[thisTheseStormsIsAre]"} ${conn(fObs)} ${first}`;
+            if (second) { prod += " and"; if (hObs !== wObs) prod += ` ${sObs ? " $[hasHave]" : " $[isAre]"} ${conn(sObs)}`; prod += ` ${second}`; }
+            prod = prod.replace(/\s+/g, " ") + ".";
+        }
+        const letters = [...new Set([sw ? "BCD"[iw] : null, sg ? "BCD"[ig] : null].filter(Boolean))].sort().reverse();
+        return { label: (letters.length ? `(${letters.join("/")}) ` : "") + disp, text: prod };
+    }
+    function ctaChoices(h, which) {
+        return CTA[h.phen][which].filter(c => !c.when || c.when(h)).map(c => c.id === "severeSmartCTA" ? Object.assign({}, c, smartCTA(h)) : c);
+    }
+    // defaults (MetaData_*.updateDefaultCTAsFromHazardAttributes)
+    function defaultCTAs(h) {
+        const ids = ctaChoices(h, "main").map(c => c.id);
+        if (h.phen === "TO") {
+            if (ids.includes("ibwTorEmergencyCTA")) return ["ibwTorEmergencyCTA"];
+            const out = ["ibwDefaultBuildingCTA"]; if (ids.includes("ibwLargeTorCTA")) out.push("ibwLargeTorCTA"); return out;
+        }
+        return ["severeSmartCTA"];
+    }
+    function defaultSpecial(h) { return h.phen === "SV" && h.details.torPossible ? ["ibwTornadoPossibleCTA"] : []; }
+    function substCTA(text, h, ctx) {
+        const L = isLine(h);
+        return text.replace(/\$\[thisTheseStormsIsAre\]/g, T(L, "This storm is", "These storms are"))
+            .replace(/\$\[thisTheseStormsHaveHas\]/g, T(L, "This storm has", "These storms have"))
+            .replace(/\$\[thisTheseDangerousStormsIsAre\]/g, T(L, "This dangerous storm is", "These dangerous storms are"))
+            .replace(/\$\[thisTheseStorms\]/g, T(L, "this storm", "these storms"))
+            .replace(/\$\[hasHave\]/g, T(L, "has", "have")).replace(/\$\[isAre\]/g, T(L, "is", "are"))
+            .replace(/\$\[officeLoc\]/g, ctx.city).replace(/(^|\. )this /g, "$1This ").replace(/(^|\. )these /g, "$1These ");
+    }
+
+    // Ending options and remarks (CommonMetaData_Convective + MetaData_*)
+    function endingOptions(h) {
+        const L = isLine(h), out = [{ id: "framedTextOption", label: "Framed text; Custom message", text: "" }];
+        if (h.phen === "TO") out.push(L ? { id: "stormWeakenedTornado_Line", label: "Storms weakened; No longer capable of producing a tornado", text: "The storms which prompted the warning have weakened below severe limits, and no longer appear capable of producing a tornado. Therefore, the warning $[expcanBODYTag]." }
+            : { id: "stormWeakenedTornado", label: "Storm weakened; No longer capable of producing a tornado", text: "The storm which prompted the warning has weakened below severe limits, and no longer appears capable of producing a tornado. Therefore, the warning $[expcanBODYTag]." });
+        else out.push(L ? { id: "stormWeakenedSevere_Line", label: "Storms weakened below severe limits", text: "The storms which prompted the warning have weakened below severe limits, and no longer pose an immediate threat to life or property. Therefore, the warning $[expcanBODYTag]." }
+            : { id: "stormWeakenedSevere", label: "Storm weakened below severe limits", text: "The storm which prompted the warning has weakened below severe limits, and no longer poses an immediate threat to life or property. Therefore, the warning $[expcanBODYTag]." });
+        out.push(L ? { id: "stormMovedOut_Line", label: "Storms moved out of the warned area", text: "The storms which prompted the warning have moved out of the area. Therefore, the warning $[expcanBODYTag]." }
+            : { id: "stormMovedOut", label: "Storm moved out of the warned area", text: "The storm which prompted the warning has moved out of the area. Therefore, the warning $[expcanBODYTag]." });
+        out.push(L ? { id: "stormWeakenedAndMovedOut_Line", label: "Storms weakened and moved out of the warned area", text: "The storms which prompted the warning have weakened below severe limits, and have exited the warned area. Therefore, the warning $[expcanBODYTag]." }
+            : { id: "stormWeakenedAndMovedOut", label: "Storm weakened and moved out of warned area", text: "The storm which prompted the warning has weakened below severe limits, and has exited the warned area. Therefore, the warning $[expcanBODYTag]." });
+        const name = h.phen === "TO" ? "Tornado" : "Severe Thunderstorm";
+        if (h.phen === "TO") out.push({ id: "tornadoToSevereWarning", label: "Tornado warning ended; Severe still in effect", text: "The tornado threat has diminished and the Tornado Warning has been cancelled. However, large hail and damaging winds remain likely and a Severe Thunderstorm Warning remains in effect for the area." });
+        out.push({ id: "warningReissued", label: `${name} Warning reissued`, text: `The ${name} Warning that was previously in effect has been reissued for |* INSERT COUNTY(IES) *| and is in effect until |* NEW WARNING TIME *|. Please refer to that bulletin for the latest severe weather information.` });
+        if (h.phen === "SV") out.push({ id: "severeUpgradeToTornadoWarning", label: "Severe Thunderstorm Warning upgraded to Tornado Warning", text: "The Severe Thunderstorm Warning that was previously in effect has been upgraded to a Tornado Warning. Please refer to that bulletin for the latest information on this dangerous weather situation." });
+        return out;
+    }
+    function endingRemarks(h, option) {
+        const R = [{ id: "hailStillThreat", label: "Small hail is still possible", text: "small hail" }, { id: "windStillThreat", label: "Gusty winds are still possible", text: "gusty winds" },
+            { id: "heavyRainStillThreat", label: "Heavy rain still a threat", text: "heavy rain" },
+            { id: "reportToLawEnforcement", label: "Report severe weather to law enforcement agency", text: "To report severe weather, contact your nearest law enforcement agency. They will send your report to the National Weather Service office." }];
+        if (!["tornadoToSevereWarning", "warningReissued", "severeUpgradeToTornadoWarning"].includes(option)) {
+            R.push({ id: "severeWarningStillInEffect", label: "Severe Warning still in effect", text: "A Severe Thunderstorm Warning still remains in effect for |* PORTION AND COUNTY NAMES UNTIL TIME *|." });
+            R.push({ id: "tornadoWarningStillInEffect", label: "Tornado Warning still in effect", text: "A Tornado Warning still remains in effect for |* PORTION AND COUNTY NAMES UNTIL TIME *|." });
+        }
+        return R;
+    }
+
+    // ------------------------------------------------------------------ places: location phrase, impacted list, pathcast
+    const MI = 1.609344;
+    function nearest(lat, lon, places, maxKm, minPop) {
+        let best = null, bd = maxKm || 80;
+        for (const p of places) { if ((minPop && !(p[4] >= minPop)) || Math.abs(p[2] - lat) > 1 || Math.abs(p[3] - lon) > 1.3) continue; const d = distKm([lat, lon], [p[2], p[3]]); if (d < bd) { bd = d; best = p; } }
+        return best ? { p: best, km: bd } : null;
+    }
+    function pointText(n, lat, lon) {                                // over ≤ 3 mi, near ≤ 5 mi, else "N miles DIR of X"
+        const mi = n.km / MI;
+        if (mi <= 3) return `over ${n.p[0]}`;
+        if (mi <= 5) return `near ${n.p[0]}`;
+        return `${Math.round(mi)} miles ${dir8(bearing([n.p[2], n.p[3]], [lat, lon]))} of ${n.p[0]}`;
+    }
+    // "over Springfield, or 14 miles southwest of Omaha"; for a line "along a line from A to B, or along a line from C to D"
+    function locPhrase(pts, places, fallback) {
+        const one = (pp, minPop, maxKm) => { const n = nearest(pp[0], pp[1], places, maxKm, minPop); return n ? pointText(n, pp[0], pp[1]) : null; };
+        const build = (minPop, maxKm) => {
+            const L = pts.map(p => one(p, minPop, maxKm)); if (L.some(x => !x)) return null;
+            return pts.length === 1 ? L[0] : `along a line from ${L[0]} to ${L[L.length - 1]}`;
+        };
+        const close = build(0, 40) || `over rural areas of ${fallback || "the aforementioned areas"}`, other = build(10000, 80);
+        return other && other !== close ? `${close}, or ${other}` : close;
+    }
+    // towns inside the warning; for a city list ranked by population, for a chronological list by arrival time
+    function impacted(poly, places, track, m, t0) {
+        if (!poly || poly.length < 3) return [];
+        const P = proj(...centroid(poly)), q = poly.map(p => P.fwd(p[0], p[1]));
+        let s = 90, w = 180, n = -90, e = -180; for (const p of poly) { s = Math.min(s, p[0]); n = Math.max(n, p[0]); w = Math.min(w, p[1]); e = Math.max(e, p[1]); }
+        const out = [], toward = m && m.spd ? towardOf(m) * D2R : 0, sp = m && m.spd ? m.spd * KM_NM / 60 : 0;
+        const ref = track.line && track.line.length ? track.line : [track.point];
+        for (const p of places) {
+            if (p[2] < s || p[2] > n || p[3] < w || p[3] > e) continue;
+            const [x, y] = P.fwd(p[2], p[3]); if (!inRing(q, x, y)) continue;
+            let mins = 0, off = 0;
+            if (sp > 0) {
+                let bestAlong = Infinity, bestOff = Infinity;
+                for (const r of ref) { const [rx, ry] = P.fwd(r[0], r[1]), along = (x - rx) * Math.sin(toward) + (y - ry) * Math.cos(toward), cross = Math.abs((x - rx) * Math.cos(toward) - (y - ry) * Math.sin(toward)); if (Math.abs(along) < Math.abs(bestAlong)) bestAlong = along; bestOff = Math.min(bestOff, cross); }
+                mins = Math.max(0, bestAlong / sp); off = ref.length > 1 ? 0 : bestOff;
+            }
+            out.push({ name: p[0], st: p[1], lat: p[2], lon: p[3], pop: p[4] || 0, t: t0 + mins * 60e3, offKm: off });
+        }
+        const seen = new Set(); return out.filter(o => !seen.has(o.name) && seen.add(o.name));
+    }
+
     // ------------------------------------------------------------------ text helpers
     function wrap(text, width, indent, first) {
         width = width || 69; indent = indent || ""; const out = []; let line = first != null ? first : indent;
@@ -9358,6 +9597,7 @@ const HSCORE = (() => {
         if (line.trim().length) out.push(line.replace(/\s+$/, ""));
         return out.join("\n");
     }
+    const wrapParas = (t) => t.split(/\n\n/).map(p => wrap(p)).join("\n\n");
     const joinAnd = (a) => a.length <= 1 ? (a[0] || "") : a.length === 2 ? `${a[0]} and ${a[1]}` : `${a.slice(0, -1).join(", ")}, and ${a[a.length - 1]}`;
     const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
     function ugcLine(counties, end) {
@@ -9375,187 +9615,231 @@ const HSCORE = (() => {
         return lines.join("\n");
     }
     function tml(t, m, pts) { return `TIME...MOT...LOC ${hhmmZ(t)} ${String(Math.round(m.dir) % 360).padStart(3, "0")}DEG ${Math.round(m.spd)}KT ` + pts.map(p => `${Math.round(Math.abs(p[0]) * 100)} ${Math.round(Math.abs(p[1]) * 100)}`).join(" "); }
-    function areaLines(counties) {
-        return counties.map(c => `  ${c.portion ? cap(c.portion) + " " : ""}${c.name} County in ${c.region ? c.region + " " : ""}${c.stName}...`).join("\n");
+    function areaLines(counties) { return counties.map(c => `  ${c.portion ? cap(c.portion) + " " : ""}${c.name} County in ${c.region ? c.region + " " : ""}${c.stName}...`).join("\n"); }
+    function countyPhrase(counties) {
+        const names = counties.map(c => `${c.portion ? c.portion + " " : ""}${c.name}`);
+        return joinAnd(names) + (counties.length > 1 ? " Counties" : " County");
     }
-    function countyHeadline(counties, upper) {
-        const names = counties.map(c => `${c.portion ? c.portion + " " : ""}${c.name}`), s = joinAnd(names) + (counties.length > 1 ? " counties" : " County");
-        return upper ? s.toUpperCase() : s;
+    function areaList(counties) {                                     // "Clay KY-Laurel KY-", broken after a dash
+        const out = []; let line = "";
+        for (const tok of counties.map(c => `${c.name} ${c.st}-`)) { if (line && (line + tok).length > 69) { out.push(line); line = ""; } line += tok; }
+        out.push(line); return out.join("\n");
     }
-    const HAIL = [[0.75, "penny"], [0.88, "nickel"], [1.00, "quarter"], [1.25, "half dollar"], [1.50, "ping pong ball"], [1.75, "golf ball"], [2.00, "hen egg"], [2.50, "tennis ball"], [2.75, "baseball"], [3.00, "tea cup"], [4.00, "grapefruit"], [4.50, "softball"]];
-    const hailName = (h) => { const x = HAIL.find(a => Math.abs(a[0] - h) < 0.01); return x ? x[1] : `${h.toFixed(2)} inch`; };
-    function svrTier(h) { const w = +h.wind || 0, g = +h.hail || 0; return w >= 80 || g >= 2.75 ? "DESTRUCTIVE" : w >= 70 || g >= 1.75 ? "CONSIDERABLE" : ""; }
+    const HAIL = HAILOPT.filter(o => o.mag >= 0.75).map(o => [o.mag, o.hz.replace(/ size hail$| hail$/, "")]);
+    const hailName = (h) => { const x = HAILOPT.find(o => Math.abs(o.mag - h) < 0.01); return x ? x.hz.replace(/ hail$/, "") : `${h.toFixed(2)} inch`; };
+    function motionText(m) {                                         // speeds in mph = kt × 1.16, rounded to 5 mph; 8-point compass
+        const mph = (m.spd || 0) * 1.16;
+        if (mph <= 0.5) return { stat: "stationary" };
+        const r = Math.round(mph / 5) * 5; if (r === 0) return { stat: "nearly stationary" };
+        return { text: `moving ${dir8(towardOf(m))} at ${r} mph` };
+    }
 
-    // Call-to-action library (statements as commonly used in WarnGen/HS templates)
-    const CTA = {
-        TO: [
-            { id: "takecover", label: "Take cover now (default)", on: true, text: "TAKE COVER NOW! Move to a basement or an interior room on the lowest floor of a sturdy building. Avoid windows. If you are outdoors, in a mobile home, or in a vehicle, move to the closest substantial shelter and protect yourself from flying debris." },
-            { id: "night", label: "Tornadoes at night", text: "Tornadoes are extremely difficult to see and confirm at night. Do not wait to see or hear the tornado. TAKE COVER NOW!" },
-            { id: "rainwrap", label: "Rain-wrapped tornado", text: "Heavy rainfall may hide this tornado. Do not wait to see or hear the tornado. TAKE COVER NOW!" },
-            { id: "pds", label: "Particularly dangerous situation", text: "You are in a life-threatening situation. Flying debris may be deadly to those caught without shelter. Mobile homes will be destroyed. Considerable damage to homes, businesses, and vehicles is likely and complete destruction is possible." },
-            { id: "report", label: "Report severe weather", text: "To report severe weather, contact your nearest law enforcement agency. They will relay your report to the National Weather Service {OFFICE}." },
-        ],
-        SV: [
-            { id: "protect", label: "Move to an interior room (default)", on: true, text: "For your protection move to an interior room on the lowest floor of a building." },
-            { id: "torpossible", label: "Tornado possible", text: "Remain alert for a possible tornado! Tornadoes can develop quickly from severe thunderstorms. If you spot a tornado go at once into the basement or small central room in a sturdy structure." },
-            { id: "lightning", label: "Large hail, wind and lightning", text: "Large hail, damaging wind, and continuous cloud to ground lightning is occurring with this storm. Move indoors immediately. Lightning is one of nature's leading killers. Remember, if you can hear thunder, you are close enough to be struck by lightning." },
-            { id: "flood", label: "Torrential rainfall", text: "Torrential rainfall is occurring with this storm, and may lead to flash flooding. Do not drive your vehicle through flooded roadways." },
-            { id: "dangerous", label: "Dangerous storm (shelter)", text: "This is a dangerous storm. If you are outdoors, in a mobile home, or in a vehicle, move to the closest substantial shelter and protect yourself from flying debris." },
-            { id: "report", label: "Report severe weather", text: "To report severe weather, contact your nearest law enforcement agency. They will relay your report to the National Weather Service {OFFICE}." },
-        ],
-    };
-    const TOR_SOURCES = [["radar", "Radar indicated rotation"], ["radarconf", "Radar confirmed tornado"], ["spotter", "Weather spotters confirmed tornado"], ["em", "Emergency management confirmed tornado"], ["le", "Law enforcement confirmed tornado"], ["public", "Public confirmed tornado"], ["media", "Broadcast media confirmed tornado"]];
-    const SVR_SOURCES = [["radar", "Radar indicated"], ["spotter", "Trained weather spotters"], ["le", "Law enforcement"], ["em", "Emergency management"], ["public", "Public"], ["mesonet", "Mesonet station"]];
-    const ENDINGS = {
-        TO: [["weak", "Storm weakened; no longer capable of producing a tornado", "The storm which prompted the warning has weakened below severe limits, and no longer appears capable of producing a tornado."],
-            ["svr", "Tornado threat diminished; severe storm continues", "The tornado threat has diminished and the tornado warning has been {VERB}. However, damaging winds remain likely and a severe thunderstorm warning remains in effect for the area."],
-            ["moved", "Storm moved out of the warned area", "The storm which prompted the warning has moved out of the area."]],
-        SV: [["weak", "Storm weakened below severe limits", "The severe thunderstorm which prompted the warning has weakened below severe limits, and no longer poses an immediate threat to life or property."],
-            ["moved", "Storm moved out of the warned area", "The severe thunderstorm which prompted the warning has moved out of the warned area."]],
-    };
-
-    // ------------------------------------------------------------------ products
-    // h: hazard {phen, etn, track, motion, poly, counties, start, end, details:{...}, ctas:[ids]}; ctx: {wfo, office, city, tz, wmo, forecaster, places}
-    function eventBlock(h, ctx, t, svs) {
-        const d = h.details, m = h.motion, pos = curPos(h, t), mph = Math.round(m.spd * MPH_KT), toward = dir16(towardOf(m));
-        const line = h.track.line && h.track.line.length >= 2;
-        let who;
-        if (h.phen === "TO") who = d.source === "radar" ? "a severe thunderstorm capable of producing a tornado" : (d.damage ? "a confirmed large and destructive tornado" : "a confirmed tornado");
-        else who = line ? "severe thunderstorms" : "a severe thunderstorm";
-        const where = line ? `along a line extending from ${locPhrase(pos[0][0], pos[0][1], ctx.places)} to ${locPhrase(pos[pos.length - 1][0], pos[pos.length - 1][1], ctx.places)}`
-            : locPhrase(pos[0][0], pos[0][1], ctx.places);
-        const verb = line && h.phen === "SV" ? "were" : "was";
-        const moving = m.spd >= 3 ? `, moving ${toward} at ${mph} mph` : `, nearly stationary`;
-        const s = `At ${tShort(t, ctx.tz)}, ${who} ${verb} ${line ? "located " + where : "located " + where}${moving}.`;
-        return svs ? wrap(s) : wrap(s, 69, "  ", "* ");
-    }
-    function curPos(h, t) {
-        const pts = h.track.line && h.track.line.length >= 2 ? h.track.line : [h.track.point];
-        return pts.map(p => advect(p, h.motion, t - h.track.t));
-    }
-    function hazardBlock(h, ctx, indent) {
-        const d = h.details, ind = indent ? "  " : "", hang = "         ";
-        const lines = [];
+    // ------------------------------------------------------------------ product parts (IBW_TOR_SVR_SVS_Formatter)
+    function curPos(h, t) { const pts = isLine(h) ? h.track.line : [h.track.point]; return pts.map(p => advect(p, h.motion, t - h.track.t)); }
+    function basisText(h, ctx, t) {
+        const d = h.details, L = isLine(h), src = d.source, pos = curPos(h, t);
+        let head;
         if (h.phen === "TO") {
-            lines.push(`${ind}HAZARD...${d.damage === "CATASTROPHIC" ? "Deadly tornado" : d.damage === "CONSIDERABLE" ? "Damaging tornado" : "Tornado"}${d.hail >= 0.75 ? ` and ${hailName(d.hail)} size hail` : ""}.`);
-            lines.push(`${ind}SOURCE...${(TOR_SOURCES.find(s => s[0] === d.source) || TOR_SOURCES[0])[1]}.`);
-            const imp = d.damage ? "You are in a life-threatening situation. Flying debris may be deadly to those caught without shelter. Mobile homes will be destroyed. Considerable damage to homes, businesses, and vehicles is likely and complete destruction is possible."
-                : "Flying debris will be dangerous to those caught without shelter. Mobile homes will be damaged or destroyed. Damage to roofs, windows, and vehicles will occur. Tree damage is likely.";
-            lines.push(wrap(imp, 69, ind + hang, `${ind}IMPACT...`));
-        } else {
-            const hz = []; if (d.wind) hz.push(`${d.wind} mph wind gusts`); if (d.hail >= 0.75) hz.push(`${hailName(d.hail)} size hail`);
-            lines.push(`${ind}HAZARD...${cap(joinAnd(hz)) || "Damaging winds"}.`);
-            const src = (SVR_SOURCES.find(s => s[0] === d.source) || SVR_SOURCES[0])[1];
-            lines.push(`${ind}SOURCE...${d.source === "mesonet" && d.mesonet ? `Mesonet station ${d.mesonet}` : src}.`);
-            const imp = [];
-            if (d.hail >= 1.75) imp.push("People and animals outdoors will be injured. Expect hail damage to roofs, siding, windows, and vehicles.");
-            else if (d.hail >= 0.75) imp.push("Hail damage to vehicles is expected.");
-            if (d.wind >= 80) imp.push("Flying debris will be dangerous to those caught without shelter. Mobile homes will be heavily damaged. Expect considerable damage to roofs, windows, and vehicles. Extensive tree damage and power outages are likely.");
-            else if (d.wind >= 70) imp.push("Expect considerable tree damage. Damage is likely to mobile homes, roofs, and outbuildings.");
-            else if (d.wind) imp.push("Expect wind damage to roofs, siding, and trees.");
-            lines.push(wrap(imp.join(" ") || "Expect wind damage.", 69, ind + hang, `${ind}IMPACT...`));
-        }
-        if (d.report) lines.splice(1, 0, wrap(`${d.report}`, 69, ind, ind));
-        return lines.join("\n\n");
+            const tor = src === "torWaterspoutMovingOnshore" ? "tornadic waterspout moving onshore" : "tornado";
+            if (d.ibw === "tornadoCatastrophic") head = `a confirmed large and destructive ${tor} was observed`;
+            else if (d.ibw === "tornadoConsiderable") {
+                if (src === "torDopplerIndicated" || src === "torSpotterFunnelCloud") head = `${L ? "severe thunderstorms" : "a severe thunderstorm"} capable of producing a significant tornado${src === "torSpotterFunnelCloud" ? " and with an observed funnel cloud" : ""} ${L ? "were" : "was"} located`;
+                else if (src === "torDopplerSquall") head = "severe thunderstorms capable of producing both significant tornadoes and extensive straight line wind damage were located";
+                else head = `a confirmed and extremely dangerous ${tor} was located`;
+            } else {
+                if (src === "torDopplerIndicated" || src === "torSpotterFunnelCloud") head = `${L ? "severe thunderstorms" : "a severe thunderstorm"} capable of producing a tornado ${L ? "were" : "was"} located`;
+                else if (src === "torDopplerSquall") head = "severe thunderstorms capable of producing both tornadoes and extensive straight line wind damage were located";
+                else if (src === "torConfirmedDoppler") head = L ? "tornado producing storms were located" : "a tornado producing storm was located";
+                else if (src === "torWaterspoutMovingOnshore") head = L ? "confirmed waterspouts were located" : "a confirmed waterspout was located";
+                else head = L ? "tornado producing storms were located" : "a confirmed tornado was located";
+            }
+        } else head = `${L ? "severe thunderstorms" : "a severe thunderstorm"} ${L ? "were" : "was"} located`;
+        const hh = h.phen === "TO" ? (L ? "The line of tornadic storms" : "The tornadic storm") : (L ? "These storms" : "This storm");
+        const ww = L ? "were" : "was", mt = motionText(h.motion), loc = locPhrase(pos, ctx.places, countyPhrase(h.counties || []).replace(/ Count(y|ies)$/, " Count$1"));
+        let s = `${head} ${loc}`; s += mt.text ? `, ${mt.text}` : `. ${hh} ${ww} ${mt.stat}`;
+        return `At ${tShort(t, ctx.tz)}, ${s}.`;
     }
-    function locBlock(h, ctx, t, indent) {
-        const ind = indent ? "  " : "";
-        const im = impacted(h.clipPoly || h.poly, ctx.places, { point: curPos(h, t)[0], line: h.track.line && h.track.line.length >= 2 ? curPos(h, t) : null }, h.motion, t);
-        if (!im.length) return "";
-        if (h.details.pathcast) {
-            const groups = []; for (const p of im.slice(0, 14)) { const k = tClock(Math.ceil(p.t / 300e3) * 300e3, ctx.tz); const g = groups.find(x => x.k === k); g ? g.n.push(p.name) : groups.push({ k, n: [p.name] }); }
-            const who = h.phen === "TO" ? (h.details.source === "radar" ? "This dangerous storm" : "The tornado") : "This severe storm";
-            const head = indent ? `* ${who} will be near...` : `${who} will be near...`;
-            return head + "\n" + groups.map(g => wrap(`${joinAnd(g.n)} around ${g.k}.`, 69, ind + "  ", ind + "  ")).join("\n");
+    function emergencyStatement(h) {
+        const d = h.details;
+        if (h.phen === "TO" && d.ibw === "tornadoCatastrophic") return `TORNADO EMERGENCY for ${d.emergencyFor || "|*Enter Emergency Location*|"}. This is a PARTICULARLY DANGEROUS SITUATION. TAKE COVER NOW!`;
+        if (h.phen === "TO" && d.ibw === "tornadoConsiderable") return "This is a PARTICULARLY DANGEROUS SITUATION. TAKE COVER NOW!";
+        if (h.phen === "SV" && svrIbw(d) === "svrDestructive") return `${isLine(h) ? "THESE ARE DESTRUCTIVE STORMS FOR " : "THIS IS A DESTRUCTIVE STORM FOR "}${(d.destructiveLoc || "|* LOCATION(S) *|").toUpperCase()}.`;
+        return "";
+    }
+    function ibwHazard(h) {
+        const d = h.details, g = hailOf(d.hail);
+        if (h.phen === "TO") {
+            let hz = "tornado";
+            const conf = ["torConfirmedDoppler", "torSpotter", "torLawEnforcement", "torEmergencyManagement", "torBroadcastMedia", "torPublic"].includes(d.source);
+            if (d.ibw === "tornadoCatastrophic") hz = "deadly tornado"; else if (d.ibw === "tornadoConsiderable" || (d.ibw === "tornadoBase" && conf)) hz = "damaging tornado";
+            hz = cap(hz);
+            if (g.mag >= 1 && g.hz) hz += ` and ${g.hz}`;
+            return hz + ".";
         }
-        return (indent ? "* Locations impacted include..." : "Locations impacted include...") + "\n" + wrap(joinAnd(im.slice(0, 12).map(p => p.name)) + ".", 69, ind, ind);
+        const w = windOf(d.wind), inclW = w.mag >= 60, inclH = g.mag > 0;
+        const windFirst = w.mag >= 80 || (w.mag >= 70 && g.mag < 1.75) || (w.mag >= 60 && g.mag <= 1.25);
+        let t = inclW && inclH ? (windFirst ? `${w.hz} and ${g.hz}` : `${g.hz} and ${w.hz}`) : inclW ? w.hz : inclH ? g.hz : "";
+        return t.split(". ").map(cap).join(". ") + ".";
+    }
+    function ibwSource(h) {
+        const d = h.details, row = (h.phen === "TO" ? TOR_SOURCES : SVR_SOURCES).find(s => s[0] === d.source);
+        let s = row ? row[2] : "Radar indicated";
+        let rep = d.reportOn && d.report ? " " + d.report.trim().replace(/\s+/g, " ") : "";
+        if (rep && !/\.$/.test(rep)) rep += ".";
+        return `${s}.${rep}`;
+    }
+    function ibwImpact(h) {
+        const d = h.details;
+        if (h.phen === "TO") return (TOR_IBW.find(x => x.id === d.ibw) || TOR_IBW[1]).imp;
+        const g = hailOf(d.hail), w = windOf(d.wind);
+        if (g.mag >= 1 && w.mag < 60) return g.imp;
+        if (g.mag < 1 && w.mag >= 60) return w.imp;
+        if (g.mag >= 1 && g.mag < 2.75 && w.mag < 80) return `${g.combo} ${w.combo}`;
+        if (g.mag >= 2.75 && w.mag < 80) return g.imp;
+        if (w.mag >= 80) return w.imp;
+        return "";
+    }
+    function locationsBlock(h, ctx, t, star) {
+        const d = h.details, poly = h.clipPoly || h.poly, pos = curPos(h, t);
+        const im = impacted(poly, ctx.places, { point: pos[0], line: isLine(h) ? pos : null }, h.motion, t);
+        const choice = d.locations || "cityList", head = (star ? "* " : "") + "Locations impacted include...";
+        if (choice === "cityList" || choice === "chronoCityList") {
+            if (!im.length) return `${head}\n  ${cap("over rural areas of " + countyPhrase(h.counties || []))}.`.replace("  Over", "  Over");
+            const L = choice === "cityList" ? [...im].sort((a, b) => b.pop - a.pop || a.t - b.t) : [...im].sort((a, b) => a.t - b.t);
+            return `${head}\n` + wrap(joinAnd(L.slice(0, 12).map(p => p.name)) + ".", 69, "  ", "  ");
+        }
+        // pathcast: 5-minute steps (≤ 8, or 2 for the 10-minute shortened pathcast), towns within 8 miles of the track and inside the polygon
+        const steps = choice === "shortenedPathcast" ? 2 : 8, lead = h.phen === "TO" ? "This tornado will be near...\n" : "This severe thunderstorm will be near...\n";
+        const groups = [], used = new Set();
+        for (let k = 0; k <= steps; k++) {
+            const tt = t + k * 300e3, P = isLine(h) ? curPos(h, tt) : [advect(pos[0], h.motion, tt - t)];
+            const near = im.filter(p => !used.has(p.name) && P.some(q => distKm(q, [p.lat, p.lon]) <= 8 * MI)).sort((a, b) => b.pop - a.pop).slice(0, 10);
+            if (!near.length) continue; near.forEach(p => used.add(p.name));
+            groups.push(`  ${near.map(p => p.name).join(", ")} around ${tShort(Math.round(tt / 300e3) * 300e3, ctx.tz)}.`);
+        }
+        const other = im.filter(p => !used.has(p.name)).sort((a, b) => b.pop - a.pop).slice(0, 10).map(p => p.name);
+        let s = groups.length ? lead + groups.join("\n") : "";
+        if (other.length) s += (s ? "\n\n" : "") + wrap(`Other locations impacted by ${h.phen === "TO" ? "the tornado" : "the severe thunderstorm"} include ${joinAnd(other)}.`);
+        if (!s) s = `${h.phen === "TO" ? (isLine(h) ? "These tornadic storms" : "This tornadic storm") : (isLine(h) ? "Severe thunderstorms" : "This severe thunderstorm")} will remain over mainly rural areas of ${countyPhrase(h.counties || [])}.`;
+        return s;
     }
     function ctaBlock(h, ctx) {
-        const L = CTA[h.phen].filter(c => (h.ctas || []).includes(c.id)).map(c => wrap(c.text.replace("{OFFICE}", ctx.city)));
+        const all = ctaChoices(h, "main").filter(c => (h.ctas || []).includes(c.id)).concat(ctaChoices(h, "special").filter(c => (h.sctas || []).includes(c.id)));
+        const L = all.map(c => substCTA(c.text, h, ctx)).filter(Boolean).map(t => wrap(t));
         if (!L.length) return "";
         return "PRECAUTIONARY/PREPAREDNESS ACTIONS...\n\n" + L.join("\n\n") + "\n\n&&\n\n";
     }
-    function tagBlock(h, t) {
+    function tagBlock(h) {
         const d = h.details, L = [];
         if (h.phen === "TO") {
-            L.push(`TORNADO...${d.source === "radar" ? "RADAR INDICATED" : "OBSERVED"}`);
-            if (d.damage) L.push(`TORNADO DAMAGE THREAT...${d.damage}`);
-            L.push(`MAX HAIL SIZE...${(d.hail >= 0.75 ? d.hail : 0).toFixed(2)} IN`);
+            L.push(`TORNADO...${TOR_RADAR_TAG.includes(d.source) ? "RADAR INDICATED" : "OBSERVED"}`);
+            if (d.ibw === "tornadoConsiderable") L.push("TORNADO DAMAGE THREAT...CONSIDERABLE");
+            if (d.ibw === "tornadoCatastrophic") L.push("TORNADO DAMAGE THREAT...CATASTROPHIC");
+            L.push(`MAX HAIL SIZE...${hailOf(d.hail).tag}`);
         } else {
             if (d.torPossible) L.push("TORNADO...POSSIBLE");
             const tier = svrTier(d); if (tier) L.push(`THUNDERSTORM DAMAGE THREAT...${tier}`);
-            L.push(`MAX HAIL SIZE...${(d.hail >= 0.75 ? d.hail : 0).toFixed(2)} IN`);
-            L.push(`MAX WIND GUST...${d.wind || 0} MPH`);
+            const obs = d.observed || [];
+            L.push(`HAIL THREAT...${obs.includes("observedHail") ? "OBSERVED" : "RADAR INDICATED"}`, `MAX HAIL SIZE...${hailOf(d.hail).tag}`);
+            L.push(`WIND THREAT...${obs.includes("observedWind") ? "OBSERVED" : "RADAR INDICATED"}`, `MAX WIND GUST...${windOf(d.wind).tag}`);
         }
         return L.join("\n");
     }
     const NAME = { TO: "Tornado Warning", SV: "Severe Thunderstorm Warning" }, PIL = { TO: "TOR", SV: "SVR" };
     const vtec = (act, h, ctx, start, end) => `/O.${act}.K${ctx.wfo}.${h.phen}.W.${String(h.etn).padStart(4, "0")}.${start ? vtecT(start) : "000000T0000Z"}-${vtecT(end)}/`;
     function header(pil, t, ctx, cor) { const dg = ctx.wmoDigit || "3"; return `${pil === "SVS" ? "WWUS5" : pil === "SVR" ? "WUUS5" : "WFUS5"}${dg} K${ctx.wfo} ${ddhhmm(t)}${cor ? " CCA" : ""}\n${pil}${ctx.wfo}\n`; }
-    function sig(ctx) { return `$$\n\n${ctx.forecaster || "XX"}`; }
-    function geoBlock(h, t) { const poly = h.clipPoly || h.poly; return latlon(poly) + "\n" + tml(t, h.motion, curPos(h, t)) + "\n\n" + tagBlock(h, t) + "\n\n"; }
-
-    // NEW warning (TOR/SVR)
-    function productNew(h, ctx, t, opt) {
-        const d = h.details, eas = h.phen === "TO" || svrTier(d) === "DESTRUCTIVE";
-        let s = header(PIL[h.phen], t, ctx, opt && opt.cor);
-        s += `\n${ugcLine(h.counties, h.end)}\n${vtec(opt && opt.cor ? "COR" : "NEW", h, ctx, h.start, h.end)}\n\n`;
-        s += `BULLETIN - ${eas ? "EAS ACTIVATION REQUESTED" : "IMMEDIATE BROADCAST REQUESTED"}\n${NAME[h.phen]}${opt && opt.cor ? "...CORRECTED" : ""}\nNational Weather Service ${ctx.office}\n${tLong(t, ctx.tz)}\n\n`;
-        if (h.phen === "TO" && d.damage === "CATASTROPHIC") s += wrap(`...TORNADO EMERGENCY FOR ${(d.emergencyFor || "|*LOCATION*|").toUpperCase()}...`) + "\n\n";
-        s += `The National Weather Service in ${ctx.city} has issued a\n\n* ${NAME[h.phen]} for...\n${areaLines(h.counties)}\n\n* Until ${tShort(h.end, ctx.tz)}.\n\n`;
-        s += eventBlock(h, ctx, t, false) + "\n\n";
-        if (h.phen === "TO" && d.damage === "CATASTROPHIC") s += wrap(`This is a TORNADO EMERGENCY for ${d.emergencyFor || "|*LOCATION*|"}. A deadly tornado is on the ground. Seek shelter now!`, 69, "  ", "  ") + "\n\n";
-        else if (d.damage === "CONSIDERABLE" && h.phen === "TO") s += "  This is a PARTICULARLY DANGEROUS SITUATION. TAKE COVER NOW!\n\n";
-        s += hazardBlock(h, ctx, true) + "\n\n";
-        const loc = locBlock(h, ctx, t, true); if (loc) s += loc + "\n\n";
-        s += ctaBlock(h, ctx);
-        if (!ctaBlock(h, ctx)) s += "&&\n\n";
-        s += geoBlock(h, t) + sig(ctx);
+    function geoBlock(h, t, tags) { return latlon(h.clipPoly || h.poly) + "\n" + tml(t, h.motion, curPos(h, t)) + "\n\n" + (tags ? tagBlock(h) + "\n\n" : ""); }
+    const sig = (ctx) => `$$\n\n${ctx.forecaster || "XX"}`;
+    function emergencyHeadline(h) { return h.phen === "TO" && h.details.ibw === "tornadoCatastrophic" ? `...TORNADO EMERGENCY FOR ${(h.details.emergencyFor || "|*Enter Emergency Location*|").toUpperCase()}...\n\n` : ""; }
+    function easLine(h) { if (h.phen === "TO") return "BULLETIN - EAS ACTIVATION REQUESTED"; return windOf(h.details.wind).mag >= 80 || hailOf(h.details.hail).mag >= 2.00 ? "BULLETIN - EAS ACTIVATION REQUESTED" : "BULLETIN - IMMEDIATE BROADCAST REQUESTED"; }
+    function sectionBody(h, ctx, t, star) {
+        const ind = star ? "  " : "", bt = basisText(h, ctx, t);
+        let s = (star ? wrap(bt, 69, "  ", "* ") : wrap(bt)) + "\n\n";
+        const em = emergencyStatement(h); if (em) s += wrap(em, 69, ind, ind) + "\n\n";
+        s += wrap(ibwHazard(h), 69, ind + "         ", `${ind}HAZARD...`) + "\n\n";
+        s += wrap(ibwSource(h), 69, ind + "         ", `${ind}SOURCE...`) + "\n\n";
+        s += wrap(ibwImpact(h), 69, ind + "         ", `${ind}IMPACT...`) + "\n\n";
+        s += locationsBlock(h, ctx, t, star) + "\n\n";
+        s += ctaBlock(h, ctx) || "&&\n\n";
         return s;
     }
-    // Severe weather statement: CON (with optional partial CAN segment), CAN, EXP
-    function segHeader(counties, end, vt, t, ctx) {
-        return `${ugcLine(counties, end)}\n${vt}\n\n${counties.map(c => `${c.name} ${c.st}`).join("-")}-\n${tLong(t, ctx.tz)}\n\n`;
+    function productNew(h, ctx, t, opt) {
+        const cor = opt && opt.cor;
+        let s = header(PIL[h.phen], t, ctx, cor);
+        s += `\n${ugcLine(h.counties, h.end)}\n${vtec(cor ? "COR" : "NEW", h, ctx, h.start, h.end)}\n\n`;
+        s += `${easLine(h)}\n${NAME[h.phen]}${cor ? "...CORRECTED" : ""}\nNational Weather Service ${ctx.office}\n${tLong(t, ctx.tz)}\n\n`;
+        s += emergencyHeadline(h);
+        s += `The National Weather Service in ${ctx.city} has issued a\n\n* ${NAME[h.phen]} for...\n${areaLines(h.counties)}\n\n* Until ${tShort(h.end, ctx.tz)}.\n\n`;
+        s += sectionBody(h, ctx, t, true);
+        s += geoBlock(h, t, true) + sig(ctx);
+        return s;
+    }
+    function segHeader(counties, end, vt, t, ctx) { return `\n${ugcLine(counties, end)}\n${vt}\n${areaList(counties)}\n${tLong(t, ctx.tz)}\n\n`; }
+    function headline(h, ctx, t, act, counties) {
+        const words = act === "CON" || act === "COR" ? `REMAINS IN EFFECT UNTIL ${tShort(h.end, ctx.tz)}` : act === "CAN" ? "IS CANCELLED" : t >= h.end ? "HAS EXPIRED" : `WILL EXPIRE AT ${tShort(h.end, ctx.tz)}`;
+        return wrap(`...${NAME[h.phen]} ${words} FOR ${countyPhrase(counties)}...`.toUpperCase()) + "\n\n";
+    }
+    function endingSynopsis(h, ctx, t, act, ending) {
+        ending = ending || {};
+        const opts = endingOptions(h), o = opts.find(x => x.id === ending.option) || opts[1];
+        let txt = o.id === "framedTextOption" ? (ending.custom || "") : o.text;
+        txt = txt.replace("$[expcanBODYTag]", act === "CAN" ? "has been cancelled" : t >= h.end ? "has been allowed to expire" : "will be allowed to expire");
+        if (!txt.trim()) txt = "|* Please enter an ending synopsis. *|";
+        const R = endingRemarks(h, o.id), chk = ending.remarks || [], threats = R.filter(r => ["hailStillThreat", "windStillThreat", "heavyRainStillThreat"].includes(r.id) && chk.includes(r.id)).map(r => r.text.trim());
+        const rem = [];
+        if (threats.length) rem.push(` However, ${joinAnd(threats)} ${threats.length > 1 || chk.includes("windStillThreat") ? "are" : "is"} still possible with ${isLine(h) ? "these thunderstorms" : "this thunderstorm"}.`);
+        for (const id of ["reportToLawEnforcement", "severeWarningStillInEffect", "tornadoWarningStillInEffect"]) { const r = R.find(x => x.id === id); if (r && chk.includes(id)) rem.push(rem.length ? r.text : " " + r.text); }
+        if (rem.length) txt += rem.join("\n\n");
+        return wrapParas(txt);
     }
     function productSVS(h, ctx, t, action, opt) {
         opt = opt || {};
-        const name = NAME[h.phen], NAMEU = name.toUpperCase(), d = h.details;
-        let s = header("SVS", t, ctx, opt.cor) + `\nSevere Weather Statement${opt.cor ? "...CORRECTED" : ""}\nNational Weather Service ${ctx.office}\n${tLong(t, ctx.tz)}\n\n`;
+        let s = header("SVS", t, ctx, opt.cor) + `\nSevere Weather Statement${opt.cor ? "...CORRECTED" : ""}\nNational Weather Service ${ctx.office}\n${tLong(t, ctx.tz)}\n`;
         const dropped = opt.dropped || [];
         if (action === "CON" || action === "COR") {
             if (dropped.length) {
-                s += segHeader(dropped, h.end, vtec("CAN", h, ctx, null, h.end), t, ctx);
-                s += wrap(`...THE ${NAMEU} IS CANCELLED FOR ${countyHeadline(dropped, true)}...`) + "\n\n";
-                s += wrap(`The ${h.phen === "TO" ? "tornado threat" : "severe thunderstorm threat"} has moved out of ${dropped.length > 1 ? "these areas" : "this area"}. The warning will be allowed to continue for the remaining counties.`) + "\n\n" + "$$\n\n";
+                s += segHeader(dropped, h.end, vtec("CAN", h, ctx, null, h.end), t, ctx) + headline(h, ctx, t, "CAN", dropped);
+                s += endingSynopsis(h, ctx, t, "CAN", { option: isLine(h) ? "stormMovedOut_Line" : "stormMovedOut" }) + "\n\n&&\n\n";
+                s += geoBlock(h, t, false) + "$$\n";
             }
             s += segHeader(h.counties, h.end, vtec(action === "COR" ? "COR" : "CON", h, ctx, null, h.end), t, ctx);
-            if (h.phen === "TO" && d.damage === "CATASTROPHIC") s += wrap(`...TORNADO EMERGENCY FOR ${(d.emergencyFor || "|*LOCATION*|").toUpperCase()}...`) + "\n\n";
-            s += wrap(`...A ${NAMEU} REMAINS IN EFFECT UNTIL ${tShort(h.end, ctx.tz).toUpperCase()} FOR ${countyHeadline(h.counties, true)}...`) + "\n\n";
-            s += eventBlock(h, ctx, t, true) + "\n\n" + hazardBlock(h, ctx, false) + "\n\n";
-            const loc = locBlock(h, ctx, t, false); if (loc) s += loc + "\n\n";
-            const cta = ctaBlock(h, ctx); s += cta || "&&\n\n";
-            s += geoBlock(h, t) + sig(ctx);
+            s += emergencyHeadline(h) + headline(h, ctx, t, "CON", h.counties);
+            s += sectionBody(h, ctx, t, false);
+            s += geoBlock(h, t, true) + sig(ctx);
             return s;
         }
-        // CAN or EXP for the whole warning
-        const end = ENDINGS[h.phen].find(e => e[0] === opt.reason) || ENDINGS[h.phen][0];
-        const verb = action === "CAN" ? "cancelled" : "allowed to expire";
-        s += segHeader(h.counties, h.end, vtec(action, h, ctx, null, h.end), t, ctx);
-        const hl = action === "CAN" ? `...THE ${NAMEU} FOR ${countyHeadline(h.counties, true)} IS CANCELLED...` : t >= h.end ? `...THE ${NAMEU} FOR ${countyHeadline(h.counties, true)} HAS EXPIRED...` : `...THE ${NAMEU} FOR ${countyHeadline(h.counties, true)} WILL EXPIRE AT ${tShort(h.end, ctx.tz).toUpperCase()}...`;
-        s += wrap(hl) + "\n\n";
-        let txt = end[2].replace("{VERB}", verb === "cancelled" ? "cancelled" : "allowed to expire");
-        if (end[0] !== "svr") txt += ` Therefore, the warning ${action === "CAN" ? "has been cancelled" : "will be allowed to expire"}.`;
-        if (opt.remark) txt += " " + opt.remark;
-        s += wrap(txt) + "\n\n";
-        if (opt.reportCta) s += wrap(CTA[h.phen].find(c => c.id === "report").text.replace("{OFFICE}", ctx.city)) + "\n\n";
-        s += latlon(h.clipPoly || h.poly) + "\n" + tml(t, h.motion, curPos(h, t)) + "\n\n" + sig(ctx);
+        s += segHeader(h.counties, h.end, vtec(action, h, ctx, null, h.end), t, ctx) + headline(h, ctx, t, action, h.counties);
+        s += endingSynopsis(h, ctx, t, action, opt) + "\n\n&&\n\n";
+        s += geoBlock(h, t, false) + sig(ctx);
         return s;
     }
     function framed(text) { const m = text.match(/\|\*[\s\S]*?\*\|/g); return m || []; }
+    // HID validation (MetaData_TO_W / MetaData_SV_W validate())
+    function validate(h) {
+        const d = h.details, err = [];
+        if (h.phen === "TO") {
+            if (d.ibw === "tornadoCatastrophic") {
+                if (!(d.emergencyFor || "").trim()) err.push("Enter Tornado Emergency Location");
+                if (!(h.ctas || []).includes("ibwTorEmergencyCTA")) err.push("The TORNADO EMERGENCY CTA must be checked");
+            }
+        } else {
+            const w = windOf(d.wind), g = hailOf(d.hail), obs = d.observed || [];
+            if (w.id === "windLt50mph" && ["noHail", "hailSmall"].includes(g.id)) err.push("Both wind and hail choices are sub-severe (< 60 mph, < 1\" hail). Please select a minimum of 60 mph winds and/or quarter size (1\") hail");
+            if (svrIbw(d) === "svrDestructive" && !(d.destructiveLoc || "").trim()) err.push("Enter Destructive Storm Location(s)");
+            if (obs.includes("observedWind") && w.id === "windLt50mph") err.push("You cannot choose the observed wind IBW tag checkbox and have a 'Max Wind' of '< 50 mph'");
+            if (obs.includes("observedHail") && g.id === "noHail") err.push("You cannot choose the observed hail IBW tag checkbox and have a 'Max Hail' of 'No hail'");
+            if (isHumanSvr(d.source) && !obs.length) err.push("You must choose 'Select for observed wind' and/or 'Select for observed hail' since the source is a human report");
+        }
+        if (!(h.ctas || []).length && !(h.sctas || []).length) err.push("At least one call to action must be selected");
+        if (d.reportOn && !(d.report || "").trim()) err.push("Enter the report details or uncheck 'Select to include a hazard or damage report'");
+        return err;
+    }
 
     return { STATES, DIR16, dir16, dir8, proj, move, distKm, bearing, motionFrom, advect, towardOf, swath, inRing, inRings, areaKm2, centroid, simplify, clip, convexHull,
-        nearest, locPhrase, impacted, tShort, tLong, tClock, ddhhmm, vtecT, hhmmZ, wrap, ugcLine, latlon, tml, svrTier, hailName, HAIL, CTA, TOR_SOURCES, SVR_SOURCES, ENDINGS,
-        productNew, productSVS, curPos, framed, NAME, PIL, countiesFromTopo, regionOf };
+        nearest, locPhrase, impacted, tShort, tLong, tClock, ddhhmm, vtecT, hhmmZ, wrap, ugcLine, latlon, tml, svrTier, svrIbw, hailName, HAIL, HAILOPT, WINDOPT, hailOf, windOf,
+        TOR_IBW, SVR_IBW, TOR_SOURCES, SVR_SOURCES, TOR_CAT_SOURCES, CTA, ctaChoices, defaultCTAs, defaultSpecial, smartCTA, endingOptions, endingRemarks, validate, isHumanSvr,
+        productNew, productSVS, curPos, framed, NAME, PIL, countiesFromTopo, regionOf, endTimeRound: (t) => Math.round(t / 900e3) * 900e3,
+        LINE_KM, DURATIONS: { TO: [15, 20, 25, 30, 40, 45, 50, 60], SV: [15, 20, 25, 30, 40, 45, 50, 60, 75, 90] }, DEFAULT_DUR: { TO: 30, SV: 45 } };
 })();
 
 
@@ -9601,7 +9885,7 @@ const HSUI = (() => {
     }
     function regen(h, keepEdits) {
         const t = now(), dur = h.status === "PENDING" || h.status === "PROPOSED" ? h.dur : Math.max(5, (h.end - t) / 60e3);
-        if (!h.edited || !keepEdits) { h.poly = C.swath(trackAt(h, t), h.motion, dur, h.phen); h.edited = false; }
+        if (!h.edited || !keepEdits) { h.poly = C.swath(trackAt(h, t), h.motion, dur, h.phen, Math.max(0, (t - h.track.t) / 60e3)); h.edited = false; }
         reclip(h);
     }
     function reclip(h) {
@@ -9681,17 +9965,27 @@ const HSUI = (() => {
     }
 
     // ------------------------------------------------------------------ creating hazards (Storm Track Tool)
+    // HID defaults as in the HS baseline (Base IBW type, Doppler radar source, city list)
     function defaults(phen) {
-        return phen === "TO" ? { source: "radar", hail: 1.0, damage: "", report: "", emergencyFor: "", pathcast: false }
-            : { source: "radar", hail: 1.0, wind: 60, torPossible: false, report: "", pathcast: false, mesonet: "" };
+        return phen === "TO" ? { ibw: "tornadoBase", source: "torDopplerIndicated", hail: "noHail", emergencyFor: "", reportOn: false, report: "", locations: "cityList" }
+            : { source: "dopplerSource", wind: "wind60mph", hail: "hailQuarterSize", observed: [], torPossible: false, destructiveLoc: "", reportOn: false, report: "", locations: "cityList" };
+    }
+    function resetCTAs(h) { h.ctas = C.defaultCTAs(h); h.sctas = C.defaultSpecial(h); }
+    // keep the CTA selections consistent with what is offered (the HID rebuilds its choices when the details change)
+    function syncCTAs(h, changed) {
+        const main = C.ctaChoices(h, "main").map(c => c.id), sp = C.ctaChoices(h, "special").map(c => c.id);
+        h.ctas = (h.ctas || []).filter(id => main.includes(id)); h.sctas = (h.sctas || []).filter(id => sp.includes(id));
+        if (h.phen === "TO" && (changed === "ibw" || changed === "source")) { const d = C.defaultCTAs(h); if (d.includes("ibwTorEmergencyCTA")) h.ctas = d; else { h.ctas = h.ctas.filter(id => id !== "ibwTorEmergencyCTA"); for (const x of d) if (!h.ctas.includes(x)) h.ctas.push(x); } }
+        if (h.phen === "SV" && changed === "torPossible") { if (h.details.torPossible && sp.includes("ibwTornadoPossibleCTA") && !h.sctas.includes("ibwTornadoPossibleCTA")) h.sctas.push("ibwTornadoPossibleCTA"); }
+        if (!h.ctas.length && !h.sctas.length && main.length) h.ctas = [main[0]];
     }
     function newHazard(phen, kind) {
         const S = A().S, [lat, lon] = A().unmerc(S.view.x, S.view.y), t = frameT(), m = defaultMotion();
         const toward = C.towardOf(m);
-        const track = kind === "line" ? { line: [C.move(lat, lon, toward - 90, 30), C.move(lat, lon, toward + 90, 30)], t } : { point: [lat, lon], t };
+        const half = C.LINE_KM / 2, track = kind === "line" ? { line: [C.move(lat, lon, toward - 90, half), C.move(lat, lon, toward + 90, half)], t } : { point: [lat, lon], t };
         const h = { id: ST.nextId++, phen, kind, status: "PENDING", etn: null, track, picks: [], motion: m, motionSrc: "default (radar storm motion)", dur: phen === "TO" ? +ST.opts.durTO : +ST.opts.durSV,
-            edited: false, details: defaults(phen), ctas: C.CTA[phen].filter(c => c.on).map(c => c.id), products: [], history: [], created: now(), user: ST.opts.user };
-        regen(h); ST.hz.push(h); select([h.id]);
+            edited: false, details: defaults(phen), products: [], history: [], created: now(), user: ST.opts.user };
+        resetCTAs(h); regen(h); ST.hz.push(h); select([h.id]);
         msg(`New ${phen}.W pending. Drag the storm dot onto the storm, then step back a few frames and drag it again to set the motion.`);
     }
 
@@ -9699,7 +9993,7 @@ const HSUI = (() => {
     function snapshot(h, t) {               // hazard as it would be issued at t
         const x = Object.assign({}, h);
         if (h.status === "PENDING" || h.status === "PROPOSED") {
-            x.start = h.start || minute(t); x.end = h.end || Math.round((x.start + h.dur * 60e3) / 300e3) * 300e3; x.etn = h.etn || nextEtn(h.phen, true);
+            x.start = h.start || minute(t); x.end = h.end || C.endTimeRound(x.start + h.dur * 60e3); x.etn = h.etn || nextEtn(h.phen, true);
         }
         x.track = trackAt(h, t);
         return x;
@@ -9730,6 +10024,7 @@ const HSUI = (() => {
         for (const id of ids) {
             const h = byId(id); if (!h) continue; const act = h._corr ? "COR" : actionFor(h);
             if (!act) continue;
+            if (act === "NEW" || act === "CON") { const errs = C.validate(h); if (errs.length) { alertBox(`${LONG[h.phen]} ${h.etn ? h.etn : "(pending)"}: ${errs.join(" · ")}`); select([h.id]); continue; } }
             try { items.push({ id, act, text: buildText(h, act), edited: false }); } catch (e) { alertBox(`${LONG[h.phen]} ${h.etn ? "#" + h.etn : ""}: ${e.message}`); }
         }
         if (items.length) openEditor(items);
@@ -9739,7 +10034,7 @@ const HSUI = (() => {
         const t = minute(now()), act = item.act;
         let text = item.edited ? item.text : buildText(h, act);
         if (act === "NEW") {
-            h.etn = nextEtn(h.phen, false); h.start = t; h.end = Math.round((t + h.dur * 60e3) / 300e3) * 300e3;
+            h.etn = nextEtn(h.phen, false); h.start = t; h.end = C.endTimeRound(t + h.dur * 60e3);
             if (!item.edited) text = buildText(h, "NEW");
             h.status = "ISSUED";
         }
@@ -9848,8 +10143,8 @@ const HSUI = (() => {
     function fmtLeft(ms) { if (ms <= 0) return "0:00"; const m = Math.floor(ms / 60e3); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; }
     function ibw(h) {
         const d = h.details;
-        if (h.phen === "TO") return [d.source === "radar" ? "RADAR IND" : "OBSERVED", d.damage ? (d.damage === "CATASTROPHIC" ? "CATA" : "CONS") : "", d.hail >= 0.75 ? d.hail.toFixed(2) + '"' : ""].filter(Boolean).join(" ");
-        return [d.wind ? d.wind + " MPH" : "", d.hail >= 0.75 ? d.hail.toFixed(2) + '"' : "", C.svrTier(d) ? C.svrTier(d).slice(0, 4) : "", d.torPossible ? "TOR POSS" : ""].filter(Boolean).join(" ");
+        if (h.phen === "TO") return [d.source && ["torDopplerIndicated", "torDopplerSquall", "torSpotterFunnelCloud"].includes(d.source) ? "RADAR IND" : "OBSERVED", d.ibw === "tornadoCatastrophic" ? "CATA" : d.ibw === "tornadoConsiderable" ? "CONS" : d.ibw === "tornadoLandspout" ? "LANDSPOUT" : "", C.hailOf(d.hail).mag >= 1 ? C.hailOf(d.hail).tag : ""].filter(Boolean).join(" ");
+        return [C.windOf(d.wind).tag, C.hailOf(d.hail).tag, C.svrTier(d) ? C.svrTier(d).slice(0, 4) : "", d.torPossible ? "TOR POSS" : ""].filter(Boolean).join(" ");
     }
     function renderConsole() {
         if (!ST.inited) return;
@@ -9857,7 +10152,7 @@ const HSUI = (() => {
         $("hsWfoLbl").textContent = ST.wfo || "";
         const rows = ST.hz.filter(h => statusOf(h, t) !== "ENDED" || t - (h.endedAt || h.end) < 60 * 60e3).sort((a, b) => (a.issued ? 1 : 0) - (b.issued ? 1 : 0) || b.id - a.id);
         tb.innerHTML = rows.length ? rows.map(h => {
-            const s = statusOf(h, t), sn = s === "PENDING" || s === "PROPOSED", st = sn ? minute(t) : h.start, en = sn ? minute(t) + h.dur * 60e3 : h.end;
+            const s = statusOf(h, t), sn = s === "PENDING" || s === "PROPOSED", st = sn ? minute(t) : h.start, en = sn ? C.endTimeRound(minute(t) + h.dur * 60e3) : h.end;
             const last = h.products[h.products.length - 1];
             return `<tr data-id="${h.id}" class="${ST.sel.includes(h.id) ? "sel" : ""} st-${s.toLowerCase()}">
               <td>${h.etn ? `${ST.wfo}-${String(h.etn).padStart(4, "0")}` : `<i>pending-${h.id}</i>`}</td>
@@ -9878,7 +10173,7 @@ const HSUI = (() => {
         const s = statusOf(h, now()), m = $("hsMenu"), items = [];
         const multi = ST.sel.length > 1 && ST.sel.includes(h.id);
         if (s === "PENDING" || s === "PROPOSED") { items.push(["Preview", () => preview(multi ? ST.sel : [h.id])]); if (s === "PENDING") items.push(["Propose", () => { (multi ? ST.sel : [h.id]).forEach(i => { const x = byId(i); if (x && x.status === "PENDING") x.status = "PROPOSED"; }); renderConsole(); renderHID(); }]); items.push([multi ? `Issue ${ST.sel.length} Selected` : "Issue", () => preview(multi ? ST.sel : [h.id])]); items.push([multi ? `Delete ${ST.sel.length} Selected` : "Delete This", () => del(multi ? ST.sel : [h.id])]); }
-        if (s === "ISSUED") { items.push(["Preview Update (CON)", () => preview([h.id])]); items.push(["End This", () => { h.userEnding = true; h.ending = h.ending || { reason: C.ENDINGS[h.phen][0][0] }; select([h.id]); }]); }
+        if (s === "ISSUED") { items.push(["Preview Update (CON)", () => preview([h.id])]); items.push(["End This", () => { h.userEnding = true; h.ending = h.ending || { option: C.endingOptions(h)[1].id, remarks: [] }; select([h.id]); }]); }
         if (s === "ENDING" && h.userEnding) { items.push(["Preview (CAN)", () => preview([h.id])]); items.push(["Revert This", () => { h.userEnding = false; renderConsole(); renderHID(); }]); }
         if (s === "ENDING" && !h.userEnding || s === "ELAPSING") items.push(["Preview (EXP)", () => preview([h.id])]);
         if (h.products.length) { const age = Math.round((now() - h.products[h.products.length - 1].t) / 60e3); if (s !== "ENDED") items.push([`Correct This Event (issued ${age} min ago)`, () => { h._corr = true; preview([h.id]); }]); items.push(["View Products", () => viewProducts(h)]); }
@@ -9892,56 +10187,65 @@ const HSUI = (() => {
 
     // ------------------------------------------------------------------ Hazard Information Dialog
     const opt = (v, l, cur) => `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(l)}</option>`;
-    const HAILS = [[0, "None / < 0.75\""], ...C.HAIL.map(([v, n]) => [v, `${v.toFixed(2)}" ${n}`])];
+    // HID layout follows MetaData_TO_W / MetaData_SV_W: Time Range, Geometry (storm track), then Details
     function renderHID() {
         const el = $("hsHID"); if (!el || !ST.inited) return;
         const sel = ST.sel.map(byId).filter(Boolean);
         if (!sel.length) { el.innerHTML = `<div class="hs-hid-empty">Select a hazard in the Console or on the map, or start one with <b>🌪 Storm Track</b>.</div>`; return; }
         if (!sel.some(h => h.id === ST.hid)) ST.hid = sel[0].id;
-        const h = byId(ST.hid), t = now(), s = statusOf(h, t), d = h.details, pend = s === "PENDING" || s === "PROPOSED", ed = editable(h);
+        const h = byId(ST.hid), t = now(), s = statusOf(h, t), d = h.details, pend = s === "PENDING" || s === "PROPOSED", ed = editable(h), act = h._corr ? "COR" : actionFor(h);
+        const ending = act === "CAN" || act === "EXP";
         const tabs = sel.length > 1 ? `<div class="hs-hid-tabs">${sel.map(x => `<button data-h="${x.id}" class="${x.id === h.id ? "on" : ""}" style="border-bottom-color:${COL[x.phen]}">${x.phen}.W ${x.etn || "p" + x.id}</button>`).join("")}</div>` : "";
-        const srcs = h.phen === "TO" ? C.TOR_SOURCES : C.SVR_SOURCES;
-        let html = tabs + `<div class="hs-hid-head" style="border-left-color:${COL[h.phen]}"><b>${LONG[h.phen]}</b><br>${h.etn ? `ETN ${String(h.etn).padStart(4, "0")}` : "Not yet issued"} · <span class="hs-st">${s}</span>${h.products.length ? " · last " + h.products[h.products.length - 1].act : ""}</div>`;
-        // Hazard type & time
-        html += `<fieldset class="hs-grp"><legend>Hazard</legend>`;
+        const radio = (name, f, v, l, cur, extra) => `<label class="hs-radio"><input type="radio" name="${name}" data-f="${f}" value="${esc(v)}" ${String(cur) === String(v) ? "checked" : ""} ${extra || ""}> ${esc(l)}</label>`;
+        let html = tabs + `<div class="hs-hid-head" style="border-left-color:${h.phen === "TO" && d.ibw === "tornadoCatastrophic" ? "#bd30ab" : COL[h.phen]}"><b>${LONG[h.phen]}</b><br>${h.etn ? `ETN ${String(h.etn).padStart(4, "0")}` : "Not yet issued"} · <span class="hs-st">${s}</span>${h.products.length ? " · last " + h.products[h.products.length - 1].act : ""}</div>`;
+        // Time Range
+        html += `<fieldset class="hs-grp"><legend>Time Range</legend>`;
         if (pend) html += `<label class="hs-row">Type <select data-f="phen">${opt("TO", "TO.W Tornado Warning", h.phen)}${opt("SV", "SV.W Severe Thunderstorm Warning", h.phen)}</select></label>
-            <label class="hs-row">Duration <select data-f="dur">${[15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 75, 90].map(v => opt(v, v + " min", h.dur)).join("")}</select> <span class="hs-dim">until ~${lt(Math.round((minute(t) + h.dur * 60e3) / 300e3) * 300e3)}</span></label>`;
-        else html += `<div class="hs-row">Issued ${lt(h.start)} (${zt(h.start)}) · expires ${lt(h.end)} (${zt(h.end)}) · ${fmtLeft(h.end - t)} left</div>`;
+            <label class="hs-row">Duration <select data-f="dur">${C.DURATIONS[h.phen].map(v => opt(v, v + " min", h.dur)).join("")}</select> <span class="hs-dim">ends ${lt(C.endTimeRound(minute(t) + h.dur * 60e3))} (end times round to 15 min)</span></label>`;
+        else html += `<div class="hs-row">Start ${lt(h.start)} (${zt(h.start)}) · End ${lt(h.end)} (${zt(h.end)}) · ${fmtLeft(h.end - t)} left</div>`;
         html += `</fieldset>`;
-        // Storm motion / track
+        // Geometry / storm track
         html += `<fieldset class="hs-grp"><legend>Storm Track</legend>
             <div class="hs-row">${h.kind === "line" ? "Line of storms" : "One storm"} · motion from <b>${esc(h.motionSrc)}</b></div>
-            <label class="hs-row">From <input data-f="mdir" type="number" min="0" max="359" value="${Math.round(h.motion.dir)}" style="width:54px" ${ed ? "" : "disabled"}>° at <input data-f="mspd" type="number" min="0" max="120" value="${Math.round(h.motion.spd)}" style="width:50px" ${ed ? "" : "disabled"}> kt <span class="hs-dim">(${Math.round(h.motion.spd * 1.15078)} mph toward ${C.dir16(C.towardOf(h.motion))})</span></label>
+            <label class="hs-row">From <input data-f="mdir" type="number" min="0" max="359" value="${Math.round(h.motion.dir)}" style="width:54px" ${ed ? "" : "disabled"}>° at <input data-f="mspd" type="number" min="0" max="120" value="${Math.round(h.motion.spd)}" style="width:50px" ${ed ? "" : "disabled"}> kt <span class="hs-dim">(${Math.round(h.motion.spd * 1.16 / 5) * 5} mph toward ${C.dir8(C.towardOf(h.motion))})</span></label>
             ${ed ? `<div class="hs-row"><button class="hs-btn" data-a="center">Drag Me To Storm (re-center dot)</button> <button class="hs-btn" data-a="reset" ${h.edited ? "" : "disabled"}>Reset Shape</button></div>` : ""}
             <div class="hs-note">${h.picks.length ? `${h.picks.length} dot position${h.picks.length > 1 ? "s" : ""} set (${[...new Set(h.picks.map(p => zt(p.t)))].join(", ")}).` : "Drag the dot onto the storm on the newest frame, then step back 2-4 frames (← key) and drag it onto the storm there."}${h.edited ? " Polygon hand-edited." : ""}${h.cutFrac > 0.02 ? ` ${Math.round(h.cutFrac * 100)}% of the drawn shape is outside the ${h.issued ? "original warning" : ST.wfo + " area"} and was clipped.` : ""}</div></fieldset>`;
-        // Details (source above IBW tags)
-        if (s !== "ENDED") {
-            html += `<fieldset class="hs-grp"><legend>Details</legend><div class="hs-sub">Source</div>`;
-            html += srcs.map(([v, l]) => `<label class="hs-radio"><input type="radio" name="hsSrc" data-f="source" value="${v}" ${d.source === v ? "checked" : ""}> ${esc(l)}</label>`).join("");
-            if (h.phen === "SV" && d.source === "mesonet") html += `<label class="hs-row">Station / gust <input data-f="mesonet" value="${esc(d.mesonet)}" placeholder="e.g. KJKL measured 64 mph" style="width:180px"></label>`;
-            html += `<div class="hs-sub">IBW Tags</div>`;
+        // Details
+        html += `<fieldset class="hs-grp"><legend>Details</legend>`;
+        if (ending) {
+            const en = h.ending || (h.ending = { option: C.endingOptions(h)[1].id, remarks: [] });
+            html += `<div class="hs-sub">Ending Option(s)</div>` + C.endingOptions(h).map(o => radio("hsEnd", "e:option", o.id, o.label, en.option)).join("");
+            if (en.option === "framedTextOption") html += `<textarea data-e="custom" rows="3" style="width:100%" placeholder="Custom ending synopsis">${esc(en.custom || "")}</textarea>`;
+            html += `<div class="hs-sub">Ending Remarks</div>` + C.endingRemarks(h, en.option).map(r => `<label class="hs-radio"><input type="checkbox" data-e="remark" value="${r.id}" ${(en.remarks || []).includes(r.id) ? "checked" : ""}> ${esc(r.label)}</label>`).join("");
+        } else if (s !== "ENDED") {
             if (h.phen === "TO") {
-                html += `<label class="hs-row">Tornado <b>${d.source === "radar" ? "RADAR INDICATED" : "OBSERVED"}</b> <span class="hs-dim">(set by the source)</span></label>
-                  <label class="hs-row">Damage threat <select data-f="damage">${opt("", "None (base)", d.damage)}${opt("CONSIDERABLE", "Considerable (PDS)", d.damage)}${opt("CATASTROPHIC", "Catastrophic (Tornado Emergency)", d.damage)}</select></label>
-                  ${d.damage === "CATASTROPHIC" ? `<label class="hs-row">Emergency for <input data-f="emergencyFor" value="${esc(d.emergencyFor)}" placeholder="e.g. London and East Bernstadt" style="width:190px"></label>` : ""}
-                  <label class="hs-row">Max hail <select data-f="hail">${HAILS.map(([v, l]) => opt(v, l, d.hail)).join("")}</select></label>`;
+                html += `<div class="hs-sub">IBW Type</div>` + C.TOR_IBW.map(x => radio("hsIbw", "ibw", x.id, x.label, d.ibw)).join("");
+                if (d.ibw === "tornadoCatastrophic") html += `<label class="hs-row">Location: <input data-f="emergencyFor" value="${esc(d.emergencyFor)}" placeholder="Enter Tornado Emergency Location" style="flex:1"></label>`;
+                const srcs = d.ibw === "tornadoCatastrophic" ? C.TOR_SOURCES.filter(x => C.TOR_CAT_SOURCES.includes(x[0])) : C.TOR_SOURCES;
+                html += `<div class="hs-sub">Source</div>` + srcs.map(x => radio("hsSrc", "source", x[0], x[1], d.source)).join("");
+                html += `<label class="hs-row">Max Hail: <select data-f="hail">${C.HAILOPT.map(o => opt(o.id, o.label, d.hail)).join("")}</select></label>`;
             } else {
-                html += `<label class="hs-row">Max wind gust <select data-f="wind">${[[0, "None (hail only)"], [60, "60 mph"], [70, "70 mph"], [80, "80 mph"], [90, "90 mph"], [100, "100 mph"]].map(([v, l]) => opt(v, l, d.wind)).join("")}</select></label>
-                  <label class="hs-row">Max hail <select data-f="hail">${HAILS.map(([v, l]) => opt(v, l, d.hail)).join("")}</select></label>
-                  <label class="hs-row"><input type="checkbox" data-f="torPossible" ${d.torPossible ? "checked" : ""}> Tornado possible</label>
-                  <div class="hs-row">Damage threat: <b>${C.svrTier(d) || "BASE"}</b> <span class="hs-dim">(from the magnitudes: 70 mph / 1.75" considerable, 80 mph / 2.75" destructive)</span></div>`;
+                html += `<div class="hs-sub">Source</div>` + C.SVR_SOURCES.map(x => radio("hsSrc", "source", x[0], x[1], d.source)).join("");
+                html += `<label class="hs-row">Max Wind: <select data-f="wind">${C.WINDOPT.map(o => opt(o.id, o.label, d.wind)).join("")}</select></label>
+                  <label class="hs-row">Max Hail: <select data-f="hail">${C.HAILOPT.map(o => opt(o.id, o.label, d.hail)).join("")}</select></label>`;
+                const ibwId = C.svrIbw(d);
+                html += `<div class="hs-row">IBW Type: <b>${esc((C.SVR_IBW.find(x => x.id === ibwId) || {}).label)}</b> <span class="hs-dim">(from Max Wind / Max Hail)</span></div>`;
+                if (ibwId === "svrDestructive") html += `<label class="hs-row" style="color:#c00;font-weight:700">Location(s): <input data-f="destructiveLoc" value="${esc(d.destructiveLoc)}" placeholder="Enter Destructive Storm Location(s)" style="flex:1"></label>`;
+                if (C.isHumanSvr(d.source)) {
+                    const ch = []; if (C.windOf(d.wind).mag >= 60) ch.push(["observedWind", "Select for observed wind"]); if (C.hailOf(d.hail).id !== "noHail") ch.push(["observedHail", "Select for observed hail"]);
+                    if (ch.length) html += `<div class="hs-sub" style="color:#c00">*** SELECT OBSERVED HAZARD(S) ***</div>` + ch.map(([v, l]) => `<label class="hs-radio"><input type="checkbox" data-f="observed" value="${v}" ${(d.observed || []).includes(v) ? "checked" : ""}> ${l}</label>`).join("");
+                }
+                html += `<div class="hs-sub">****** TORNADO TAG ******</div><label class="hs-radio"><input type="checkbox" data-f="torPossible" ${d.torPossible ? "checked" : ""}> SELECT FOR TORNADO...POSSIBLE</label>`;
             }
-            html += `<label class="hs-row" title="Optional sentence added after HAZARD, e.g. a spotter report">Report text <input data-f="report" value="${esc(d.report)}" placeholder="optional" style="width:190px"></label>`;
-            html += `<div class="hs-sub">Locations</div><label class="hs-radio"><input type="radio" name="hsLoc" data-f="pathcast" value="0" ${!d.pathcast ? "checked" : ""}> Locations impacted list</label><label class="hs-radio"><input type="radio" name="hsLoc" data-f="pathcast" value="1" ${d.pathcast ? "checked" : ""}> Pathcast (towns with times)</label>`;
-            html += `</fieldset><fieldset class="hs-grp"><legend>Calls To Action</legend>` + C.CTA[h.phen].map(c => `<label class="hs-radio"><input type="checkbox" data-cta="${c.id}" ${h.ctas.includes(c.id) ? "checked" : ""}> ${esc(c.label)}</label>`).join("") + `</fieldset>`;
+            html += `<div class="hs-sub">****** REPORT DETAILS *******</div><label class="hs-radio"><input type="checkbox" data-f="reportOn" ${d.reportOn ? "checked" : ""}> Select to include a hazard or damage report</label>`;
+            if (d.reportOn) html += `<label class="hs-row">Report Details: <textarea data-f="report" rows="2" style="flex:1" placeholder="At 1245 PM, 2 inch hail was reported...">${esc(d.report)}</textarea></label>`;
+            html += `<div class="hs-sub">Locations Affected</div>` + [["cityList", "List of Cities"], ["chronoCityList", "Chronological List of Cities"], ["shortenedPathcast", "Shortened Pathcast (10 min)"], ["pathcast", "Pathcast"]].map(([v, l]) => radio("hsLoc", "locations", v, l, d.locations)).join("");
+            html += `</fieldset><fieldset class="hs-grp"><legend>Calls To Action</legend>` + C.ctaChoices(h, "main").map(c => `<label class="hs-radio"><input type="checkbox" data-cta="${c.id}" ${(h.ctas || []).includes(c.id) ? "checked" : ""}> ${esc(c.label)}</label>`).join("")
+                + `<div class="hs-sub">Special Calls To Action</div>` + C.ctaChoices(h, "special").map(c => `<label class="hs-radio"><input type="checkbox" data-scta="${c.id}" ${(h.sctas || []).includes(c.id) ? "checked" : ""}> ${esc(c.label)}</label>`).join("");
         }
-        // ending options
-        const act = h._corr ? "COR" : actionFor(h);
-        if (act === "CAN" || act === "EXP") {
-            const en = h.ending || (h.ending = { reason: C.ENDINGS[h.phen][0][0] });
-            html += `<fieldset class="hs-grp"><legend>${act === "CAN" ? "Cancel" : "Expiration"} Statement</legend>` + C.ENDINGS[h.phen].map(([v, l]) => `<label class="hs-radio"><input type="radio" name="hsEnd" data-e="reason" value="${v}" ${en.reason === v ? "checked" : ""}> ${esc(l)}</label>`).join("")
-                + `<label class="hs-row">Remark <input data-e="remark" value="${esc(en.remark || "")}" placeholder="e.g. gusty winds still possible" style="width:190px"></label><label class="hs-radio"><input type="checkbox" data-e="reportCta" ${en.reportCta ? "checked" : ""}> Add the "report severe weather" statement</label></fieldset>`;
-        }
+        html += `</fieldset>`;
+        const errs = !ending && s !== "ENDED" ? C.validate(h) : [];
+        if (errs.length) html += `<div class="hs-valid">${errs.map(esc).join("<br>")}</div>`;
         // buttons
         html += `<div class="hs-hid-btns">`;
         if (pend) html += `<button class="hs-btn" data-a="preview">Preview</button>${s === "PENDING" ? `<button class="hs-btn" data-a="propose">Propose</button>` : ""}<button class="hs-btn hs-pri" data-a="issue">Issue</button>`;
@@ -9955,19 +10259,25 @@ const HSUI = (() => {
         el.innerHTML = html;
     }
     function hidChange(e) {
-        const h = byId(ST.hid); if (!h) return; const f = e.target.dataset.f, cta = e.target.dataset.cta, en = e.target.dataset.e;
-        if (f) {
-            const v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
-            if (f === "phen") { h.phen = v; h.details = defaults(v); h.ctas = C.CTA[v].filter(c => c.on).map(c => c.id); h.dur = v === "TO" ? +ST.opts.durTO : +ST.opts.durSV; regen(h, true); }
+        const h = byId(ST.hid); if (!h) return; const tg = e.target, f = tg.dataset.f, cta = tg.dataset.cta, scta = tg.dataset.scta, en = tg.dataset.e;
+        if (f && f.startsWith("e:")) { h.ending = h.ending || { remarks: [] }; h.ending[f.slice(2)] = tg.value; h.ending.remarks = (h.ending.remarks || []).filter(id => C.endingRemarks(h, h.ending.option).some(r => r.id === id)); }
+        else if (f) {
+            const d = h.details, v = tg.type === "checkbox" ? tg.checked : tg.value;
+            if (f === "phen") { h.phen = v; h.details = defaults(v); h.dur = v === "TO" ? +ST.opts.durTO : +ST.opts.durSV; resetCTAs(h); regen(h, true); }
             else if (f === "dur") { h.dur = +v; regen(h, true); }
             else if (f === "mdir" || f === "mspd") { h.motion = { dir: f === "mdir" ? (+v + 360) % 360 : h.motion.dir, spd: f === "mspd" ? Math.max(0, +v) : h.motion.spd }; h.motionSrc = "typed in"; regen(h, true); }
-            else if (f === "hail") h.details.hail = +v;
-            else if (f === "wind") h.details.wind = +v;
-            else if (f === "pathcast") h.details.pathcast = v === "1";
-            else h.details[f] = v;
-        } else if (cta) { h.ctas = e.target.checked ? [...new Set(h.ctas.concat(cta))] : h.ctas.filter(c => c !== cta); h.ctas = C.CTA[h.phen].map(c => c.id).filter(id => h.ctas.includes(id)); }
-        else if (en) { h.ending = h.ending || {}; h.ending[en] = e.target.type === "checkbox" ? e.target.checked : e.target.value; }
-        renderHID(); renderConsole(); A().requestDraw();
+            else if (f === "observed") d.observed = tg.checked ? [...new Set((d.observed || []).concat(tg.value))] : (d.observed || []).filter(x => x !== tg.value);
+            else d[f] = v;
+            if (f === "ibw" && v === "tornadoCatastrophic" && !C.TOR_CAT_SOURCES.includes(d.source)) d.source = "torConfirmedDoppler";
+            if (f === "source" && h.phen === "SV" && !C.isHumanSvr(v)) d.observed = [];
+            if ((f === "wind" || f === "hail") && h.phen === "SV") d.observed = (d.observed || []).filter(x => (x === "observedWind" ? C.windOf(d.wind).mag >= 60 : C.hailOf(d.hail).id !== "noHail"));
+            syncCTAs(h, f);
+        } else if (cta) { h.ctas = tg.checked ? [...new Set((h.ctas || []).concat(cta))] : h.ctas.filter(c => c !== cta); }
+        else if (scta) { h.sctas = tg.checked ? [...new Set((h.sctas || []).concat(scta))] : (h.sctas || []).filter(c => c !== scta); }
+        else if (en === "remark") { h.ending.remarks = tg.checked ? [...new Set((h.ending.remarks || []).concat(tg.value))] : (h.ending.remarks || []).filter(x => x !== tg.value); }
+        else if (en) { h.ending = h.ending || {}; h.ending[en] = tg.value; }
+        if (tg.tagName !== "TEXTAREA" && !(tg.tagName === "INPUT" && tg.type === "text")) renderHID();
+        renderConsole(); A().requestDraw();
     }
     function hidClick(e) {
         const tb = e.target.closest("button[data-h]"); if (tb) { ST.hid = +tb.dataset.h; renderHID(); A().requestDraw(); return; }
@@ -9975,7 +10285,7 @@ const HSUI = (() => {
         const a = b.dataset.a;
         if (a === "preview" || a === "issue") preview(ST.sel.length > 1 && (h.status === "PENDING" || h.status === "PROPOSED") && a === "issue" ? ST.sel.filter(i => { const x = byId(i); return x && (x.status === "PENDING" || x.status === "PROPOSED"); }) : [h.id]);
         else if (a === "propose") { h.status = "PROPOSED"; }
-        else if (a === "end") { h.userEnding = true; h.ending = h.ending || { reason: C.ENDINGS[h.phen][0][0] }; }
+        else if (a === "end") { h.userEnding = true; h.ending = h.ending || { option: C.endingOptions(h)[1].id, remarks: [] }; }
         else if (a === "revert") h.userEnding = false;
         else if (a === "nocorr") h._corr = false;
         else if (a === "products") viewProducts(h);
@@ -10016,8 +10326,8 @@ const HSUI = (() => {
     const ll2s = (p) => A().ll2scr(p[0], p[1]);
     function drawHazard(c, h, t, sel) {
         const s = statusOf(h, t), col = COL[h.phen], d = h.details;
-        const tier = h.phen === "TO" ? (d.damage === "CATASTROPHIC" ? 3 : d.damage ? 2 : 1) : (C.svrTier(d) === "DESTRUCTIVE" ? 3 : C.svrTier(d) ? 2 : 1);
-        const lineCol = tier === 3 ? (h.phen === "TO" ? "#ff40ff" : "#ff8c00") : col;
+        const tier = h.phen === "TO" ? (d.ibw === "tornadoCatastrophic" ? 3 : d.ibw === "tornadoConsiderable" ? 2 : 1) : (C.svrTier(d) === "DESTRUCTIVE" ? 3 : C.svrTier(d) ? 2 : 1);
+        const lineCol = tier === 3 ? (h.phen === "TO" ? "#bd30ab" : "#ff8c00") : col;           // HS: tornado emergency purple (0.74, 0.19, 0.67)
         const poly = h.clipPoly || h.poly; if (!poly) return;
         const path = (P) => { c.beginPath(); P.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); };
         path(poly);
