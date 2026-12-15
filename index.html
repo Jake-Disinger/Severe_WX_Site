@@ -606,6 +606,44 @@ body.rd-full > *:not(#radarHost) { }
 .hs-score th, .hs-score td { border: 1px solid #bdbdbd; padding: 3px 7px; text-align: left; vertical-align: top; }
 .hs-score th { background: #dcdcdc; }
 #hsScoreBody h4 { margin: 10px 0 2px; color: #1d3557; }
+
+/* ---- V5.7.2: AWIPS practice-mode look (CAVE turns its chrome orange in practice mode) ---- */
+#radarView.hs-on .rd-right { background: #e4e4e4; }
+.hs-console { background: #d6d6d6; }
+.hs-console .hs-tb { background: #d6d6d6; border-bottom: 1px solid #8a8a8a; }
+.hs-console .hs-title { font-weight: 400; font-size: 12.5px; color: #000; }
+.hs-console .hs-tablewrap { background: #fff; margin: 0 4px 4px; border: 1px solid #8a8a8a; }
+.hs-table th { background: #f0f0f0; color: #000; font-weight: 400; border-right: 1px solid #c8c8c8; border-bottom: 1px solid #a0a0a0; white-space: nowrap; }
+.hs-table td { background: #fff; color: #000; border-bottom: 1px solid #e6e6e6; white-space: nowrap; }
+.hs-table tr.sel td { background: #3875d7; color: #fff; }
+.hs-table td.hs-ht, .hs-table tr.sel td.hs-ht { color: #000; text-align: center; }
+.hs-table td.hs-c { text-align: center; }
+.hs-tlbar { background: #9a9a9a !important; height: 12px; top: 50%; transform: translateY(-50%); border: 1px solid #555; }
+.hs-tlh { position: relative; height: 26px; min-width: 260px; }
+.hs-tlh span { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-size: 10.5px; }
+.hs-tlh i { position: absolute; bottom: 0; height: 4px; border-left: 1px solid #555; }
+.hs-tlh i.hr { height: 8px; }
+.hs-tlh b { position: absolute; bottom: 8px; transform: translateX(-50%); font-weight: 400; font-size: 10px; }
+.hs-hid { background: #e4e4e4; color: #000; }
+.hs-hid-tabs button { background: #d0d0d0; border: 1px solid #999; border-bottom: none; border-radius: 3px 3px 0 0; }
+.hs-hid-tabs button.on { background: #e4e4e4; }
+.hs-hid-state { font-size: 11px; margin: 0 0 4px; }
+.hs-sec { font-weight: 700; margin: 7px 0 3px; border-bottom: 1px solid #9e9e9e; padding-bottom: 1px; }
+.hs-grid { display: grid; grid-template-columns: auto 1fr; gap: 3px 6px; align-items: center; }
+.hs-grid > label { margin: 0 !important; text-align: right; }
+.hs-grid select { width: 100%; }
+.hs-dt { display: flex; gap: 3px; align-items: center; flex-wrap: wrap; }
+.hs-dt input { width: auto !important; }
+.hs-pm { min-width: 20px; padding: 0 4px; background: #eee; border: 1px solid #888; border-radius: 2px; cursor: pointer; }
+.hs-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 3px 0; }
+.hs-row .hs-chk { display: inline-flex; gap: 3px; align-items: center; }
+.hs-hid .hs-btn { background: #eee; color: #000; border: 1px solid #7a7a7a; border-radius: 3px; padding: 2px 9px; }
+.hs-details { background: #fff; border: 1px solid #9e9e9e; padding: 4px 6px; max-height: 46vh; overflow-y: auto; }
+.hs-grp.hs-plain { background: transparent; border: none; padding: 0; margin: 0 0 4px; }
+.hs-coll { font-weight: 700; margin: 6px 0 3px; padding: 2px 4px; background: #f3f3f3; border: 1px solid #ccc; }
+.hs-note { font-size: 11px; color: #332; }
+.hs-dim { color: #553; font-size: 11px; }
+.hs-table th.hs-tl-h, .hs-table td.hs-tl { min-width: 280px; width: 30%; }
 </style>
 </head>
 <body class="severe-mode">
@@ -617,7 +655,7 @@ body.rd-full > *:not(#radarHost) { }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.7.1 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.7.2 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -1281,7 +1319,7 @@ body.rd-full > *:not(#radarHost) { }
 </li>
 </ul>
 <h2>3C. Hazard Services (warning practice)</h2>
-<p>Press <strong>Hazard Services</strong> in the radar's top bar. It is laid out like AWIPS HS-Convective: the <strong>Console</strong> docks under the map, the <strong>Hazard Information Dialog (HID)</strong> opens on the right (the map controls move to the <em>Map &amp; Display</em> tab), and the <strong>Product Editor</strong> opens over the map. The light-gray widgets copy CAVE's look. Everything is practice: products are only shown and saved in your browser session, never sent, and ETNs are practice numbers.</p>
+<p>Press <strong>Hazard Services</strong> in the radar's top bar. It is laid out like AWIPS HS-Convective: the <strong>Console</strong> docks under the map, the <strong>Hazard Information Dialog (HID)</strong> opens on the right (the map controls move to the <em>Map &amp; Display</em> tab), and the <strong>Product Editor</strong> opens over the map. The Console and HID copy CAVE's field layout in its light-gray look. Everything is practice: products are only shown and saved in your browser session, never sent, and ETNs are practice numbers.</p>
 <p><strong>Where the behaviour comes from.</strong> The HID choices, the product wording and the Storm Track Tool's polygon sizes follow the AWIPS Hazard Services baseline source that NSF Unidata publishes (<code>Unidata/awips2-hazards</code>, branch <code>unidata_23.4.3</code>, merged from NWS build 23.4.2). That source was only read, not run, and its logic was rewritten in the page's JavaScript. The files used:
 - <code>MetaData_TO_W.py</code>, <code>MetaData_SV_W.py</code> and <code>CommonMetaData_Convective.py</code> for the HID;
 - <code>IBW_InformationDictionary.py</code> and <code>IBW_Text.py</code> for HAZARD/SOURCE/IMPACT and the tags;
@@ -1294,14 +1332,23 @@ body.rd-full > *:not(#radarHost) { }
 <p><strong>Office.</strong> The office comes from the radar's location (NWS API), with its name, time zone and WMO header region. Its counties come from IEM, and the office boundary is drawn dashed on the map. Change it under <strong>Setup</strong>, along with your signature, default durations, clipping to the office's counties, and the outline. <strong>Hide real XXX warnings</strong> (on by default) hides the real warnings from your practice office on the map so they don't give the answer away.</p>
 <p><strong>Workflow.</strong>
 1. <strong>Storm Track</strong> (Console) opens the Storm Track Tool dialog: pick <strong>TO.W</strong> or <strong>SV.W</strong> and <strong>One Storm</strong> or <strong>Line of Storms</strong>. A pending hazard appears with its <strong>Drag Me To Storm</strong> dot at the map centre (a line starts 70 km long), using the radar's storm motion as a first guess.
-2. Drag the dot onto the storm (for a line, drag each end, or the middle square to move the whole line) on the newest frame. Step back 2-4 frames (← key) and drag it onto the storm there: the motion comes from those positions, and the track is anchored at the newest one. Past positions show as circles at each loaded frame, and future positions are marked every 15 minutes in local time.
+2. Drag the dot onto the storm (for a line, drag each end, or the middle square to move the whole line) on the newest frame. Step back 2-4 frames (← key) and drag it onto the storm there: the motion comes from those positions, and the track is anchored at the newest one. The map drawing matches HS in D2D:
+   - a pending hazard is a thin white outline with hollow triangles at its vertices;
+   - the area that will actually be warned (clipped to the office's counties) is stippled, with a white <strong>W</strong> in each county;
+   - the event number and type (e.g. <code>601 TO.W</code>) sits in the middle in the hazard colour (yellow SVR, red TOR);
+   - the track is a white line with cross ticks every 5 minutes, running back through earlier positions to an arrow at the end position;
+   - the storm is a hollow circle, and the current and end times are labelled in Zulu in the hazard colour.
+   Event numbers count up in your browser like HS event IDs; ETNs are only given at issuance.
 3. The first-guess polygon uses the Storm Track Tool's settings:
    - Half-width 6 km for TOR and 10 km for SVR at the last observed position, growing 5 km per hour.
    - 5 km behind the storm (10 km for a line) and 8 km (+1 km/h) beyond its end-time position.
    - Clipped to the office's counties, at most 20 vertices; slivers under ~4 km² are dropped.</p>
-<p>Edit it by dragging vertices; double-click an edge to add a vertex; right-click a vertex to remove it; Shift-drag to move the whole polygon. <strong>Reset Shape</strong> goes back to the track polygon. Unedited pending polygons follow the storm as the clock runs.
+<p>Edit it by dragging vertices (with <strong>Update hazard hatched area</strong> ticked, the stippled area follows while you drag); double-click an edge to add a vertex; right-click a vertex to remove it; Shift-drag to move the whole polygon. <strong>Reset Shape</strong> goes back to the track polygon. Unedited pending polygons follow the storm as the clock runs.
 4. <strong>HID</strong> (as in HS):
-   - <strong>Time Range</strong>: TOR durations 15-60 min (default 30); SVR 15-90 min (default 45). End times round to the nearest 15 minutes.
+   - <strong>Type</strong>: Category <em>Short Fuse</em> and the hazard type (changeable while pending).
+   - <strong>Geometry</strong>: <strong>Track</strong> brings the dot back to the map centre; <strong>Point/Line</strong> switches between one storm and a line; it shows <em>Bearing</em> and <em>Speed</em>. <strong>Update SRM</strong> sends the motion to the radar's storm-relative velocity. <strong>Motionless</strong> sets the speed to 0, and <strong>Update hazard hatched area</strong> re-clips while you edit.
+   - <strong>Preview...</strong> opens the Product Editor, where you issue; <strong>Propose</strong> marks it proposed.
+   - <strong>Time Range</strong>: start and end date/time, End −/+ in 5-minute steps, and the Duration list. TOR durations 15-60 min (default 30); SVR 15-90 min (default 45). End times round to the nearest 15 minutes.
    - <strong>Tornado</strong>:
      - IBW Type: Landspout/Weak Tornado, Base, Considerable, or Tornado Emergency. The emergency needs a location and the (EMER) CTA, and its polygon turns purple.
      - Source: ten choices, e.g. Doppler radar indicated, squall line with embedded tornadoes, radar confirmed (TDS), spotters, law enforcement, emergency management, media, public, waterspout moving onshore, or a funnel cloud. A tornado emergency only allows confirmed sources.
@@ -1766,6 +1813,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 <li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
 <li><strong>Dec 14 2026 (V5.6)</strong>: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.</li>
+<li><strong>Dec 14 2026 (V5.7.2)</strong>: Pending polygons and the storm track are drawn as in AWIPS D2D: white outline with triangle vertices, stippled warned area, a W per county, event label, ticked track with an arrow and Zulu times. The HID was laid out as Type / Time Range / Geometry / Details / Calls to Action, with Track, Point/Line, Update SRM, Motionless and Update hazard hatched area. The Console now has the HS columns (Lock Status, ETNs, Hazard Type, IBW Type, End/Expiration Time, Time to Expiration, VTEC Actions, Status, Site ID) and a timeline with hour and 10-minute marks.</li>
 <li><strong>Dec 14 2026 (V5.7.1)</strong>: Hazard Services rebuilt from the AWIPS HS-Convective baseline source: HID fields and validation, IBW types and sources, smart and special CTAs, ending options/remarks, the formatter's exact wording and tags, Storm Track Tool polygon sizes, 15-minute end times; town populations for city lists and "or … of" references.</li>
 <li><strong>Dec 14 2026 (V5.7)</strong>: <strong>Hazard Services</strong> warning practice in the Radar tab (Console, Storm Track Tool, HID, Product Editor, TOR/SVR/SVS NEW-CON-CAN-EXP-COR text, office clipping, scorecard against storm reports and the real warnings) and <strong>DRT</strong> playback of past cases.</li>
 <li><strong>Dec 14 2026 (V5.6.1)</strong>: Radar basemaps and town labels switched to keyless Esri tiles after CARTO began watermarking keyless tiles ("API key required"); CARTO styles remain available with an optional key.</li>
@@ -9304,7 +9352,7 @@ const HSCORE = (() => {
                 const ns = fy > 0.18 ? "north" : fy < -0.18 ? "south" : "", ew = fx > 0.18 ? "east" : fx < -0.18 ? "west" : "";
                 portion = ns && ew ? ns + ew + "ern" : ns ? ns + "ern" : ew ? ew + "ern" : "central";
             }
-            out.push({ fips: c.fips, name: c.name, st: c.st, stName: c.stName, region: c.region, frac, portion, cells: q.n });
+            out.push({ fips: c.fips, name: c.name, st: c.st, stName: c.stName, region: c.region, frac, portion, cells: q.n, wc: P.inv(q.sx / q.n, q.sy / q.n) });
         });
         out.sort((a, b) => a.st === b.st ? a.name.localeCompare(b.name) : a.st.localeCompare(b.st));
         return { poly: outline, counties: out, cutFrac: inWarn ? 1 - kept / inWarn : 0, pieces: L };
@@ -9979,11 +10027,13 @@ const HSUI = (() => {
         if (h.phen === "SV" && changed === "torPossible") { if (h.details.torPossible && sp.includes("ibwTornadoPossibleCTA") && !h.sctas.includes("ibwTornadoPossibleCTA")) h.sctas.push("ibwTornadoPossibleCTA"); }
         if (!h.ctas.length && !h.sctas.length && main.length) h.ctas = [main[0]];
     }
+    const endOf = (h, t) => h.endOv ? Math.max(minute(t) + 5 * 60e3, h.endOv) : C.endTimeRound(minute(t) + h.dur * 60e3);
+    function nextEventId() { const n = (LS.get("hsEventId", 600) || 600) + 1; LS.set("hsEventId", n); return n; }
     function newHazard(phen, kind) {
         const S = A().S, [lat, lon] = A().unmerc(S.view.x, S.view.y), t = frameT(), m = defaultMotion();
         const toward = C.towardOf(m);
         const half = C.LINE_KM / 2, track = kind === "line" ? { line: [C.move(lat, lon, toward - 90, half), C.move(lat, lon, toward + 90, half)], t } : { point: [lat, lon], t };
-        const h = { id: ST.nextId++, phen, kind, status: "PENDING", etn: null, track, picks: [], motion: m, motionSrc: "default (radar storm motion)", dur: phen === "TO" ? +ST.opts.durTO : +ST.opts.durSV,
+        const h = { id: ST.nextId++, eventId: nextEventId(), phen, kind, status: "PENDING", etn: null, track, picks: [], motion: m, motionSrc: "default (radar storm motion)", dur: phen === "TO" ? +ST.opts.durTO : +ST.opts.durSV,
             edited: false, details: defaults(phen), products: [], history: [], created: now(), user: ST.opts.user };
         resetCTAs(h); regen(h); ST.hz.push(h); select([h.id]);
         msg(`New ${phen}.W pending. Drag the storm dot onto the storm, then step back a few frames and drag it again to set the motion.`);
@@ -9993,7 +10043,7 @@ const HSUI = (() => {
     function snapshot(h, t) {               // hazard as it would be issued at t
         const x = Object.assign({}, h);
         if (h.status === "PENDING" || h.status === "PROPOSED") {
-            x.start = h.start || minute(t); x.end = h.end || C.endTimeRound(x.start + h.dur * 60e3); x.etn = h.etn || nextEtn(h.phen, true);
+            x.start = h.start || minute(t); x.end = h.end || endOf(h, x.start); x.etn = h.etn || nextEtn(h.phen, true);
         }
         x.track = trackAt(h, t);
         return x;
@@ -10034,7 +10084,7 @@ const HSUI = (() => {
         const t = minute(now()), act = item.act;
         let text = item.edited ? item.text : buildText(h, act);
         if (act === "NEW") {
-            h.etn = nextEtn(h.phen, false); h.start = t; h.end = C.endTimeRound(t + h.dur * 60e3);
+            h.etn = nextEtn(h.phen, false); h.start = t; h.end = endOf(h, t);
             if (!item.edited) text = buildText(h, "NEW");
             h.status = "ISSUED";
         }
@@ -10051,7 +10101,7 @@ const HSUI = (() => {
         const con = document.createElement("div"); con.id = "hsConsole"; con.className = "hs-console";
         con.innerHTML = `<div class="hs-grip" id="hsGrip" title="Drag to resize"></div>
           <div class="hs-tb">
-            <span class="hs-title">Hazard Services</span><span class="hs-pract">PRACTICE</span>
+            <span class="hs-title">Hazard Services Console: Short Fuse - <span id="hsWfoT">---</span></span><span class="hs-pract">PRACTICE</span>
             <button id="hsSTT" class="hs-tool" title="Storm Track Tool: start a convective warning">🌪 Storm Track</button>
             <button id="hsSetup" class="hs-tool" title="Office, forecaster and practice settings">Setup</button>
             <button id="hsScore" class="hs-tool" title="Score this practice session against storm reports and the real warnings">Score</button>
@@ -10060,7 +10110,7 @@ const HSUI = (() => {
             <span id="hsClock" class="hs-clock"></span>
           </div>
           <div class="hs-tablewrap"><table class="hs-table"><thead><tr>
-            <th>Event ID</th><th>Hazard Type</th><th>Status</th><th>VTEC</th><th>Start</th><th>End</th><th>Issue Time</th><th>Time Left</th><th>IBW</th><th>Counties</th><th class="hs-tl-h" id="hsTlHead">Timeline</th>
+            <th>Lock Status</th><th>Event ID</th><th>ETNs</th><th>Hazard Type</th><th>IBW Type</th><th>End Time</th><th>Expiration Time</th><th>Time to Expiration</th><th>VTEC Actions</th><th>Status</th><th>Site ID</th><th class="hs-tl-h" id="hsTlHead">Timeline</th>
           </tr></thead><tbody id="hsRows"></tbody></table></div>`;
         rv.appendChild(con);
         // HID in the right panel, with tabs
@@ -10151,17 +10201,25 @@ const HSUI = (() => {
         const t = now(), tb = $("hsRows"), w0 = t - 30 * 60e3, w1 = t + 90 * 60e3, X = (v) => Math.max(0, Math.min(100, (v - w0) / (w1 - w0) * 100));
         $("hsWfoLbl").textContent = ST.wfo || "";
         const rows = ST.hz.filter(h => statusOf(h, t) !== "ENDED" || t - (h.endedAt || h.end) < 60 * 60e3).sort((a, b) => (a.issued ? 1 : 0) - (b.issued ? 1 : 0) || b.id - a.id);
+        const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const zd = (v) => { const z = new Date(v); return `${zt(v)} ${String(z.getUTCDate()).padStart(2, "0")}-${MON[z.getUTCMonth()]}`; };
+        // timeline header: date, hour labels and 10-minute ticks, like the HS console
+        const hd = $("hsTlHead"); if (hd) { const z = new Date(t); let tk = ""; for (let v = Math.ceil(w0 / 600e3) * 600e3; v <= w1; v += 600e3) { const hr = new Date(v).getUTCMinutes() === 0; tk += `<i class="${hr ? "hr" : ""}" style="left:${X(v)}%"></i>${hr ? `<b style="left:${X(v)}%">${String(new Date(v).getUTCHours()).padStart(2, "0")}</b>` : ""}`; } hd.innerHTML = `<div class="hs-tlh"><span>${String(z.getUTCDate()).padStart(2, "0")}-${MON[z.getUTCMonth()]} (${DOW[z.getUTCDay()]})</span>${tk}</div>`; }
+        if ($("hsWfoT")) $("hsWfoT").textContent = ST.wfo || "---";
         tb.innerHTML = rows.length ? rows.map(h => {
-            const s = statusOf(h, t), sn = s === "PENDING" || s === "PROPOSED", st = sn ? minute(t) : h.start, en = sn ? C.endTimeRound(minute(t) + h.dur * 60e3) : h.end;
-            const last = h.products[h.products.length - 1];
+            const s = statusOf(h, t), sn = s === "PENDING" || s === "PROPOSED", st = sn ? minute(t) : h.start, en = sn ? endOf(h, t) : h.end;
+            const acts = h.products.map(p => p.act).filter((v, i, a) => a.indexOf(v) === i).join(",");
+            const hcol = h.phen === "TO" ? "#ff2020" : "#ffff00";
             return `<tr data-id="${h.id}" class="${ST.sel.includes(h.id) ? "sel" : ""} st-${s.toLowerCase()}">
-              <td>${h.etn ? `${ST.wfo}-${String(h.etn).padStart(4, "0")}` : `<i>pending-${h.id}</i>`}</td>
-              <td><span class="hs-sw" style="background:${COL[h.phen]}"></span>${LONG[h.phen]}${h.kind === "line" ? " · line" : ""}</td>
-              <td class="hs-st">${s}${h.userEnding && s === "ENDING" ? " (cancel)" : ""}${h._corr ? " · CORRECTING" : ""}</td>
-              <td>${last ? last.act : "—"}</td><td>${zt(st)}</td><td>${zt(en)}</td><td>${h.start ? zt(h.start) : "—"}</td>
-              <td>${sn || s === "ENDED" ? "—" : fmtLeft(h.end - t)}</td><td>${esc(ibw(h))}</td><td>${h.counties ? h.counties.length : 0}</td>
-              <td class="hs-tl"><div class="hs-tlbar" style="left:${X(st)}%;width:${Math.max(0.6, X(en) - X(st))}%;background:${COL[h.phen]}${sn ? "80" : ""}"></div><div class="hs-tlnow" style="left:${X(t)}%"></div></td></tr>`;
-        }).join("") : `<tr><td colspan="11" class="hs-empty">No hazards. Press <b>🌪 Storm Track</b> to start a warning.</td></tr>`;
+              <td class="hs-c"><input type="checkbox" tabindex="-1" ${h.id === ST.hid ? "checked" : ""} disabled></td>
+              <td>${h.eventId}</td><td>${h.etn ? String(h.etn) : ""}</td>
+              <td class="hs-ht" style="background:${hcol}">${h.phen}.W${h.kind === "line" ? "" : ""}</td>
+              <td>${h.details.ibw || (h.phen === "SV" ? (C.svrIbw ? C.svrIbw(h.details) : "svrBase") : "")}</td>
+              <td>${zd(en)}</td><td>${sn ? "" : zd(h.end)}</td>
+              <td>${sn || s === "ENDED" ? "" : fmtLeft(h.end - t)}</td><td>${acts}</td>
+              <td class="hs-st">${s}${h.userEnding && s === "ENDING" ? " (cancel)" : ""}${h._corr ? " · CORRECTING" : ""}</td><td>${ST.wfo || ""}</td>
+              <td class="hs-tl"><div class="hs-tlbar" style="left:${X(st)}%;width:${Math.max(0.6, X(en) - X(st))}%"></div><div class="hs-tlnow" style="left:${X(t)}%"></div></td></tr>`;
+        }).join("") : `<tr><td colspan="12" class="hs-empty">No hazards. Press <b>🌪 Storm Track</b> to start a warning.</td></tr>`;
         clockText();
     }
     function clockText() {
@@ -10197,21 +10255,32 @@ const HSUI = (() => {
         const ending = act === "CAN" || act === "EXP";
         const tabs = sel.length > 1 ? `<div class="hs-hid-tabs">${sel.map(x => `<button data-h="${x.id}" class="${x.id === h.id ? "on" : ""}" style="border-bottom-color:${COL[x.phen]}">${x.phen}.W ${x.etn || "p" + x.id}</button>`).join("")}</div>` : "";
         const radio = (name, f, v, l, cur, extra) => `<label class="hs-radio"><input type="radio" name="${name}" data-f="${f}" value="${esc(v)}" ${String(cur) === String(v) ? "checked" : ""} ${extra || ""}> ${esc(l)}</label>`;
-        let html = tabs + `<div class="hs-hid-head" style="border-left-color:${h.phen === "TO" && d.ibw === "tornadoCatastrophic" ? "#bd30ab" : COL[h.phen]}"><b>${LONG[h.phen]}</b><br>${h.etn ? `ETN ${String(h.etn).padStart(4, "0")}` : "Not yet issued"} · <span class="hs-st">${s}</span>${h.products.length ? " · last " + h.products[h.products.length - 1].act : ""}</div>`;
+        const lock = `<span class="hs-lock" title="Locked by you">🔓</span>`;
+        let html = (sel.length > 1 ? tabs : `<div class="hs-hid-tabs"><button class="on">${lock} ${h.eventId} ${h.phen}.W</button></div>`)
+            + `<div class="hs-hid-state">${h.etn ? `ETN ${String(h.etn).padStart(4, "0")} · ` : ""}<span class="hs-st">${s}</span>${h.products.length ? " · last " + h.products[h.products.length - 1].act : ""}</div>`;
+        // Type
+        html += `<div class="hs-sec">Type</div><div class="hs-grid">
+            <label>Category:</label><select disabled><option>Short Fuse</option></select>
+            <label>Type:</label><select data-f="phen" ${pend ? "" : "disabled"}>${opt("SV", "Severe Thunderstorm Warning (SV.W)", h.phen)}${opt("TO", "Tornado Warning (TO.W)", h.phen)}</select></div>`;
         // Time Range
-        html += `<fieldset class="hs-grp"><legend>Time Range</legend>`;
-        if (pend) html += `<label class="hs-row">Type <select data-f="phen">${opt("TO", "TO.W Tornado Warning", h.phen)}${opt("SV", "SV.W Severe Thunderstorm Warning", h.phen)}</select></label>
-            <label class="hs-row">Duration <select data-f="dur">${C.DURATIONS[h.phen].map(v => opt(v, v + " min", h.dur)).join("")}</select> <span class="hs-dim">ends ${lt(C.endTimeRound(minute(t) + h.dur * 60e3))} (end times round to 15 min)</span></label>`;
-        else html += `<div class="hs-row">Start ${lt(h.start)} (${zt(h.start)}) · End ${lt(h.end)} (${zt(h.end)}) · ${fmtLeft(h.end - t)} left</div>`;
-        html += `</fieldset>`;
-        // Geometry / storm track
-        html += `<fieldset class="hs-grp"><legend>Storm Track</legend>
-            <div class="hs-row">${h.kind === "line" ? "Line of storms" : "One storm"} · motion from <b>${esc(h.motionSrc)}</b></div>
-            <label class="hs-row">From <input data-f="mdir" type="number" min="0" max="359" value="${Math.round(h.motion.dir)}" style="width:54px" ${ed ? "" : "disabled"}>° at <input data-f="mspd" type="number" min="0" max="120" value="${Math.round(h.motion.spd)}" style="width:50px" ${ed ? "" : "disabled"}> kt <span class="hs-dim">(${Math.round(h.motion.spd * 1.16 / 5) * 5} mph toward ${C.dir8(C.towardOf(h.motion))})</span></label>
-            ${ed ? `<div class="hs-row"><button class="hs-btn" data-a="center">Drag Me To Storm (re-center dot)</button> <button class="hs-btn" data-a="reset" ${h.edited ? "" : "disabled"}>Reset Shape</button></div>` : ""}
-            <div class="hs-note">${h.picks.length ? `${h.picks.length} dot position${h.picks.length > 1 ? "s" : ""} set (${[...new Set(h.picks.map(p => zt(p.t)))].join(", ")}).` : "Drag the dot onto the storm on the newest frame, then step back 2-4 frames (← key) and drag it onto the storm there."}${h.edited ? " Polygon hand-edited." : ""}${h.cutFrac > 0.02 ? ` ${Math.round(h.cutFrac * 100)}% of the drawn shape is outside the ${h.issued ? "original warning" : ST.wfo + " area"} and was clipped.` : ""}</div></fieldset>`;
+        const dts = (tt) => { const z = new Date(tt); return [`${String(z.getUTCDate()).padStart(2, "0")}-${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][z.getUTCMonth()]}-${z.getUTCFullYear()}`, zt(tt).replace("Z", "")]; };
+        const st0 = pend ? minute(t) : h.start, en0 = pend ? endOf(h, t) : h.end, [sD, sH] = dts(st0), [eD, eH] = dts(en0);
+        html += `<div class="hs-sec">Time Range</div><div class="hs-grid">
+            <label>Start Time:</label><span class="hs-dt"><input value="${sD}" disabled size="11"> <input value="${sH}" disabled size="5"> <button class="hs-pm" disabled>−</button><button class="hs-pm" disabled>+</button></span>
+            <label>End Time:</label><span class="hs-dt"><input value="${eD}" disabled size="11"> <input value="${eH}" disabled size="5"> <button class="hs-pm" data-a="endm" ${pend ? "" : "disabled"}>−</button><button class="hs-pm" data-a="endp" ${pend ? "" : "disabled"}>+</button></span>
+            <label>Duration:</label><span>${pend ? `<select data-f="dur">${C.DURATIONS[h.phen].map(v => opt(v, v + " min", h.endOv ? "" : h.dur)).join("")}${h.endOv ? `<option selected>${Math.round((en0 - st0) / 60e3)} min</option>` : ""}</select>` : `<select disabled><option>${Math.round((h.end - h.start) / 60e3)} min</option></select> <span class="hs-dim">${fmtLeft(h.end - t)} left</span>`}</span></div>`;
+        // Geometry
+        html += `<div class="hs-sec">Geometry</div>
+            <div class="hs-row"><button class="hs-btn" data-a="track" ${ed ? "" : "disabled"} title="Re-centre the storm dot on the map (Drag Me To Storm)">Track</button>
+              <select data-f="kind" ${pend ? "" : "disabled"}>${opt("point", "Point", h.kind)}${opt("line", "Line", h.kind)}</select></div>
+            <div class="hs-row">Bearing ${Math.round(h.motion.dir)}°&nbsp;&nbsp;&nbsp; Speed ${Math.round(h.motion.spd)} kts</div>
+            <div class="hs-row"><button class="hs-btn" data-a="srm" title="Use this storm motion for the radar's storm-relative velocity">Update SRM</button>
+              <label class="hs-chk"><input type="checkbox" data-f="motionless" ${h.motionless ? "checked" : ""} ${ed ? "" : "disabled"}> Motionless</label>
+              <label class="hs-chk"><input type="checkbox" data-f="updateHatch" ${h.updateHatch ? "checked" : ""}> Update hazard hatched area</label></div>
+            ${ed && h.edited ? `<div class="hs-row"><button class="hs-btn" data-a="reset">Reset Shape</button></div>` : ""}
+            <div class="hs-note">${h.picks.length ? `Motion from ${esc(h.motionSrc)}.` : "Drag the dot onto the storm on the newest frame, then step back a few frames (←) and drag it onto the storm there."}${h.cutFrac > 0.02 ? ` Hatched area: ${Math.round((1 - h.cutFrac) * 100)}% of the polygon (the rest is outside ${h.issued ? "the original warning" : ST.wfo + "'s area"}).` : ""}</div>`;
         // Details
-        html += `<fieldset class="hs-grp"><legend>Details</legend>`;
+        html += `<div class="hs-sec">Details</div><div class="hs-details"><fieldset class="hs-grp hs-plain">`;
         if (ending) {
             const en = h.ending || (h.ending = { option: C.endingOptions(h)[1].id, remarks: [] });
             html += `<div class="hs-sub">Ending Option(s)</div>` + C.endingOptions(h).map(o => radio("hsEnd", "e:option", o.id, o.label, en.option)).join("");
@@ -10240,15 +10309,15 @@ const HSUI = (() => {
             html += `<div class="hs-sub">****** REPORT DETAILS *******</div><label class="hs-radio"><input type="checkbox" data-f="reportOn" ${d.reportOn ? "checked" : ""}> Select to include a hazard or damage report</label>`;
             if (d.reportOn) html += `<label class="hs-row">Report Details: <textarea data-f="report" rows="2" style="flex:1" placeholder="At 1245 PM, 2 inch hail was reported...">${esc(d.report)}</textarea></label>`;
             html += `<div class="hs-sub">Locations Affected</div>` + [["cityList", "List of Cities"], ["chronoCityList", "Chronological List of Cities"], ["shortenedPathcast", "Shortened Pathcast (10 min)"], ["pathcast", "Pathcast"]].map(([v, l]) => radio("hsLoc", "locations", v, l, d.locations)).join("");
-            html += `</fieldset><fieldset class="hs-grp"><legend>Calls To Action</legend>` + C.ctaChoices(h, "main").map(c => `<label class="hs-radio"><input type="checkbox" data-cta="${c.id}" ${(h.ctas || []).includes(c.id) ? "checked" : ""}> ${esc(c.label)}</label>`).join("")
-                + `<div class="hs-sub">Special Calls To Action</div>` + C.ctaChoices(h, "special").map(c => `<label class="hs-radio"><input type="checkbox" data-scta="${c.id}" ${(h.sctas || []).includes(c.id) ? "checked" : ""}> ${esc(c.label)}</label>`).join("");
+            html += `</fieldset><div class="hs-coll">▾ Calls to Action</div><fieldset class="hs-grp hs-plain">` + C.ctaChoices(h, "main").map(c => `<label class="hs-radio"><input type="checkbox" data-cta="${c.id}" ${(h.ctas || []).includes(c.id) ? "checked" : ""}> ${esc(c.label)}</label>`).join("")
+                + `</fieldset><div class="hs-coll">▾ Special / Misc. Calls to Action</div><fieldset class="hs-grp hs-plain">` + C.ctaChoices(h, "special").map(c => `<label class="hs-radio"><input type="checkbox" data-scta="${c.id}" ${(h.sctas || []).includes(c.id) ? "checked" : ""}> ${esc(c.label)}</label>`).join("");
         }
-        html += `</fieldset>`;
+        html += `</fieldset></div>`;
         const errs = !ending && s !== "ENDED" ? C.validate(h) : [];
         if (errs.length) html += `<div class="hs-valid">${errs.map(esc).join("<br>")}</div>`;
         // buttons
         html += `<div class="hs-hid-btns">`;
-        if (pend) html += `<button class="hs-btn" data-a="preview">Preview</button>${s === "PENDING" ? `<button class="hs-btn" data-a="propose">Propose</button>` : ""}<button class="hs-btn hs-pri" data-a="issue">Issue</button>`;
+        if (pend) html += `<button class="hs-btn" data-a="preview">Preview...</button>${s === "PENDING" ? `<button class="hs-btn" data-a="propose">Propose</button>` : ""}`;
         else if (act === "CON") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Update (CON)</button><button class="hs-btn" data-a="end">End This</button>`;
         else if (act === "CAN") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Cancel (CAN)</button><button class="hs-btn" data-a="revert">Revert This</button>`;
         else if (act === "EXP") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Expiration (EXP)</button>`;
@@ -10264,7 +10333,11 @@ const HSUI = (() => {
         else if (f) {
             const d = h.details, v = tg.type === "checkbox" ? tg.checked : tg.value;
             if (f === "phen") { h.phen = v; h.details = defaults(v); h.dur = v === "TO" ? +ST.opts.durTO : +ST.opts.durSV; resetCTAs(h); regen(h, true); }
-            else if (f === "dur") { h.dur = +v; regen(h, true); }
+            else if (f === "dur") { h.dur = +v; h.endOv = null; regen(h, true); }
+            else if (f === "kind") { if (v !== h.kind) { const tt = frameT(), pnt = trackAt(h, tt), ctr = pnt.line ? [(pnt.line[0][0] + pnt.line[1][0]) / 2, (pnt.line[0][1] + pnt.line[1][1]) / 2] : pnt.point, tw = C.towardOf(h.motion), half = C.LINE_KM / 2;
+                h.kind = v; h.track = v === "line" ? { line: [C.move(ctr[0], ctr[1], tw - 90, half), C.move(ctr[0], ctr[1], tw + 90, half)], t: tt } : { point: ctr, t: tt }; h.picks = []; regen(h, false); } }
+            else if (f === "motionless") { h.motionless = tg.checked; if (tg.checked) { h.motionSaved = h.motion; h.motion = { dir: h.motion.dir, spd: 0 }; h.motionSrc = "motionless"; } else { h.motion = h.motionSaved || defaultMotion(); h.motionSrc = "restored"; } regen(h, true); }
+            else if (f === "updateHatch") { h.updateHatch = tg.checked; }
             else if (f === "mdir" || f === "mspd") { h.motion = { dir: f === "mdir" ? (+v + 360) % 360 : h.motion.dir, spd: f === "mspd" ? Math.max(0, +v) : h.motion.spd }; h.motionSrc = "typed in"; regen(h, true); }
             else if (f === "observed") d.observed = tg.checked ? [...new Set((d.observed || []).concat(tg.value))] : (d.observed || []).filter(x => x !== tg.value);
             else d[f] = v;
@@ -10290,6 +10363,9 @@ const HSUI = (() => {
         else if (a === "nocorr") h._corr = false;
         else if (a === "products") viewProducts(h);
         else if (a === "reset") { regen(h, false); }
+        else if (a === "endm" || a === "endp") { const cur = endOf(h, now()); h.endOv = cur + (a === "endp" ? 5 : -5) * 60e3; h.dur = Math.max(5, Math.round((h.endOv - minute(now())) / 60e3)); regen(h, true); }
+        else if (a === "srm") { const md = $("rdMdir"), ms = $("rdMspd"); if (md && ms) { md.value = Math.round(h.motion.dir); ms.value = Math.round(h.motion.spd); md.dispatchEvent(new Event("change")); } msg(`Radar storm motion set to ${Math.round(h.motion.dir)}° ${Math.round(h.motion.spd)} kt for SRV.`); }
+        else if (a === "track") { const S = A().S, [lat, lon] = A().unmerc(S.view.x, S.view.y), tt = frameT(); if (h.track.line) { const tw = C.towardOf(h.motion), half = C.LINE_KM / 2; h.track = { line: [C.move(lat, lon, tw - 90, half), C.move(lat, lon, tw + 90, half)], t: tt }; } else h.track = { point: [lat, lon], t: tt }; h.picks = []; h.motionSrc = "default (radar storm motion)"; regen(h, false); }
         else if (a === "center") { const S = A().S, [lat, lon] = A().unmerc(S.view.x, S.view.y), t = frameT(); if (h.track.line) { const toward = C.towardOf(h.motion); h.track = { line: [C.move(lat, lon, toward - 90, 30), C.move(lat, lon, toward + 90, 30)], t }; } else h.track = { point: [lat, lon], t }; h.picks = []; h.motionSrc = "default (radar storm motion)"; regen(h, false); }
         renderHID(); renderConsole(); A().requestDraw();
     }
@@ -10324,48 +10400,78 @@ const HSUI = (() => {
 
     // ------------------------------------------------------------------ spatial display: drawing and editing
     const ll2s = (p) => A().ll2scr(p[0], p[1]);
+    // Drawn like HS-Convective in D2D: pending hazards are a thin white outline with hollow triangles at the
+    // vertices; the area that will actually be warned (clipped to the office's counties) is stippled ("hatched"),
+    // with a white W in each county; an event-number label ("667 SV.W") in the hazard colour; and the storm track
+    // as a white line with cross ticks back through earlier positions, a hollow dot at the storm, an arrow at the
+    // end, and the start/end times (HH:MM Z) in the hazard colour.
+    let STIPPLE = null;
+    function stipple(c) {
+        if (STIPPLE) return STIPPLE;
+        const p = document.createElement("canvas"); p.width = 6; p.height = 4; const x = p.getContext("2d");
+        x.fillStyle = "rgba(255,255,255,0.95)"; x.fillRect(0, 0, 2, 1);
+        return (STIPPLE = c.createPattern(p, "repeat"));
+    }
+    function txt(c, s, x, y, col, font) { c.font = font || "bold 13px 'DejaVu Sans', Arial, sans-serif"; c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.9)"; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
+    function tri(c, x, y, r) { c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r * 0.87, y + r * 0.5); c.lineTo(x - r * 0.87, y + r * 0.5); c.closePath(); c.fillStyle = "#000"; c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 1.4; c.stroke(); }
     function drawHazard(c, h, t, sel) {
-        const s = statusOf(h, t), col = COL[h.phen], d = h.details;
+        const s = statusOf(h, t), d = h.details, pend = s === "PENDING" || s === "PROPOSED";
         const tier = h.phen === "TO" ? (d.ibw === "tornadoCatastrophic" ? 3 : d.ibw === "tornadoConsiderable" ? 2 : 1) : (C.svrTier(d) === "DESTRUCTIVE" ? 3 : C.svrTier(d) ? 2 : 1);
-        const lineCol = tier === 3 ? (h.phen === "TO" ? "#bd30ab" : "#ff8c00") : col;           // HS: tornado emergency purple (0.74, 0.19, 0.67)
-        const poly = h.clipPoly || h.poly; if (!poly) return;
+        const col = h.phen === "TO" ? (tier === 3 ? "#bd30ab" : "#ff2020") : (tier === 3 ? "#ff8c00" : "#ffff00");
         const path = (P) => { c.beginPath(); P.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); };
-        path(poly);
-        c.fillStyle = col + (sel ? "30" : "16"); c.fill();
-        c.setLineDash(s === "PENDING" ? [9, 6] : s === "PROPOSED" ? [14, 4] : s === "ENDING" || s === "ELAPSING" ? [4, 4] : []);
-        c.strokeStyle = "rgba(0,0,0,.85)"; c.lineWidth = (tier > 1 ? 5.5 : 4) + (sel ? 1 : 0); c.stroke();
-        c.strokeStyle = lineCol; c.lineWidth = (tier > 1 ? 3.5 : 2.2) + (sel ? 1 : 0); c.stroke(); c.setLineDash([]);
-        // label
-        const [lx, ly0] = ll2s(C.centroid(poly)), ly = ly0 + 16; c.font = "bold 11px system-ui"; c.textAlign = "center";
-        const lab = `${h.phen}.W ${h.etn ? String(h.etn).padStart(4, "0") : "PENDING"}`; c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.8)"; c.strokeText(lab, lx, ly); c.fillStyle = "#fff"; c.fillText(lab, lx, ly); c.textAlign = "start";
-        if (!sel || !editable(h)) return;
-        // drawn (unclipped) polygon with vertex handles
-        if (h.poly) {
-            c.setLineDash([3, 3]); path(h.poly); c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 1; c.stroke(); c.setLineDash([]);
-            for (const p of h.poly) { const [x, y] = ll2s(p); c.fillStyle = "#fff"; c.strokeStyle = "#000"; c.lineWidth = 1; c.fillRect(x - 4, y - 4, 8, 8); c.strokeRect(x - 4, y - 4, 8, 8); }
+        const drawn = h.poly, warned = h.clipPoly;
+        if (!drawn && !warned) return;
+        if (pend || editable(h)) {
+            // hatched (warned) area
+            if (warned) { path(warned); c.fillStyle = stipple(c); c.fill(); }
+            // outline of the drawn polygon
+            path(drawn || warned); c.strokeStyle = pend ? "#ffffff" : col; c.lineWidth = pend ? (sel ? 1.6 : 1.2) : (tier > 1 ? 3 : 2); c.stroke();
+            // W in each county portion
+            for (const k of h.counties || []) if (k.wc) { const [x, y] = ll2s(k.wc); c.textAlign = "center"; txt(c, "W", x, y + 5, "#ffffff", "bold 15px 'DejaVu Sans', Arial, sans-serif"); c.textAlign = "start"; }
+            // vertex triangles (editable)
+            if (drawn && editable(h)) for (const p of drawn) { const [x, y] = ll2s(p); tri(c, x, y, 6); }
+        } else {
+            path(warned || drawn); c.fillStyle = col + "18"; c.fill(); c.strokeStyle = "rgba(0,0,0,.85)"; c.lineWidth = (tier > 1 ? 5.5 : 4); c.stroke(); c.strokeStyle = col; c.lineWidth = (tier > 1 ? 3.5 : 2.2); c.stroke();
         }
-        // track: past positions at each loaded frame, dot at the displayed frame, future positions to the end time
-        const ft = frameT(), end = s === "PENDING" || s === "PROPOSED" ? minute(t) + h.dur * 60e3 : h.end;
+        // event label
+        const [lx, ly] = ll2s(C.centroid(warned || drawn)); c.textAlign = "center"; txt(c, `${h.eventId} ${h.phen}.W`, lx, ly, col, "bold 14px 'DejaVu Sans', Arial, sans-serif"); c.textAlign = "start";
+        if (!(pend || editable(h)) || !(sel || pend)) return;
+        // storm track
+        const ft = frameT(), end = pend ? endOf(h, t) : h.end;
+        const frames = A().frames().filter(f => f.time), t0 = Math.min(ft, frames.length ? frames[0].time : ft) - 15 * 60e3;
         const pts = (tt) => { const tr = trackAt(h, tt); return tr.line || [tr.point]; };
-        for (const f of A().frames()) { if (!f.time || Math.abs(f.time - ft) < 1000) continue; for (const p of pts(f.time)) { const [x, y] = ll2s(p); c.beginPath(); c.arc(x, y, 3.5, 0, 7); c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 1.2; c.stroke(); } }
-        const cur = pts(ft), fut = pts(end);
-        c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 1.5;
-        cur.forEach((p, i) => { const [x0, y0] = ll2s(p), [x1, y1] = ll2s(fut[i]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); });
-        c.font = "10px system-ui"; c.fillStyle = "#fff";
-        for (let tt = Math.ceil(t / 900e3) * 900e3; tt <= end; tt += 900e3) { const p = pts(tt)[Math.floor(cur.length / 2)]; const [x, y] = ll2s(p); c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.75)"; c.strokeText(lt(tt), x + 6, y - 4); c.fillText(lt(tt), x + 6, y - 4); }
-        if (cur.length > 1) { const [a, b] = [ll2s(cur[0]), ll2s(cur[cur.length - 1])]; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.strokeStyle = "#fff"; c.lineWidth = 2.5; c.stroke(); }
-        cur.forEach((p, i) => { const [x, y] = ll2s(p); c.beginPath(); c.arc(x, y, 7, 0, 7); c.fillStyle = h.picks.length ? "#00e5ff" : "#ffeb3b"; c.fill(); c.strokeStyle = "#000"; c.lineWidth = 1.5; c.stroke(); });
-        if (cur.length > 1) { const mid = [(cur[0][0] + cur[1][0]) / 2, (cur[0][1] + cur[1][1]) / 2], [x, y] = ll2s(mid); c.fillStyle = "#fff"; c.fillRect(x - 4, y - 4, 8, 8); }
-        if (!h.picks.length) { const [x, y] = ll2s(cur[0]); c.font = "bold 11px system-ui"; c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.85)"; c.strokeText("Drag Me To Storm", x + 11, y + 4); c.fillStyle = "#ffeb3b"; c.fillText("Drag Me To Storm", x + 11, y + 4); }
+        const cur = pts(ft), n = cur.length;
+        const ticks = (a, b) => {                                            // perpendicular cross ticks every 5 minutes
+            for (let tt = Math.ceil(a / 300e3) * 300e3; tt <= b; tt += 300e3) for (let i = 0; i < n; i++) {
+                const p = pts(tt)[i], q = pts(tt + 60e3)[i], [x, y] = ll2s(p), [x2, y2] = ll2s(q), L = Math.hypot(x2 - x, y2 - y) || 1, ux = (x2 - x) / L, uy = (y2 - y) / L;
+                c.beginPath(); c.moveTo(x - uy * 5 - ux * 3, y + ux * 5 - uy * 3); c.lineTo(x + uy * 5 + ux * 3, y - ux * 5 + uy * 3); c.moveTo(x - uy * 5 + ux * 3, y + ux * 5 + uy * 3); c.lineTo(x + uy * 5 - ux * 3, y - ux * 5 - uy * 3); c.stroke();
+            }
+        };
+        c.strokeStyle = "#ffffff"; c.lineWidth = 1.3;
+        for (let i = 0; i < n; i++) {
+            const [xa, ya] = ll2s(pts(t0)[i]), [xb, yb] = ll2s(pts(end)[i]);
+            c.beginPath(); c.moveTo(xa, ya); c.lineTo(xb, yb); c.stroke();
+            const L = Math.hypot(xb - xa, yb - ya) || 1, ux = (xb - xa) / L, uy = (yb - ya) / L;       // arrowhead at the end position
+            c.beginPath(); c.moveTo(xb, yb); c.lineTo(xb - ux * 11 - uy * 5, yb - uy * 11 + ux * 5); c.moveTo(xb, yb); c.lineTo(xb - ux * 11 + uy * 5, yb - uy * 11 - ux * 5); c.stroke();
+        }
+        ticks(t0, end);
+        if (n > 1) { c.beginPath(); cur.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.lineWidth = 1.8; c.stroke(); }
+        // dot(s) at the storm on the displayed frame
+        cur.forEach((p) => { const [x, y] = ll2s(p); c.beginPath(); c.arc(x, y, 6, 0, 7); c.lineWidth = 1.8; c.strokeStyle = "#ffffff"; c.stroke(); c.beginPath(); c.arc(x, y, 6, 0, 7); c.lineWidth = 0.6; c.strokeStyle = "#000"; c.stroke(); });
+        if (n > 1) { const mid = [(cur[0][0] + cur[n - 1][0]) / 2, (cur[0][1] + cur[n - 1][1]) / 2], [x, y] = ll2s(mid); c.beginPath(); c.arc(x, y, 5, 0, 7); c.strokeStyle = "#fff"; c.lineWidth = 1.6; c.stroke(); }
+        // times: storm position (frame time) and end time
+        const mid = Math.floor(n / 2), [sx, sy] = ll2s(cur[mid]), [ex, ey] = ll2s(pts(end)[mid]);
+        txt(c, zt(ft).replace("Z", ""), sx - 50, sy - 8, col); txt(c, zt(end).replace("Z", ""), ex - 50, ey - 8, col);
+        if (!h.picks.length) txt(c, "Drag Me To Storm", sx + 10, sy + 18, "#ffffff", "bold 12px 'DejaVu Sans', Arial, sans-serif");
     }
     function overlay(c) {
         if (!ST.on) return;
         const t = now();
-        if (ST.opts.showCwa && ST.cwaEdges) { c.setLineDash([6, 4]); c.strokeStyle = "rgba(160,220,255,.75)"; c.lineWidth = 1.6; c.beginPath(); for (const e of ST.cwaEdges) e.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); c.setLineDash([]); }
+        if (ST.opts.showCwa && ST.cwaEdges) { c.setLineDash([]); c.strokeStyle = "#ffff00"; c.lineWidth = 2; c.beginPath(); for (const e of ST.cwaEdges) e.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); c.setLineDash([]); }
         if (ST.score && ST.showScore) drawScore(c);
         for (const h of ST.hz) if (isLive(h) && !ST.sel.includes(h.id)) drawHazard(c, h, t, false);
         for (const id of ST.sel) { const h = byId(id); if (h && isLive(h)) drawHazard(c, h, t, id === ST.hid); }
-        if (ST.drag && ST.drag.kind === "dot" && A().frame()) { const ft = frameT(); c.font = "bold 11px system-ui"; c.fillStyle = "#00e5ff"; c.fillText(`setting position at ${zt(ft)}`, ST.drag.px + 12, ST.drag.py - 10); }
+        if (ST.drag && ST.drag.kind !== "vertex" && ST.drag.kind !== "move" && A().frame()) { const g = ST.drag; c.strokeStyle = "#fff"; c.lineWidth = 1; c.beginPath(); c.moveTo(g.px - 12, g.py); c.lineTo(g.px + 12, g.py); c.moveTo(g.px, g.py - 12); c.lineTo(g.px, g.py + 12); c.stroke(); }
     }
     function hitTest(p) {
         const t = now(), cand = ST.sel.map(byId).filter(h => h && editable(h));
@@ -10382,6 +10488,8 @@ const HSUI = (() => {
         const t = now(), L = ST.hz.filter(isLive).sort((a, b) => (ST.sel.includes(b.id) ? 1 : 0) - (ST.sel.includes(a.id) ? 1 : 0));
         return L.find(h => { const P = h.clipPoly || h.poly; return P && C.inRing(P, p.lat, p.lon); }) || null;
     }
+    let hatchT = 0;
+    function liveHatch(h) { if (h.updateHatch && Date.now() - hatchT > 120) { hatchT = Date.now(); reclip(h); } }
     function pointer(type, p) {
         if (!ST.on) return false;
         if (type === "down") {
@@ -10392,15 +10500,15 @@ const HSUI = (() => {
         }
         if (type === "move" && ST.drag) {
             const D = ST.drag, h = D.h; D.px = p.px; D.py = p.py; D.moved = true;
-            if (D.kind === "vertex") { h.poly[D.i] = [p.lat, p.lon]; h.edited = true; h.clipPoly = null; }
-            else if (D.kind === "move") { const dla = p.lat - D.lat0, dlo = p.lon - D.lon0; h.poly = D.poly0.map(q => [q[0] + dla, q[1] + dlo]); h.edited = true; h.clipPoly = null; }
+            if (D.kind === "vertex") { h.poly[D.i] = [p.lat, p.lon]; h.edited = true; liveHatch(h); }
+            else if (D.kind === "move") { const dla = p.lat - D.lat0, dlo = p.lon - D.lon0; h.poly = D.poly0.map(q => [q[0] + dla, q[1] + dlo]); h.edited = true; liveHatch(h); }
             else {
                 const ft = frameT(); let pts = D.base.map(q => q.slice());
                 if (D.kind === "dot") pts = [[p.lat, p.lon]];
                 else if (D.kind === "pivot") pts[D.i] = [p.lat, p.lon];
                 else { const dla = p.lat - D.lat0, dlo = p.lon - D.lon0; pts = pts.map(q => [q[0] + dla, q[1] + dlo]); }
                 h.track = pts.length > 1 ? { line: pts, t: ft } : { point: pts[0], t: ft };
-                if (!h.edited) { h.poly = C.swath(trackAt(h, now()), h.motion, h.issued ? Math.max(5, (h.end - now()) / 60e3) : h.dur, h.phen); h.clipPoly = null; }
+                if (!h.edited) { h.poly = C.swath(trackAt(h, now()), h.motion, h.issued ? Math.max(5, (h.end - now()) / 60e3) : h.dur, h.phen, Math.max(0, (now() - h.track.t) / 60e3)); liveHatch(h); }
             }
             A().requestDraw(); return true;
         }

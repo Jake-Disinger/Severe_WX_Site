@@ -171,7 +171,7 @@ A GR2/AWIPS-style radar workspace that runs entirely in the browser. Clicking **
 - **DRT (displaced real time)**: in Archive or Events, **DRT ▶** plays the case forward like live data from the newest loaded scan, at ×1, ×2 or ×4, with Pause. Each volume appears 1 minute after it started (about when its lowest tilts would arrive in real time). Changing radar during DRT keeps the clock. The top bar shows the DRT clock.
 
 ## 3C. Hazard Services (warning practice)
-Press **Hazard Services** in the radar's top bar. It is laid out like AWIPS HS-Convective: the **Console** docks under the map, the **Hazard Information Dialog (HID)** opens on the right (the map controls move to the *Map & Display* tab), and the **Product Editor** opens over the map. The light-gray widgets copy CAVE's look. Everything is practice: products are only shown and saved in your browser session, never sent, and ETNs are practice numbers.
+Press **Hazard Services** in the radar's top bar. It is laid out like AWIPS HS-Convective: the **Console** docks under the map, the **Hazard Information Dialog (HID)** opens on the right (the map controls move to the *Map & Display* tab), and the **Product Editor** opens over the map. The Console and HID copy CAVE's field layout in its light-gray look. Everything is practice: products are only shown and saved in your browser session, never sent, and ETNs are practice numbers.
 
 **Where the behaviour comes from.** The HID choices, the product wording and the Storm Track Tool's polygon sizes follow the AWIPS Hazard Services baseline source that NSF Unidata publishes (`Unidata/awips2-hazards`, branch `unidata_23.4.3`, merged from NWS build 23.4.2). That source was only read, not run, and its logic was rewritten in the page's JavaScript. The files used:
 - `MetaData_TO_W.py`, `MetaData_SV_W.py` and `CommonMetaData_Convective.py` for the HID;
@@ -189,15 +189,24 @@ Your office's local overrides (its own CTAs, durations, wording or area descript
 
 **Workflow.**
 1. **Storm Track** (Console) opens the Storm Track Tool dialog: pick **TO.W** or **SV.W** and **One Storm** or **Line of Storms**. A pending hazard appears with its **Drag Me To Storm** dot at the map centre (a line starts 70 km long), using the radar's storm motion as a first guess.
-2. Drag the dot onto the storm (for a line, drag each end, or the middle square to move the whole line) on the newest frame. Step back 2-4 frames (← key) and drag it onto the storm there: the motion comes from those positions, and the track is anchored at the newest one. Past positions show as circles at each loaded frame, and future positions are marked every 15 minutes in local time.
+2. Drag the dot onto the storm (for a line, drag each end, or the middle square to move the whole line) on the newest frame. Step back 2-4 frames (← key) and drag it onto the storm there: the motion comes from those positions, and the track is anchored at the newest one. The map drawing matches HS in D2D:
+   - a pending hazard is a thin white outline with hollow triangles at its vertices;
+   - the area that will actually be warned (clipped to the office's counties) is stippled, with a white **W** in each county;
+   - the event number and type (e.g. `601 TO.W`) sits in the middle in the hazard colour (yellow SVR, red TOR);
+   - the track is a white line with cross ticks every 5 minutes, running back through earlier positions to an arrow at the end position;
+   - the storm is a hollow circle, and the current and end times are labelled in Zulu in the hazard colour.
+   Event numbers count up in your browser like HS event IDs; ETNs are only given at issuance.
 3. The first-guess polygon uses the Storm Track Tool's settings:
    - Half-width 6 km for TOR and 10 km for SVR at the last observed position, growing 5 km per hour.
    - 5 km behind the storm (10 km for a line) and 8 km (+1 km/h) beyond its end-time position.
    - Clipped to the office's counties, at most 20 vertices; slivers under ~4 km² are dropped.
 
-   Edit it by dragging vertices; double-click an edge to add a vertex; right-click a vertex to remove it; Shift-drag to move the whole polygon. **Reset Shape** goes back to the track polygon. Unedited pending polygons follow the storm as the clock runs.
+   Edit it by dragging vertices (with **Update hazard hatched area** ticked, the stippled area follows while you drag); double-click an edge to add a vertex; right-click a vertex to remove it; Shift-drag to move the whole polygon. **Reset Shape** goes back to the track polygon. Unedited pending polygons follow the storm as the clock runs.
 4. **HID** (as in HS):
-   - **Time Range**: TOR durations 15-60 min (default 30); SVR 15-90 min (default 45). End times round to the nearest 15 minutes.
+   - **Type**: Category *Short Fuse* and the hazard type (changeable while pending).
+   - **Geometry**: **Track** brings the dot back to the map centre; **Point/Line** switches between one storm and a line; it shows *Bearing* and *Speed*. **Update SRM** sends the motion to the radar's storm-relative velocity. **Motionless** sets the speed to 0, and **Update hazard hatched area** re-clips while you edit.
+   - **Preview...** opens the Product Editor, where you issue; **Propose** marks it proposed.
+   - **Time Range**: start and end date/time, End −/+ in 5-minute steps, and the Duration list. TOR durations 15-60 min (default 30); SVR 15-90 min (default 45). End times round to the nearest 15 minutes.
    - **Tornado**:
      - IBW Type: Landspout/Weak Tornado, Base, Considerable, or Tornado Emergency. The emergency needs a location and the (EMER) CTA, and its polygon turns purple.
      - Source: ten choices, e.g. Doppler radar indicated, squall line with embedded tornadoes, radar confirmed (TDS), spotters, law enforcement, emergency management, media, public, waterspout moving onshore, or a funnel cloud. A tornado emergency only allows confirmed sources.
@@ -224,7 +233,7 @@ Your office's local overrides (its own CTAs, durations, wording or area descript
    - **Correct This** re-issues the last product as COR (CCA, ...CORRECTED).
    - Right-click a row or polygon for the Console menu: Preview, Propose, Issue, Delete, End This, Revert This, Correct This, View Products.
 
-**Statuses**: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED. Console columns: Event ID, Hazard Type, Status, last VTEC action, Start, End, Issue Time, Time Left, IBW tags, county count, and a timeline (30 min back to 90 min ahead, with a now line). Colours: TOR red, SVR yellow; thicker for considerable; purple for a tornado emergency and orange for destructive SVR; pending dashed.
+**Statuses**: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED. Console columns: Lock Status, Event ID, ETNs, Hazard Type, IBW Type, End Time, Expiration Time, Time to Expiration, VTEC Actions, Status, Site ID, and a timeline (30 min back to 90 min ahead, hour and 10-minute marks, a now line). Colours: TOR red, SVR yellow; thicker for considerable; purple for a tornado emergency and orange for destructive SVR; pending hazards are a white outline with a stippled warned area.
 
 **Product text**, as the HS formatter writes it:
 - **NEW** (TOR/SVR):
@@ -484,6 +493,7 @@ That makes them **hindcasts**: the environment the atmosphere actually had, with
   - **Events**: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.
 - **Dec 14 2026**: **Radar** tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.
 - **Dec 14 2026 (V5.6)**: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.
+- **Dec 14 2026 (V5.7.2)**: Pending polygons and the storm track are drawn as in AWIPS D2D: white outline with triangle vertices, stippled warned area, a W per county, event label, ticked track with an arrow and Zulu times. The HID was laid out as Type / Time Range / Geometry / Details / Calls to Action, with Track, Point/Line, Update SRM, Motionless and Update hazard hatched area. The Console now has the HS columns (Lock Status, ETNs, Hazard Type, IBW Type, End/Expiration Time, Time to Expiration, VTEC Actions, Status, Site ID) and a timeline with hour and 10-minute marks.
 - **Dec 14 2026 (V5.7.1)**: Hazard Services rebuilt from the AWIPS HS-Convective baseline source: HID fields and validation, IBW types and sources, smart and special CTAs, ending options/remarks, the formatter's exact wording and tags, Storm Track Tool polygon sizes, 15-minute end times; town populations for city lists and "or … of" references.
 - **Dec 14 2026 (V5.7)**: **Hazard Services** warning practice in the Radar tab (Console, Storm Track Tool, HID, Product Editor, TOR/SVR/SVS NEW-CON-CAN-EXP-COR text, office clipping, scorecard against storm reports and the real warnings) and **DRT** playback of past cases.
 - **Dec 14 2026 (V5.6.1)**: Radar basemaps and town labels switched to keyless Esri tiles after CARTO began watermarking keyless tiles ("API key required"); CARTO styles remain available with an optional key.
