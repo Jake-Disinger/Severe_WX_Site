@@ -644,6 +644,12 @@ body.rd-full > *:not(#radarHost) { }
 .hs-note { font-size: 11px; color: #332; }
 .hs-dim { color: #553; font-size: 11px; }
 .hs-table th.hs-tl-h, .hs-table td.hs-tl { min-width: 280px; width: 30%; }
+#rdProd button kbd { float: right; font: 9px "DejaVu Sans Mono", monospace; color: #7f93ab; margin-left: 4px; background: none; border: none; }
+.hs-rtabs button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-size: 11px; }
+#rdHS.rd-hs, #rdHS.rd-hs:hover { padding: 1px 2px !important; background: transparent !important; border: 1px solid transparent !important; line-height: 0; height: auto; }
+#rdHS.rd-hs svg { display: block; }
+#rdHS.rd-hs.on { border-color: #ffff00 !important; box-shadow: 0 0 0 1px #000, 0 0 6px rgba(255,255,0,.6); }
+#hsCwaBox select { flex: 1; min-width: 0; }
 </style>
 </head>
 <body class="severe-mode">
@@ -655,7 +661,7 @@ body.rd-full > *:not(#radarHost) { }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.7.2 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.7.3 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -1065,6 +1071,11 @@ body.rd-full > *:not(#radarHost) { }
 <td>Current</td>
 </tr>
 <tr>
+<td>Natural Earth roads (<code>ne_10m_roads</code>, public domain), US interstates and US highways → <code>roads_us.json</code></td>
+<td>Radar: interstate and highway lines</td>
+<td>—</td>
+</tr>
+<tr>
 <td>GeoNames populated places (via the <code>cities.json</code> and <code>all-the-cities</code> packages, CC BY 4.0), US places with populations → <code>places_us.json</code></td>
 <td>Hazard Services: "located near…", locations impacted and pathcast towns</td>
 <td>—</td>
@@ -1301,8 +1312,8 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Dealiasing</strong> (option, experimental): each radial is unfolded against the previous radial and the gates inside it, starting from the smoothest radial, then gates that disagree with their neighbourhood by more than the Nyquist interval are refolded. It recovers most folded areas but can over-unfold next to very strong couplets, so raw velocity is the default.</li>
 <li><strong>Map</strong>: Web Mercator, like other web maps, so standard map tiles line up. The radar's polar data are reprojected on the graphics card pixel by pixel (great-circle range and azimuth from the radar), so range and azimuth stay exact. Drag to pan, scroll to zoom.</li>
 <li><strong>Basemaps</strong>: Dark gray, Light gray, Streets, Satellite, Terrain (shaded relief) and Topographic (all Esri, no key needed), or plain black. Radar opacity is adjustable. CARTO's Dark, Light and Voyager styles are also listed: CARTO now watermarks tiles requested without a key, so they unlock when you paste a free CARTO basemaps key (carto.com/basemaps/apikey) in the <em>CARTO key</em> box; the key is kept only in that browser.</li>
-<li><strong>Cities &amp; towns</strong>: the basemap's own place-label layer drawn above the radar (more towns appear as you zoom in; Streets and Topographic have labels built in). <strong>Interstates &amp; roads</strong>: Esri's transportation layer.</li>
-<li><strong>Counties and states</strong>: US Census lines via the <code>us-atlas</code> package (counties appear once zoomed in). <strong>Range rings</strong> every 25 nm.</li>
+<li><strong>Cities &amp; towns</strong>: drawn by the page from the GeoNames town list (<code>places_us.json</code>) on top of the radar, in bold white with a black halo; bigger towns first, more as you zoom in, and labels never overlap. If that file is missing, the basemap's label tiles are used. <strong>Interstates &amp; roads</strong>: interstates in blue with a dark casing and route shields, plus US highways once zoomed in, from Natural Earth (<code>roads_us.json</code>); Esri's transportation tiles are the fallback.</li>
+<li><strong>Counties and states</strong>: US Census lines via the <code>us-atlas</code> package (counties appear once zoomed in), drawn with a dark casing so they show over the radar. <strong>Range rings</strong> every 25 nm.</li>
 <li><strong>Radar sites</strong>: every NEXRAD, clickable (above).</li>
 <li><strong>Warnings and watches</strong> (Iowa Environmental Mesonet), each with its own switch:</li>
 <li><strong>Warnings</strong>: storm-based polygons for tornado (red), severe thunderstorm (yellow), extreme wind (magenta), flash flood (green), special marine (orange), snow squall and dust storm warnings. Emergencies, PDS and catastrophic/destructive tags get a heavier outline.</li>
@@ -1312,14 +1323,14 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Lightning</strong>: GOES GLM flash extent density tiles from SSEC RealEarth, shown above the radar. The tiles are only kept for a few days, so lightning works in Live mode and recent archive times; for older events the panel says so.</li>
 <li><strong>Colour tables</strong>: reflectivity (also used for composite) has NWS standard, AWIPS classic (stepped), smooth spectrum, storm-structure and grayscale-with-cores tables; velocity (also SRV) has classic and high-contrast. <strong>Import .pal</strong> loads a GRLevelX-style palette file (<code>Color:</code>, <code>Color4:</code>, <code>SolidColor:</code> lines; <code>Product:</code> and <code>Units:</code> are read, and velocity tables in mph or m/s are converted to knots). Imported tables and your choices are remembered in this browser, as are the map layers and site.</li>
 <li>
-<p><strong>Keys</strong>: ← → frames, ↑ ↓ tilts, space loop, 1–9 products (REF, VEL, SRV, SW, ZDR, CC, KDP, PHI, ROT), Esc back to the dashboard. Readout: value, lat/lon, range (nm) and azimuth from the radar, and beam height above radar level.</p>
+<p><strong>Keys</strong>: ← → frames; ↑ ↓ or Page Up/Page Down tilts; space loop; products by letter as in GR2Analyst: <strong>R</strong> reflectivity, <strong>V</strong> velocity, <strong>S</strong> storm-relative velocity, <strong>W</strong> spectrum width, <strong>Z</strong> ZDR, <strong>C</strong> CC, <strong>K</strong> KDP, <strong>P</strong> PHIDP, plus <strong>T</strong> rotation, <strong>M</strong> composite, <strong>E</strong> echo tops, <strong>L</strong> VIL (each product button shows its letter); 1–9 still work; Esc back to the dashboard. Every tilt in the volume is listed, including the extra SAILS/MESO-SAILS low-level scans. Readout: value, lat/lon, range (nm) and azimuth from the radar, and beam height above radar level.</p>
 </li>
 <li>
 <p><strong>DRT (displaced real time)</strong>: in Archive or Events, <strong>DRT ▶</strong> plays the case forward like live data from the newest loaded scan, at ×1, ×2 or ×4, with Pause. Each volume appears 1 minute after it started (about when its lowest tilts would arrive in real time). Changing radar during DRT keeps the clock. The top bar shows the DRT clock.</p>
 </li>
 </ul>
 <h2>3C. Hazard Services (warning practice)</h2>
-<p>Press <strong>Hazard Services</strong> in the radar's top bar. It is laid out like AWIPS HS-Convective: the <strong>Console</strong> docks under the map, the <strong>Hazard Information Dialog (HID)</strong> opens on the right (the map controls move to the <em>Map &amp; Display</em> tab), and the <strong>Product Editor</strong> opens over the map. The Console and HID copy CAVE's field layout in its light-gray look. Everything is practice: products are only shown and saved in your browser session, never sent, and ETNs are practice numbers.</p>
+<p>Press the <strong>Hazard Services – Convective</strong> button (yellow tile with an H and a red tornado, as in CAVE) in the radar's top bar. It is laid out like AWIPS HS-Convective: the <strong>Console</strong> docks under the map, the <strong>Hazard Information Dialog (HID)</strong> opens on the right (the map controls move to the <em>Map &amp; Display</em> tab), and the <strong>Product Editor</strong> opens over the map. The Console and HID copy CAVE's field layout in its light-gray look. Everything is practice: products are only shown and saved in your browser session, never sent, and ETNs are practice numbers.</p>
 <p><strong>Where the behaviour comes from.</strong> The HID choices, the product wording and the Storm Track Tool's polygon sizes follow the AWIPS Hazard Services baseline source that NSF Unidata publishes (<code>Unidata/awips2-hazards</code>, branch <code>unidata_23.4.3</code>, merged from NWS build 23.4.2). That source was only read, not run, and its logic was rewritten in the page's JavaScript. The files used:
 - <code>MetaData_TO_W.py</code>, <code>MetaData_SV_W.py</code> and <code>CommonMetaData_Convective.py</code> for the HID;
 - <code>IBW_InformationDictionary.py</code> and <code>IBW_Text.py</code> for HAZARD/SOURCE/IMPACT and the tags;
@@ -1329,10 +1340,10 @@ body.rd-full > *:not(#radarHost) { }
 - <code>StormTrackTool.py</code> and <code>PointTrack.py</code> for the polygon.</p>
 <p>Your office's local overrides (its own CTAs, durations, wording or area descriptors) aren't included.</p>
 <p><strong>Clock.</strong> In <strong>Live</strong> mode the clock is real time. For a past case, load it under Events or Archive and press <strong>DRT ▶</strong>; the Console clock shows <code>DRT</code> and new scans arrive as time passes. Without DRT the clock is stopped at the newest scan.</p>
-<p><strong>Office.</strong> The office comes from the radar's location (NWS API), with its name, time zone and WMO header region. Its counties come from IEM, and the office boundary is drawn dashed on the map. Change it under <strong>Setup</strong>, along with your signature, default durations, clipping to the office's counties, and the outline. <strong>Hide real XXX warnings</strong> (on by default) hides the real warnings from your practice office on the map so they don't give the answer away.</p>
+<p><strong>Office.</strong> The office comes from the radar's location (NWS API), with its name, time zone and WMO header region. Its counties come from IEM. Every office's boundary is drawn in white, with the office you're warning for in yellow; on the <em>Map &amp; Display</em> tab you can switch the boundaries or the other offices off, or pick a different warning office. Change it under <strong>Setup</strong>, along with your signature, default durations, clipping to the office's counties, and the outline. <strong>Hide real XXX warnings</strong> (on by default) hides the real warnings from your practice office on the map so they don't give the answer away.</p>
 <p><strong>Workflow.</strong>
-1. <strong>Storm Track</strong> (Console) opens the Storm Track Tool dialog: pick <strong>TO.W</strong> or <strong>SV.W</strong> and <strong>One Storm</strong> or <strong>Line of Storms</strong>. A pending hazard appears with its <strong>Drag Me To Storm</strong> dot at the map centre (a line starts 70 km long), using the radar's storm motion as a first guess.
-2. Drag the dot onto the storm (for a line, drag each end, or the middle square to move the whole line) on the newest frame. Step back 2-4 frames (← key) and drag it onto the storm there: the motion comes from those positions, and the track is anchored at the newest one. The map drawing matches HS in D2D:
+1. <strong>Storm Track</strong> (Console) opens the Storm Track Tool dialog: pick <strong>TO.W</strong> or <strong>SV.W</strong> and <strong>One Storm</strong> or <strong>Line of Storms</strong>. Only the <strong>Drag Me To Storm</strong> dot (or a 70 km line) appears at the map centre, with no polygon yet.
+2. Drag the dot onto the storm (for a line, drag each end, or the middle circle to move the whole line) on the newest frame and release: the track and first-guess polygon appear, using the radar's storm motion. Step back 2-4 frames (← key) and drag the dot onto the storm there. While you drag only the dot moves; the track and polygon update when you release. The motion comes from those positions, and the track is anchored at the newest one. The map drawing matches HS in D2D:
    - a pending hazard is a thin white outline with hollow triangles at its vertices;
    - the area that will actually be warned (clipped to the office's counties) is stippled, with a white <strong>W</strong> in each county;
    - the event number and type (e.g. <code>601 TO.W</code>) sits in the middle in the hazard colour (yellow SVR, red TOR);
@@ -1343,7 +1354,8 @@ body.rd-full > *:not(#radarHost) { }
    - Half-width 6 km for TOR and 10 km for SVR at the last observed position, growing 5 km per hour.
    - 5 km behind the storm (10 km for a line) and 8 km (+1 km/h) beyond its end-time position.
    - Clipped to the office's counties, at most 20 vertices; slivers under ~4 km² are dropped.</p>
-<p>Edit it by dragging vertices (with <strong>Update hazard hatched area</strong> ticked, the stippled area follows while you drag); double-click an edge to add a vertex; right-click a vertex to remove it; Shift-drag to move the whole polygon. <strong>Reset Shape</strong> goes back to the track polygon. Unedited pending polygons follow the storm as the clock runs.
+<p>Edit it by dragging vertices. <strong>Middle-click</strong> (scroll wheel) an edge to add a vertex, or middle-click a vertex to delete it, as in HS (double-click an edge and right-click a vertex also work); at most 20 and at least 3 vertices. Shift-drag moves the whole polygon. With <strong>Update hazard hatched area</strong> ticked, the stippled area follows while you drag, and the polygon takes the vertices of the hatched area (e.g. where it's cut at the office boundary). <strong>Reset Shape</strong> goes back to the track polygon. Unedited pending polygons follow the storm as the clock runs.</p>
+<p>After issuing, the hazard drops out of edit mode: only its outline and label stay on the map until you click it on the map or in the Console. When you select an issued warning for an update, the issued polygon stays outlined in the hazard colour while you edit the new white one; the map shows the new polygon once the SVS is issued. Right-click in the Console offers <strong>Deselect This Hazard</strong> and <strong>Deselect All Hazards</strong>.
 4. <strong>HID</strong> (as in HS):
    - <strong>Type</strong>: Category <em>Short Fuse</em> and the hazard type (changeable while pending).
    - <strong>Geometry</strong>: <strong>Track</strong> brings the dot back to the map centre; <strong>Point/Line</strong> switches between one storm and a line; it shows <em>Bearing</em> and <em>Speed</em>. <strong>Update SRM</strong> sends the motion to the radar's storm-relative velocity. <strong>Motionless</strong> sets the speed to 0, and <strong>Update hazard hatched area</strong> re-clips while you edit.
@@ -1374,7 +1386,7 @@ body.rd-full > *:not(#radarHost) { }
    - <strong>EXP</strong> is the default within 5 minutes of the end time and up to 10 minutes after it (ENDING, then ELAPSING).
    - <strong>Correct This</strong> re-issues the last product as COR (CCA, ...CORRECTED).
    - Right-click a row or polygon for the Console menu: Preview, Propose, Issue, Delete, End This, Revert This, Correct This, View Products.</p>
-<p><strong>Statuses</strong>: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED. Console columns: Event ID, Hazard Type, Status, last VTEC action, Start, End, Issue Time, Time Left, IBW tags, county count, and a timeline (30 min back to 90 min ahead, with a now line). Colours: TOR red, SVR yellow; thicker for considerable; purple for a tornado emergency and orange for destructive SVR; pending dashed.</p>
+<p><strong>Statuses</strong>: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED. Console columns: Lock Status, Event ID, ETNs, Hazard Type, IBW Type, End Time, Expiration Time, Time to Expiration, VTEC Actions, Status, Site ID, and a timeline (30 min back to 90 min ahead, hour and 10-minute marks, a now line). Colours: TOR red, SVR yellow; thicker for considerable; purple for a tornado emergency and orange for destructive SVR; pending hazards are a white outline with a stippled warned area.</p>
 <p><strong>Product text</strong>, as the HS formatter writes it:
 - <strong>NEW</strong> (TOR/SVR):
   - WMO header (WFUS/WUUS + region digit), UGC, VTEC, and the EAS line. TOR always asks for EAS activation; SVR does at ≥ 80 mph or ≥ 2" hail.
@@ -1719,7 +1731,11 @@ body.rd-full > *:not(#radarHost) { }
 </tr>
 <tr>
 <td><code>places_us.json</code></td>
-<td>US town list for warning text (GeoNames, CC BY 4.0). Must sit next to <code>index.html</code>.</td>
+<td>US town list for warning text and the radar's town labels (GeoNames, CC BY 4.0). Must sit next to <code>index.html</code>.</td>
+</tr>
+<tr>
+<td><code>roads_us.json</code></td>
+<td>US interstates and highways for the radar map (Natural Earth, public domain). Must sit next to <code>index.html</code>.</td>
 </tr>
 <tr>
 <td><code>model/model_fetch.py</code></td>
@@ -1813,6 +1829,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 <li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
 <li><strong>Dec 14 2026 (V5.6)</strong>: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.</li>
+<li><strong>Dec 15 2026 (V5.7.3)</strong>: Hazard Services: CAVE's HS-Convective button; the Storm Track Tool starts with only the dot, and the track and polygon update when the dot is released; middle-click adds or deletes vertices; Update hazard hatched area takes the clipped vertices; issued warnings show only their outline until selected, and the issued polygon stays highlighted while an update is edited; Console deselect options; all offices' boundaries with the warning office in yellow, and an office picker. Radar: GR2Analyst product letters and Page Up/Down tilts; towns and interstates drawn by the page with halos and shields; stronger county and state lines; the right-panel tab labels no longer wrap.</li>
 <li><strong>Dec 14 2026 (V5.7.2)</strong>: Pending polygons and the storm track are drawn as in AWIPS D2D: white outline with triangle vertices, stippled warned area, a W per county, event label, ticked track with an arrow and Zulu times. The HID was laid out as Type / Time Range / Geometry / Details / Calls to Action, with Track, Point/Line, Update SRM, Motionless and Update hazard hatched area. The Console now has the HS columns (Lock Status, ETNs, Hazard Type, IBW Type, End/Expiration Time, Time to Expiration, VTEC Actions, Status, Site ID) and a timeline with hour and 10-minute marks.</li>
 <li><strong>Dec 14 2026 (V5.7.1)</strong>: Hazard Services rebuilt from the AWIPS HS-Convective baseline source: HID fields and validation, IBW types and sources, smart and special CTAs, ending options/remarks, the formatter's exact wording and tags, Storm Track Tool polygon sizes, 15-minute end times; town populations for city lists and "or … of" references.</li>
 <li><strong>Dec 14 2026 (V5.7)</strong>: <strong>Hazard Services</strong> warning practice in the Radar tab (Console, Storm Track Tool, HID, Product Editor, TOR/SVR/SVS NEW-CON-CAN-EXP-COR text, office clipping, scorecard against storm reports and the real warnings) and <strong>DRT</strong> playback of past cases.</li>
@@ -8181,18 +8198,18 @@ const RADARV = (() => {
 
     // ------------------------------------------------------------------ products / colour tables
     const P = {
-        REF: { label: "Reflectivity", short: "Refl", unit: "dBZ", mul: 1, vmin: -10, vmax: 80, key: "1", stops: [[-10, "#00000000"], [0, "#50505080"], [5, "#04e9e7"], [10, "#019ff4"], [15, "#0300f4"], [20, "#02fd02"], [25, "#01c501"], [30, "#008e00"], [35, "#fdf802"], [40, "#e5bc00"], [45, "#fd9500"], [50, "#fd0000"], [55, "#d40000"], [60, "#bc0000"], [65, "#f800fd"], [70, "#9854c6"], [75, "#fdfdfd"], [80, "#fdfdfd"]] },
-        VEL: { label: "Velocity", short: "Vel", unit: "kt", mul: KT, vmin: -100, vmax: 100, key: "2", stops: [[-100, "#c8fff0"], [-80, "#00ffb4"], [-64, "#00ff00"], [-50, "#00d200"], [-36, "#00a000"], [-20, "#006e00"], [-6, "#3c5a3c"], [0, "#5a5a5a"], [6, "#5a3c3c"], [20, "#780000"], [36, "#b40000"], [50, "#ff0000"], [64, "#ff6e6e"], [80, "#ffb4b4"], [100, "#ffe6e6"]] },
-        SRV: { label: "Storm-relative velocity", short: "SRM", unit: "kt", mul: KT, vmin: -100, vmax: 100, key: "3" },
-        SW: { label: "Spectrum width", short: "Width", unit: "kt", mul: KT, vmin: 0, vmax: 40, key: "4", stops: [[0, "#202020"], [5, "#606060"], [10, "#a0a0a0"], [15, "#ffff00"], [20, "#ff8000"], [30, "#ff0000"], [40, "#ff00ff"]] },
-        ZDR: { label: "Differential reflectivity", short: "ZDR", unit: "dB", mul: 1, vmin: -2, vmax: 6, key: "5", stops: [[-2, "#404040"], [-1, "#808080"], [0, "#c8c8c8"], [0.5, "#0050ff"], [1, "#00c8ff"], [1.5, "#00ff80"], [2, "#00c800"], [2.5, "#ffff00"], [3, "#ffb400"], [4, "#ff0000"], [5, "#c80064"], [6, "#ff80ff"]] },
-        CC: { label: "Correlation coefficient", short: "CC", unit: "", mul: 1, vmin: 0.2, vmax: 1.05, key: "6", stops: [[0.2, "#14143c"], [0.45, "#2828a0"], [0.6, "#5050ff"], [0.7, "#00c8c8"], [0.8, "#00ff00"], [0.85, "#c8ff00"], [0.9, "#ffff00"], [0.93, "#ffb400"], [0.95, "#ff6400"], [0.97, "#ff0000"], [0.99, "#c80064"], [1.0, "#ff96ff"], [1.05, "#ffffff"]] },
-        KDP: { label: "Specific differential phase", short: "KDP", unit: "°/km", mul: 1, vmin: -1, vmax: 8, key: "7", stops: [[-1, "#404040"], [0, "#707070"], [0.5, "#00c8ff"], [1, "#00ff80"], [2, "#00c800"], [3, "#ffff00"], [4, "#ffb400"], [5, "#ff0000"], [6, "#c80064"], [8, "#ff80ff"]] },
-        PHI: { label: "Differential phase", short: "PHI", unit: "°", mul: 1, vmin: 0, vmax: 360, key: "8", stops: [[0, "#4b0082"], [60, "#0000ff"], [120, "#00c8ff"], [180, "#00ff00"], [240, "#ffff00"], [300, "#ff8000"], [360, "#ff0000"]] },
-        ROT: { label: "Rotation (azimuthal shear)", short: "Rotation", unit: "×10⁻³ s⁻¹", mul: 1000, vmin: -20, vmax: 45, key: "9", stops: [[-20, "#5a78ff"], [-8, "#283c78"], [-3, "#00000000"], [4, "#00000000"], [8, "#646464"], [12, "#c8c800"], [18, "#ff9600"], [25, "#ff0000"], [35, "#ff00ff"], [45, "#ffffff"]] },
-        CR: { label: "Composite reflectivity", short: "Comp", unit: "dBZ", mul: 1, vmin: -10, vmax: 80, key: "" },
-        ET: { label: "Echo tops (18 dBZ)", short: "Tops", unit: "kft", mul: 1, vmin: 0, vmax: 70, key: "", stops: [[0, "#00000000"], [5, "#646464"], [15, "#00c8ff"], [25, "#00ff00"], [35, "#ffff00"], [45, "#ff9600"], [55, "#ff0000"], [65, "#ff00ff"], [70, "#ffffff"]] },
-        VIL: { label: "Vertically integrated liquid", short: "VIL", unit: "kg/m²", mul: 1, vmin: 0, vmax: 80, key: "", stops: [[0, "#00000000"], [2, "#505050"], [10, "#00c8ff"], [20, "#00ff00"], [30, "#ffff00"], [40, "#ff9600"], [50, "#ff0000"], [65, "#ff00ff"], [80, "#ffffff"]] },
+        REF: { label: "Reflectivity", short: "Refl", unit: "dBZ", mul: 1, vmin: -10, vmax: 80, key: "1", gr: "R", stops: [[-10, "#00000000"], [0, "#50505080"], [5, "#04e9e7"], [10, "#019ff4"], [15, "#0300f4"], [20, "#02fd02"], [25, "#01c501"], [30, "#008e00"], [35, "#fdf802"], [40, "#e5bc00"], [45, "#fd9500"], [50, "#fd0000"], [55, "#d40000"], [60, "#bc0000"], [65, "#f800fd"], [70, "#9854c6"], [75, "#fdfdfd"], [80, "#fdfdfd"]] },
+        VEL: { label: "Velocity", short: "Vel", unit: "kt", mul: KT, vmin: -100, vmax: 100, key: "2", gr: "V", stops: [[-100, "#c8fff0"], [-80, "#00ffb4"], [-64, "#00ff00"], [-50, "#00d200"], [-36, "#00a000"], [-20, "#006e00"], [-6, "#3c5a3c"], [0, "#5a5a5a"], [6, "#5a3c3c"], [20, "#780000"], [36, "#b40000"], [50, "#ff0000"], [64, "#ff6e6e"], [80, "#ffb4b4"], [100, "#ffe6e6"]] },
+        SRV: { label: "Storm-relative velocity", short: "SRM", unit: "kt", mul: KT, vmin: -100, vmax: 100, key: "3", gr: "S" },
+        SW: { label: "Spectrum width", short: "Width", unit: "kt", mul: KT, vmin: 0, vmax: 40, key: "4", gr: "W", stops: [[0, "#202020"], [5, "#606060"], [10, "#a0a0a0"], [15, "#ffff00"], [20, "#ff8000"], [30, "#ff0000"], [40, "#ff00ff"]] },
+        ZDR: { label: "Differential reflectivity", short: "ZDR", unit: "dB", mul: 1, vmin: -2, vmax: 6, key: "5", gr: "Z", stops: [[-2, "#404040"], [-1, "#808080"], [0, "#c8c8c8"], [0.5, "#0050ff"], [1, "#00c8ff"], [1.5, "#00ff80"], [2, "#00c800"], [2.5, "#ffff00"], [3, "#ffb400"], [4, "#ff0000"], [5, "#c80064"], [6, "#ff80ff"]] },
+        CC: { label: "Correlation coefficient", short: "CC", unit: "", mul: 1, vmin: 0.2, vmax: 1.05, key: "6", gr: "C", stops: [[0.2, "#14143c"], [0.45, "#2828a0"], [0.6, "#5050ff"], [0.7, "#00c8c8"], [0.8, "#00ff00"], [0.85, "#c8ff00"], [0.9, "#ffff00"], [0.93, "#ffb400"], [0.95, "#ff6400"], [0.97, "#ff0000"], [0.99, "#c80064"], [1.0, "#ff96ff"], [1.05, "#ffffff"]] },
+        KDP: { label: "Specific differential phase", short: "KDP", unit: "°/km", mul: 1, vmin: -1, vmax: 8, key: "7", gr: "K", stops: [[-1, "#404040"], [0, "#707070"], [0.5, "#00c8ff"], [1, "#00ff80"], [2, "#00c800"], [3, "#ffff00"], [4, "#ffb400"], [5, "#ff0000"], [6, "#c80064"], [8, "#ff80ff"]] },
+        PHI: { label: "Differential phase", short: "PHI", unit: "°", mul: 1, vmin: 0, vmax: 360, key: "8", gr: "P", stops: [[0, "#4b0082"], [60, "#0000ff"], [120, "#00c8ff"], [180, "#00ff00"], [240, "#ffff00"], [300, "#ff8000"], [360, "#ff0000"]] },
+        ROT: { label: "Rotation (azimuthal shear)", short: "Rotation", unit: "×10⁻³ s⁻¹", mul: 1000, vmin: -20, vmax: 45, key: "9", gr: "T", stops: [[-20, "#5a78ff"], [-8, "#283c78"], [-3, "#00000000"], [4, "#00000000"], [8, "#646464"], [12, "#c8c800"], [18, "#ff9600"], [25, "#ff0000"], [35, "#ff00ff"], [45, "#ffffff"]] },
+        CR: { label: "Composite reflectivity", short: "Comp", unit: "dBZ", mul: 1, vmin: -10, vmax: 80, key: "", gr: "M" },
+        ET: { label: "Echo tops (18 dBZ)", short: "Tops", unit: "kft", mul: 1, vmin: 0, vmax: 70, key: "", gr: "E", stops: [[0, "#00000000"], [5, "#646464"], [15, "#00c8ff"], [25, "#00ff00"], [35, "#ffff00"], [45, "#ff9600"], [55, "#ff0000"], [65, "#ff00ff"], [70, "#ffffff"]] },
+        VIL: { label: "Vertically integrated liquid", short: "VIL", unit: "kg/m²", mul: 1, vmin: 0, vmax: 80, key: "", gr: "L", stops: [[0, "#00000000"], [2, "#505050"], [10, "#00c8ff"], [20, "#00ff00"], [30, "#ffff00"], [40, "#ff9600"], [50, "#ff0000"], [65, "#ff00ff"], [80, "#ffffff"]] },
     };
     P.SRV.stops = P.VEL.stops; P.CR.stops = P.REF.stops;
     const ORDER = ["REF", "VEL", "SRV", "SW", "ZDR", "CC", "KDP", "PHI", "ROT", "CR", "ET", "VIL"];
@@ -8653,6 +8670,51 @@ const RADARV = (() => {
         catch (e) { topo = { failed: true }; }
         return topo;
     }
+    // Vector cities (GeoNames, places_us.json) and highways (Natural Earth, roads_us.json): drawn on top of the radar with
+    // a dark halo so they stand out over the data, like the city and interstate overlays in AWIPS and GR2Analyst.
+    const VEC = { places: null, roads: null, loading: false };
+    function loadVec() {
+        if (VEC.loading) return; VEC.loading = true;
+        fetch("places_us.json").then(r => r.ok ? r.json() : null).then(a => { if (!a) return; VEC.places = a.filter(p => p[2] && p[3]).sort((x, y) => (y[4] || 0) - (x[4] || 0)).map(p => { const [mx, my] = merc(p[2], p[3]); return { n: p[0], pop: p[4] || 0, mx, my }; }); requestDraw(); }).catch(() => { });
+        fetch("roads_us.json").then(r => r.ok ? r.json() : null).then(j => {
+            if (!j) return;
+            const prep = (L) => L.map(([n, f]) => { const pts = new Float64Array(f.length); let bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity; for (let i = 0; i < f.length; i += 2) { const [mx, my] = merc(f[i + 1], f[i]); pts[i] = mx; pts[i + 1] = my; bx0 = Math.min(bx0, mx); bx1 = Math.max(bx1, mx); by0 = Math.min(by0, my); by1 = Math.max(by1, my); } return { n, pts, bb: [bx0, by0, bx1, by1] }; });
+            VEC.roads = { i: prep(j.i || []), u: prep(j.u || []) }; requestDraw();
+        }).catch(() => { });
+    }
+    function cityMin(z) { return z < 5 ? 300000 : z < 5.7 ? 100000 : z < 6.4 ? 40000 : z < 7.1 ? 12000 : z < 7.8 ? 4000 : z < 8.6 ? 1200 : 0; }
+    function drawCities(c, w, h, z) {
+        const min = cityMin(z), occ = [], font = (big) => `${big ? 700 : 600} ${big ? 13 : 11.5}px "DejaVu Sans", "Segoe UI", Arial, sans-serif`;
+        c.textBaseline = "middle"; c.lineJoin = "round"; let n = 0;
+        for (const p of VEC.places) {
+            if (p.pop < min) break;
+            const [sx, sy] = toScr(p.mx, p.my); if (sx < -60 || sy < -20 || sx > w + 20 || sy > h + 20) continue;
+            const big = p.pop >= 100000; c.font = font(big); const tw = c.measureText(p.n).width, box = [sx - 4, sy - 8, sx + 8 + tw, sy + 8];
+            if (occ.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+            occ.push(box);
+            c.beginPath(); c.arc(sx, sy, big ? 3.2 : 2.5, 0, 7); c.fillStyle = "#fff"; c.fill(); c.lineWidth = 1.3; c.strokeStyle = "#000"; c.stroke();
+            c.lineWidth = 3.6; c.strokeStyle = "rgba(0,0,0,.92)"; c.strokeText(p.n, sx + 6, sy); c.fillStyle = big ? "#ffffff" : "#eef3f8"; c.fillText(p.n, sx + 6, sy);
+            if (++n > 400) break;
+        }
+        c.textBaseline = "alphabetic";
+    }
+    function drawRoads(c, w, h, z, x0, x1, y0, y1, path) {
+        const R = VEC.roads;
+        if (z >= 6.3) { c.beginPath(); path(R.u); c.lineCap = "round"; c.strokeStyle = "rgba(0,0,0,.65)"; c.lineWidth = 3; c.stroke(); c.strokeStyle = "rgba(225,200,150,.85)"; c.lineWidth = 1.3; c.stroke(); }
+        c.beginPath(); path(R.i); c.lineCap = "round"; c.strokeStyle = "rgba(0,0,0,.8)"; c.lineWidth = z >= 7 ? 5.5 : 4.2; c.stroke(); c.strokeStyle = "#3d8bff"; c.lineWidth = z >= 7 ? 3 : 2.2; c.stroke();
+        if (z < 6.2) return;
+        // interstate shields, one per stretch, spaced out
+        const occ = []; c.font = "bold 10px 'DejaVu Sans', Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+        for (const a of R.i) {
+            if (!a.n || a.bb[2] < x0 || a.bb[0] > x1 || a.bb[3] < y0 || a.bb[1] > y1) continue;
+            const k = Math.floor(a.pts.length / 4) * 2, [sx, sy] = toScr(a.pts[k], a.pts[k + 1]); if (sx < 10 || sy < 10 || sx > w - 10 || sy > h - 10) continue;
+            if (occ.some(([x, y]) => Math.abs(x - sx) < 120 && Math.abs(y - sy) < 60)) continue; occ.push([sx, sy]);
+            const tw = c.measureText(a.n).width + 8;
+            c.fillStyle = "#1b4fb8"; c.strokeStyle = "#fff"; c.lineWidth = 1.3; c.beginPath(); c.rect(sx - tw / 2, sy - 7, tw, 14); c.fill(); c.stroke();
+            c.fillStyle = "#fff"; c.fillText(a.n, sx, sy + 0.5);
+        }
+        c.textAlign = "start"; c.textBaseline = "alphabetic"; c.lineCap = "butt";
+    }
     function projLines() {
         if (!topo || topo.failed) { lines = null; return; }
         const T = topo.transform, sx = T.scale[0], sy = T.scale[1], tx = T.translate[0], ty = T.translate[1];
@@ -8870,20 +8932,22 @@ const RADARV = (() => {
         cv.style.opacity = (+$("rdOpacity").value || 100) / 100;
         drawOverlay(w, h, dpr, bm);
         drawLegend(); drawTitle();
-        $("rdAttr").textContent = [bm.attr, $("rdRoads").checked ? "roads Esri" : "", $("rdCities").checked && bm.labels && bm.labels.attr !== bm.attr ? "labels " + bm.labels.attr : "", LTG.url ? "GLM SSEC RealEarth" : "", wxOn() ? "warnings IEM" : ""].filter(Boolean).join(" · ");
+        $("rdAttr").textContent = [bm.attr, $("rdRoads").checked ? (VEC.roads ? "highways Natural Earth" : "roads Esri") : "", $("rdCities").checked ? (VEC.places ? "places GeoNames" : bm.labels && bm.labels.attr !== bm.attr ? "labels " + bm.labels.attr : "") : "", LTG.url ? "GLM SSEC RealEarth" : "", wxOn() ? "warnings IEM" : ""].filter(Boolean).join(" · ");
     }
     function drawOverlay(w, h, dpr, bm) {
         const c = $("rdOv").getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
         const z = S.view.z, [x0, y1] = fromScr(0, 0), [x1, y0] = fromScr(w, h);
-        if ($("rdRoads").checked) drawTiles(c, ROADS, 0.85);
+        if (!VEC.loading) loadVec();
+        const path = (L) => { for (const a of L) { if (a.bb[2] < x0 || a.bb[0] > x1 || a.bb[3] < y0 || a.bb[1] > y1) continue; const p = a.pts; let [sx, sy] = toScr(p[0], p[1]); c.moveTo(sx, sy); for (let i = 2; i < p.length; i += 2) { [sx, sy] = toScr(p[i], p[i + 1]); c.lineTo(sx, sy); } } };
         if (lines) {
-            const path = (L) => { for (const a of L) { if (a.bb[2] < x0 || a.bb[0] > x1 || a.bb[3] < y0 || a.bb[1] > y1) continue; const p = a.pts; let [sx, sy] = toScr(p[0], p[1]); c.moveTo(sx, sy); for (let i = 2; i < p.length; i += 2) { [sx, sy] = toScr(p[i], p[i + 1]); c.lineTo(sx, sy); } } };
-            if ($("rdCounties").checked && z >= 5.5) { c.beginPath(); path(lines.county); c.strokeStyle = bm.dark ? "rgba(175,175,175,.5)" : "rgba(80,80,80,.55)"; c.lineWidth = 0.7; c.stroke(); }
-            c.beginPath(); path(lines.state); c.strokeStyle = bm.dark ? "rgba(235,235,235,.85)" : "rgba(40,40,40,.85)"; c.lineWidth = 1.4; c.stroke();
+            // boundaries with a dark casing so they read over the radar data
+            if ($("rdCounties").checked && z >= 5.5) { c.beginPath(); path(lines.county); c.strokeStyle = bm.dark ? "rgba(0,0,0,.55)" : "rgba(255,255,255,.6)"; c.lineWidth = 2.4; c.stroke(); c.strokeStyle = bm.dark ? "rgba(205,205,205,.85)" : "rgba(60,60,60,.8)"; c.lineWidth = 1; c.stroke(); }
+            c.beginPath(); path(lines.state); c.strokeStyle = bm.dark ? "rgba(0,0,0,.7)" : "rgba(255,255,255,.7)"; c.lineWidth = 4; c.stroke(); c.strokeStyle = bm.dark ? "#ffffff" : "#202020"; c.lineWidth = 1.9; c.stroke();
         }
+        if ($("rdRoads").checked) { if (VEC.roads) drawRoads(c, w, h, z, x0, x1, y0, y1, path); else drawTiles(c, ROADS, 0.95); }
         if (LTG.url) drawTiles(c, { url: LTG.url, max: 9 }, 0.9);
         drawWx(c);
-        if ($("rdCities").checked && bm.labels) drawTiles(c, bm.labels, 1);
+        if ($("rdCities").checked) { if (VEC.places) drawCities(c, w, h, z); else if (bm.labels) drawTiles(c, bm.labels, 1); }
         if ($("rdRings").checked && S.radar) {
             c.strokeStyle = "rgba(120,170,220,.45)"; c.lineWidth = 0.9; c.fillStyle = "rgba(160,190,220,.85)"; c.font = "10px system-ui";
             for (let nm = 25; nm <= 250; nm += 25) {
@@ -8952,7 +9016,7 @@ const RADARV = (() => {
     // ------------------------------------------------------------------ controls
     function renderProds(fr) {
         const ti = fr ? tiltIndex(fr) : -1, av = new Set(fr && ti >= 0 ? fr.tilts[ti].avail : ORDER);
-        $("rdProd").innerHTML = ORDER.map(p => `<button data-p="${p}" class="${p === S.prod ? "on" : ""}" ${av.has(p) ? "" : "disabled"} title="${P[p].label}${P[p].key ? " (key " + P[p].key + ")" : ""}">${p}<small>${P[p].short !== p ? P[p].short : ""}</small></button>`).join("");
+        $("rdProd").innerHTML = ORDER.map(p => `<button data-p="${p}" class="${p === S.prod ? "on" : ""}" ${av.has(p) ? "" : "disabled"} title="${P[p].label} (key ${[P[p].gr, P[p].key].filter(Boolean).join(" or ")})">${p}<small>${P[p].short !== p ? P[p].short : ""}</small><kbd>${P[p].gr || ""}</kbd></button>`).join("");
         renderCtabs();
     }
     function renderTilts(fr) {
@@ -9131,10 +9195,12 @@ const RADARV = (() => {
         let hsDrag = false;
         const pinfo = (e) => { const rc = ov.getBoundingClientRect(), px = e.clientX - rc.left, py = e.clientY - rc.top, [mx, my] = fromScr(px, py), [lat, lon] = unmerc(mx, my); return { e, px, py, mx, my, lat, lon }; };
         ov.addEventListener("pointerdown", (e) => {
+            if (HOOK.pointer && e.button === 1) { e.preventDefault(); HOOK.pointer("mid", pinfo(e)); return; }
             if (HOOK.pointer && e.button === 0 && HOOK.pointer("down", pinfo(e))) { hsDrag = true; ov.setPointerCapture(e.pointerId); return; }
             if (e.button !== 0) return;
             drag = { x: e.clientX, y: e.clientY, vx: S.view.x, vy: S.view.y }; ov.setPointerCapture(e.pointerId);
         });
+        ov.addEventListener("mousedown", (e) => { if (e.button === 1 && HOOK.pointer) e.preventDefault(); });          // no auto-scroll on middle click
         ov.addEventListener("dblclick", (e) => { if (HOOK.pointer) HOOK.pointer("dbl", pinfo(e)); });
         ov.addEventListener("contextmenu", (e) => { if (HOOK.pointer && HOOK.pointer("context", pinfo(e))) e.preventDefault(); });
         ov.addEventListener("pointermove", (e) => {
@@ -9181,7 +9247,8 @@ const RADARV = (() => {
             if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); stop(); if (!S.frames.length) return; S.fi = (S.fi + (e.key === "ArrowRight" ? 1 : -1) + S.frames.length) % S.frames.length; renderFrameSlider(); show(); }
             else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && fr) { e.preventDefault(); const i = Math.max(0, Math.min(fr.tilts.length - 1, tiltIndex(fr) + (e.key === "ArrowUp" ? 1 : -1))); S.tiltEl = fr.tilts[i].el; S.tiltRep = fr.tilts[i].rep; show(); }
             else if (e.key === " ") { e.preventDefault(); play(); }
-            else { const p = ORDER.find(k => P[k].key === e.key); if (p) { S.prod = p; show(); } }
+            else if ((e.key === "PageUp" || e.key === "PageDown") && fr) { e.preventDefault(); const i = Math.max(0, Math.min(fr.tilts.length - 1, tiltIndex(fr) + (e.key === "PageUp" ? 1 : -1))); S.tiltEl = fr.tilts[i].el; S.tiltRep = fr.tilts[i].rep; show(); }
+            else if (!e.ctrlKey && !e.metaKey && !e.altKey) { const k = e.key.length === 1 ? e.key.toUpperCase() : e.key; const p = ORDER.find(q => P[q].key === k || P[q].gr === k); if (p && !$("rdProd").querySelector(`button[data-p="${p}"]`)?.disabled) { e.preventDefault(); S.prod = p; show(); } }
         });
         const resize = () => { if (currentView === "radar") { S.size = sizeCanvas(); requestDraw(); } };
         window.addEventListener("resize", resize);
@@ -9932,11 +9999,13 @@ const HSUI = (() => {
         return { point: C.advect(h.track.point, h.motion, dt), t };
     }
     function regen(h, keepEdits) {
+        if (h.placed === false) return;
         const t = now(), dur = h.status === "PENDING" || h.status === "PROPOSED" ? h.dur : Math.max(5, (h.end - t) / 60e3);
         if (!h.edited || !keepEdits) { h.poly = C.swath(trackAt(h, t), h.motion, dur, h.phen, Math.max(0, (t - h.track.t) / 60e3)); h.edited = false; }
         reclip(h);
     }
     function reclip(h) {
+        if (!h.poly) return;
         let pool = ST.opts.clip && ST.counties.length ? ST.counties : nearbyCounties(h.poly);
         const issued = h.issued;
         if (issued) { const keep = new Set(issued.counties.map(c => c.fips)); pool = pool.filter(c => keep.has(c.fips)); }
@@ -9982,7 +10051,7 @@ const HSUI = (() => {
         } catch (e) { /* keep code */ }
         await loadCWA(wfo);
         if (!tz && ST.counties.length) { try { const c = ST.counties[0].ctr; const j = await (await fetch(`https://api.weather.gov/points/${c[0].toFixed(4)},${c[1].toFixed(4)}`)).json(); ST.tz = j.properties.timeZone || ST.tz; } catch (e) { /* keep */ } }
-        LS.set("hsWfo", ST.wfo); renderConsole(); A().requestDraw();
+        LS.set("hsWfo", ST.wfo); renderCwaPanel(); renderConsole(); A().requestDraw();
     }
     async function loadCWA(wfo) {
         ST.counties = []; ST.cwaEdges = null;
@@ -10005,7 +10074,50 @@ const HSUI = (() => {
         }
         const T = topo.transform; ST.cwaEdges = [];
         for (const [i, n] of use) { if (n !== 1) continue; let x = 0, y = 0; ST.cwaEdges.push(topo.arcs[i].map(([dx, dy]) => { x += dx; y += dy; return [y * T.scale[1] + T.translate[1], x * T.scale[0] + T.translate[0]]; })); }
-        msg("");
+        msg(""); loadAllCwa();
+    }
+    // Every office's boundary: county -> office from IEM's UGC list (cached in this browser), then the county arcs
+    // whose two sides belong to different offices.
+    async function loadAllCwa() {
+        if (ST.allCwaEdges || ST._cwaLoading || !ST.topo) return; ST._cwaLoading = true;
+        let m = LS.get("hsCwaMap", null);
+        if (!m || Object.keys(m).length < 1000) {
+            m = {};
+            try {
+                const j = await (await fetch(`${IEM}/api/1/nws/ugcs.json`)).json();
+                const rows = Array.isArray(j) ? j : j.data || (j.features || []).map(f => f.properties) || [];
+                const ab = {}; for (const [f, v] of Object.entries(C.STATES)) ab[v[0]] = f;
+                for (const r of rows) { const g = r.ugc || r.UGC, w = String(r.wfo || r.cwa || "").replace(/^K(?=[A-Z]{3})/, "").slice(0, 3); if (!/^[A-Z]{2}C\d{3}$/.test(g || "") || !/^[A-Z]{3}$/.test(w)) continue; const f = ab[g.slice(0, 2)]; if (f) m[f + g.slice(3)] = w; }
+            } catch (e) { /* below */ }
+            if (Object.keys(m).length < 1000) { ST._cwaLoading = false; ST.cwaErr = true; renderCwaPanel(); return; }
+            LS.set("hsCwaMap", m);
+        }
+        ST.cwaMap = m;
+        const topo = ST.topo, T = topo.transform, use = new Map();
+        for (const g of topo.objects.counties.geometries) {
+            const w = m[String(g.id).padStart(5, "0")]; if (!w) continue;
+            const walk = (a) => { if (typeof a === "number") { const i = a < 0 ? ~a : a; if (!use.has(i)) use.set(i, []); use.get(i).push(w); } else a.forEach(walk); }; walk(g.arcs);
+        }
+        const out = [];
+        for (const [i, ws] of use) {
+            if (ws.length > 1 && ws[0] === ws[1]) continue;
+            let x = 0, y = 0, b = [90, 180, -90, -180];
+            const pts = topo.arcs[i].map(([dx, dy]) => { x += dx; y += dy; const la = y * T.scale[1] + T.translate[1], lo = x * T.scale[0] + T.translate[0]; b = [Math.min(b[0], la), Math.min(b[1], lo), Math.max(b[2], la), Math.max(b[3], lo)]; return [la, lo]; });
+            out.push({ pts, bb: b });
+        }
+        ST.allCwaEdges = out; ST.wfoList = [...new Set(Object.values(m))].sort(); renderCwaPanel(); A().requestDraw();
+    }
+    function renderCwaPanel() {
+        const el = $("hsCwaBox"); if (!el) return;
+        const list = ST.wfoList && ST.wfoList.length ? ST.wfoList : [ST.wfo || "JKL"];
+        el.innerHTML = `<div class="rd-h">CWA boundaries (HS)</div><div class="rd-checks">
+            <label><input type="checkbox" id="hsCwaOn" ${ST.opts.showCwa ? "checked" : ""}> Show CWA boundaries</label>
+            <label><input type="checkbox" id="hsCwaAll" ${ST.opts.cwaAll !== false ? "checked" : ""}> All offices</label></div>
+            <label>Warning office <select id="hsCwaWfo">${list.map(w => `<option ${w === ST.wfo ? "selected" : ""}>${w}</option>`).join("")}</select></label>
+            <div class="rd-note">${ST.cwaErr ? "Couldn't load the other offices' areas from the Iowa Environmental Mesonet; only the warning office is outlined." : "The office you are warning for is outlined in yellow."}</div>`;
+        $("hsCwaOn").onchange = () => { ST.opts.showCwa = $("hsCwaOn").checked; LS.set("hsOpts", ST.opts); A().requestDraw(); };
+        $("hsCwaAll").onchange = () => { ST.opts.cwaAll = $("hsCwaAll").checked; LS.set("hsOpts", ST.opts); A().requestDraw(); };
+        $("hsCwaWfo").onchange = async () => { const w = $("hsCwaWfo").value; if (w === ST.wfo) return; msg(`Loading ${w}…`); await setOffice(w, null); ST.hz.forEach(h => { if ((h.status === "PENDING" || h.status === "PROPOSED") && h.poly) reclip(h); }); renderCwaPanel(); renderConsole(); renderHID(); A().requestDraw(); };
     }
     function nextEtn(phen, peek) {
         const y = new Date(now()).getUTCFullYear(), k = `hsEtn:${ST.wfo}:${phen}:${y}`, n = (LS.get(k, 0) || 0) + 1;
@@ -10035,8 +10147,9 @@ const HSUI = (() => {
         const half = C.LINE_KM / 2, track = kind === "line" ? { line: [C.move(lat, lon, toward - 90, half), C.move(lat, lon, toward + 90, half)], t } : { point: [lat, lon], t };
         const h = { id: ST.nextId++, eventId: nextEventId(), phen, kind, status: "PENDING", etn: null, track, picks: [], motion: m, motionSrc: "default (radar storm motion)", dur: phen === "TO" ? +ST.opts.durTO : +ST.opts.durSV,
             edited: false, details: defaults(phen), products: [], history: [], created: now(), user: ST.opts.user };
-        resetCTAs(h); regen(h); ST.hz.push(h); select([h.id]);
-        msg(`New ${phen}.W pending. Drag the storm dot onto the storm, then step back a few frames and drag it again to set the motion.`);
+        h.placed = false; h.poly = null; h.clipPoly = null; h.counties = []; h.cutFrac = 0;
+        resetCTAs(h); ST.hz.push(h); select([h.id]);
+        msg(`New ${phen}.W pending. Drag the ${kind === "line" ? "line" : "dot"} onto the storm and release; then step back a few frames and drag it again to set the motion.`);
     }
 
     // ------------------------------------------------------------------ products
@@ -10091,10 +10204,13 @@ const HSUI = (() => {
         if (act === "CAN" || act === "EXP") { h.ended = act; h.endedAt = t; }
         if (act !== "COR") { if (act !== "CAN" && act !== "EXP") { h.issued = { t, clipPoly: h.clipPoly, counties: h.counties.slice(), track: trackAt(h, t), motion: Object.assign({}, h.motion) }; h.history.push({ t, poly: h.clipPoly, counties: h.counties.slice() }); } }
         h.products.push({ t, act, text }); h._corr = false; h.userEnding = h.ended ? false : h.userEnding;
+        if (h.issued && h.issued.clipPoly && act !== "CAN" && act !== "EXP") h.poly = h.issued.clipPoly.map(q => q.slice());
         h.edited = false;
     }
 
     // ------------------------------------------------------------------ DOM
+const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="true"><rect x="0.75" y="0.75" width="28.5" height="24.5" rx="2" fill="#ffff00" stroke="#222" stroke-width="1.5"/><path d="M5 5v16M5 13h7M12 5v16" stroke="#000" stroke-width="3.2" fill="none"/><g stroke="#e8121a" stroke-linecap="round" fill="none"><path d="M14.5 5h12" stroke-width="2.8"/><path d="M15.5 8.2h10" stroke-width="2.6"/><path d="M17 11.3h7.5" stroke-width="2.4"/><path d="M18.2 14.3h5" stroke-width="2.2"/><path d="M18.8 17.2h3" stroke-width="2"/><path d="M18.4 19.9h1.6" stroke-width="1.8"/><path d="M17.6 22.4h.6" stroke-width="1.6"/></g><path d="M14.5 5 Q20 9 18 23" stroke="#8a0000" stroke-width=".6" fill="none" opacity=".5"/></svg>`;
+    function hsButton(b) { b.id = "rdHS"; b.className = "rd-btn rd-hs"; b.innerHTML = HS_ICON; b.title = "Hazard Services – Convective (warning practice: console, Storm Track Tool, HID)"; }
     function build() {
         const rv = $("radarView");
         // console (docked under the map)
@@ -10116,6 +10232,7 @@ const HSUI = (() => {
         // HID in the right panel, with tabs
         const right = rv.querySelector(".rd-right"), mapPane = document.createElement("div"); mapPane.id = "rdPaneMap";
         while (right.firstChild) mapPane.appendChild(right.firstChild);
+        const cwaBox = document.createElement("div"); cwaBox.id = "hsCwaBox"; mapPane.appendChild(cwaBox);
         const tabs = document.createElement("div"); tabs.className = "hs-rtabs"; tabs.id = "hsRTabs";
         tabs.innerHTML = `<button data-p="hid" class="on">Hazard Information</button><button data-p="map">Map &amp; Display</button>`;
         const hid = document.createElement("div"); hid.id = "hsHID"; hid.className = "hs-hid";
@@ -10151,7 +10268,7 @@ const HSUI = (() => {
         while (dl.firstChild) rv.appendChild(dl.firstChild);
         // top-bar launcher
         const tb = rv.querySelector(".rd-top"), b = document.createElement("button");
-        b.id = "rdHS"; b.className = "rd-btn rd-hs"; b.textContent = "Hazard Services"; b.title = "Open the Hazard Services warning practice tool (console, Storm Track Tool, HID)";
+        hsButton(b);
         tb.insertBefore(b, $("rdStatus")); b.onclick = () => toggle(!ST.on);
         wire();
     }
@@ -10235,6 +10352,8 @@ const HSUI = (() => {
         if (s === "ENDING" && h.userEnding) { items.push(["Preview (CAN)", () => preview([h.id])]); items.push(["Revert This", () => { h.userEnding = false; renderConsole(); renderHID(); }]); }
         if (s === "ENDING" && !h.userEnding || s === "ELAPSING") items.push(["Preview (EXP)", () => preview([h.id])]);
         if (h.products.length) { const age = Math.round((now() - h.products[h.products.length - 1].t) / 60e3); if (s !== "ENDED") items.push([`Correct This Event (issued ${age} min ago)`, () => { h._corr = true; preview([h.id]); }]); items.push(["View Products", () => viewProducts(h)]); }
+        if (ST.sel.includes(h.id)) items.push(["Deselect This Hazard", () => { ST.sel = ST.sel.filter(i => i !== h.id); if (ST.hid === h.id) ST.hid = ST.sel[0] || null; renderHID(); }]);
+        if (ST.sel.length) items.push(["Deselect All Hazards", () => { ST.sel = []; ST.hid = null; renderHID(); }]);
         if (s === "ENDED") items.push(["Remove From Console", () => { ST.hz = ST.hz.filter(x => x !== h); ST.sel = ST.sel.filter(i => i !== h.id); renderConsole(); renderHID(); A().requestDraw(); }]);
         m.innerHTML = items.map((it, i) => `<div data-i="${i}">${esc(it[0])}</div>`).join("");
         const rc = $("radarView").getBoundingClientRect();
@@ -10335,9 +10454,9 @@ const HSUI = (() => {
             if (f === "phen") { h.phen = v; h.details = defaults(v); h.dur = v === "TO" ? +ST.opts.durTO : +ST.opts.durSV; resetCTAs(h); regen(h, true); }
             else if (f === "dur") { h.dur = +v; h.endOv = null; regen(h, true); }
             else if (f === "kind") { if (v !== h.kind) { const tt = frameT(), pnt = trackAt(h, tt), ctr = pnt.line ? [(pnt.line[0][0] + pnt.line[1][0]) / 2, (pnt.line[0][1] + pnt.line[1][1]) / 2] : pnt.point, tw = C.towardOf(h.motion), half = C.LINE_KM / 2;
-                h.kind = v; h.track = v === "line" ? { line: [C.move(ctr[0], ctr[1], tw - 90, half), C.move(ctr[0], ctr[1], tw + 90, half)], t: tt } : { point: ctr, t: tt }; h.picks = []; regen(h, false); } }
+                h.kind = v; h.track = v === "line" ? { line: [C.move(ctr[0], ctr[1], tw - 90, half), C.move(ctr[0], ctr[1], tw + 90, half)], t: tt } : { point: ctr, t: tt }; h.picks = []; unplace(h); } }
             else if (f === "motionless") { h.motionless = tg.checked; if (tg.checked) { h.motionSaved = h.motion; h.motion = { dir: h.motion.dir, spd: 0 }; h.motionSrc = "motionless"; } else { h.motion = h.motionSaved || defaultMotion(); h.motionSrc = "restored"; } regen(h, true); }
-            else if (f === "updateHatch") { h.updateHatch = tg.checked; }
+            else if (f === "updateHatch") { h.updateHatch = tg.checked; if (tg.checked && h.poly) { reclip(h); adopt(h); } }
             else if (f === "mdir" || f === "mspd") { h.motion = { dir: f === "mdir" ? (+v + 360) % 360 : h.motion.dir, spd: f === "mspd" ? Math.max(0, +v) : h.motion.spd }; h.motionSrc = "typed in"; regen(h, true); }
             else if (f === "observed") d.observed = tg.checked ? [...new Set((d.observed || []).concat(tg.value))] : (d.observed || []).filter(x => x !== tg.value);
             else d[f] = v;
@@ -10365,7 +10484,7 @@ const HSUI = (() => {
         else if (a === "reset") { regen(h, false); }
         else if (a === "endm" || a === "endp") { const cur = endOf(h, now()); h.endOv = cur + (a === "endp" ? 5 : -5) * 60e3; h.dur = Math.max(5, Math.round((h.endOv - minute(now())) / 60e3)); regen(h, true); }
         else if (a === "srm") { const md = $("rdMdir"), ms = $("rdMspd"); if (md && ms) { md.value = Math.round(h.motion.dir); ms.value = Math.round(h.motion.spd); md.dispatchEvent(new Event("change")); } msg(`Radar storm motion set to ${Math.round(h.motion.dir)}° ${Math.round(h.motion.spd)} kt for SRV.`); }
-        else if (a === "track") { const S = A().S, [lat, lon] = A().unmerc(S.view.x, S.view.y), tt = frameT(); if (h.track.line) { const tw = C.towardOf(h.motion), half = C.LINE_KM / 2; h.track = { line: [C.move(lat, lon, tw - 90, half), C.move(lat, lon, tw + 90, half)], t: tt }; } else h.track = { point: [lat, lon], t: tt }; h.picks = []; h.motionSrc = "default (radar storm motion)"; regen(h, false); }
+        else if (a === "track") { const S = A().S, [lat, lon] = A().unmerc(S.view.x, S.view.y), tt = frameT(); if (h.track.line) { const tw = C.towardOf(h.motion), half = C.LINE_KM / 2; h.track = { line: [C.move(lat, lon, tw - 90, half), C.move(lat, lon, tw + 90, half)], t: tt }; } else h.track = { point: [lat, lon], t: tt }; h.picks = []; h.motionSrc = "default (radar storm motion)"; if (!h.issued) unplace(h); else regen(h, false); }
         else if (a === "center") { const S = A().S, [lat, lon] = A().unmerc(S.view.x, S.view.y), t = frameT(); if (h.track.line) { const toward = C.towardOf(h.motion); h.track = { line: [C.move(lat, lon, toward - 90, 30), C.move(lat, lon, toward + 90, 30)], t }; } else h.track = { point: [lat, lon], t }; h.picks = []; h.motionSrc = "default (radar storm motion)"; regen(h, false); }
         renderHID(); renderConsole(); A().requestDraw();
     }
@@ -10388,6 +10507,7 @@ const HSUI = (() => {
     function peIssue() {
         for (const it of PE.items) { try { issue(it); } catch (e) { alertBox(e.message); } }
         $("hsEditor").style.display = "none";
+        ST.sel = []; ST.hid = null;                                 // as in HS: issued hazards drop out of edit mode until selected again
         msg(`Issued ${PE.items.length} product${PE.items.length > 1 ? "s" : ""} (practice) at ${lt(now())}.`);
         PE = null; renderConsole(); renderHID(); A().requestDraw();
     }
@@ -10414,64 +10534,71 @@ const HSUI = (() => {
     }
     function txt(c, s, x, y, col, font) { c.font = font || "bold 13px 'DejaVu Sans', Arial, sans-serif"; c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.9)"; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
     function tri(c, x, y, r) { c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r * 0.87, y + r * 0.5); c.lineTo(x - r * 0.87, y + r * 0.5); c.closePath(); c.fillStyle = "#000"; c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 1.4; c.stroke(); }
-    function drawHazard(c, h, t, sel) {
+    function drawHazard(c, h, t, hid, inSel) {
         const s = statusOf(h, t), d = h.details, pend = s === "PENDING" || s === "PROPOSED";
         const tier = h.phen === "TO" ? (d.ibw === "tornadoCatastrophic" ? 3 : d.ibw === "tornadoConsiderable" ? 2 : 1) : (C.svrTier(d) === "DESTRUCTIVE" ? 3 : C.svrTier(d) ? 2 : 1);
         const col = h.phen === "TO" ? (tier === 3 ? "#bd30ab" : "#ff2020") : (tier === 3 ? "#ff8c00" : "#ffff00");
         const path = (P) => { c.beginPath(); P.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); };
-        const drawn = h.poly, warned = h.clipPoly;
-        if (!drawn && !warned) return;
-        if (pend || editable(h)) {
-            // hatched (warned) area
-            if (warned) { path(warned); c.fillStyle = stipple(c); c.fill(); }
-            // outline of the drawn polygon
-            path(drawn || warned); c.strokeStyle = pend ? "#ffffff" : col; c.lineWidth = pend ? (sel ? 1.6 : 1.2) : (tier > 1 ? 3 : 2); c.stroke();
-            // W in each county portion
-            for (const k of h.counties || []) if (k.wc) { const [x, y] = ll2s(k.wc); c.textAlign = "center"; txt(c, "W", x, y + 5, "#ffffff", "bold 15px 'DejaVu Sans', Arial, sans-serif"); c.textAlign = "start"; }
-            // vertex triangles (editable)
-            if (drawn && editable(h)) for (const p of drawn) { const [x, y] = ll2s(p); tri(c, x, y, 6); }
-        } else {
-            path(warned || drawn); c.fillStyle = col + "18"; c.fill(); c.strokeStyle = "rgba(0,0,0,.85)"; c.lineWidth = (tier > 1 ? 5.5 : 4); c.stroke(); c.strokeStyle = col; c.lineWidth = (tier > 1 ? 3.5 : 2.2); c.stroke();
-        }
-        // event label
-        const [lx, ly] = ll2s(C.centroid(warned || drawn)); c.textAlign = "center"; txt(c, `${h.eventId} ${h.phen}.W`, lx, ly, col, "bold 14px 'DejaVu Sans', Arial, sans-serif"); c.textAlign = "start";
-        if (!(pend || editable(h)) || !(sel || pend)) return;
-        // storm track
-        const ft = frameT(), end = pend ? endOf(h, t) : h.end;
-        const frames = A().frames().filter(f => f.time), t0 = Math.min(ft, frames.length ? frames[0].time : ft) - 15 * 60e3;
+        const ft = frameT(), D = ST.drag && ST.drag.h === h && ST.drag.pts ? ST.drag : null;
         const pts = (tt) => { const tr = trackAt(h, tt); return tr.line || [tr.point]; };
-        const cur = pts(ft), n = cur.length;
-        const ticks = (a, b) => {                                            // perpendicular cross ticks every 5 minutes
-            for (let tt = Math.ceil(a / 300e3) * 300e3; tt <= b; tt += 300e3) for (let i = 0; i < n; i++) {
-                const p = pts(tt)[i], q = pts(tt + 60e3)[i], [x, y] = ll2s(p), [x2, y2] = ll2s(q), L = Math.hypot(x2 - x, y2 - y) || 1, ux = (x2 - x) / L, uy = (y2 - y) / L;
-                c.beginPath(); c.moveTo(x - uy * 5 - ux * 3, y + ux * 5 - uy * 3); c.lineTo(x + uy * 5 + ux * 3, y - ux * 5 + uy * 3); c.moveTo(x - uy * 5 + ux * 3, y + ux * 5 + uy * 3); c.lineTo(x + uy * 5 - ux * 3, y - ux * 5 - uy * 3); c.stroke();
-            }
+        const dot = (P, live) => {                                           // the storm "ball" (hollow circle), crosshair while dragging
+            if (P.length > 1) { c.beginPath(); P.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.strokeStyle = "#fff"; c.lineWidth = 1.8; c.stroke(); }
+            P.forEach((p) => { const [x, y] = ll2s(p); c.beginPath(); c.arc(x, y, 6, 0, 7); c.lineWidth = 1.8; c.strokeStyle = "#fff"; c.stroke(); c.beginPath(); c.arc(x, y, 6, 0, 7); c.lineWidth = 0.6; c.strokeStyle = "#000"; c.stroke();
+                if (live) { c.beginPath(); c.moveTo(x - 11, y); c.lineTo(x - 3, y); c.moveTo(x + 3, y); c.lineTo(x + 11, y); c.moveTo(x, y - 11); c.lineTo(x, y - 3); c.moveTo(x, y + 3); c.lineTo(x, y + 11); c.lineWidth = 1; c.strokeStyle = "#fff"; c.stroke(); } });
+            if (P.length > 1) { const mid = [(P[0][0] + P[P.length - 1][0]) / 2, (P[0][1] + P[P.length - 1][1]) / 2], [x, y] = ll2s(mid); c.beginPath(); c.arc(x, y, 5, 0, 7); c.strokeStyle = "#fff"; c.lineWidth = 1.6; c.stroke(); }
         };
+        // 1. not yet placed: only the dot (or line) and "Drag Me To Storm"
+        if (h.placed === false) {
+            const P = D ? D.pts : pts(ft); dot(P, !!D);
+            const [x, y] = ll2s(P[Math.floor(P.length / 2)]); txt(c, "Drag Me To Storm", x + 12, y + 4, "#ffffff", "bold 12px 'DejaVu Sans', Arial, sans-serif");
+            return;
+        }
+        const drawn = h.poly, warned = h.clipPoly, issuedPoly = h.issued && h.issued.clipPoly;
+        const label = (P) => { const [lx, ly] = ll2s(C.centroid(P)); c.textAlign = "center"; txt(c, `${h.eventId} ${h.phen}.W`, lx, ly, col, "bold 14px 'DejaVu Sans', Arial, sans-serif"); c.textAlign = "start"; };
+        const solid = (P, w) => { path(P); c.strokeStyle = "rgba(0,0,0,.85)"; c.lineWidth = w + 2; c.stroke(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
+        // 2. issued and not selected: just the warning outline and label (no vertices, hatching or track)
+        if (issuedPoly && !inSel) { solid(issuedPoly, tier > 1 ? 3 : 2); label(issuedPoly); return; }
+        if (!drawn && !warned) return;
+        // 3. issued and selected for a follow-up: the issued polygon stays highlighted until the update is issued
+        if (issuedPoly) { solid(issuedPoly, 3.5); }
+        // working polygon: hatched warned area, white outline, a W in each county
+        if (warned) { path(warned); c.fillStyle = stipple(c); c.fill(); }
+        path(drawn || warned); c.strokeStyle = "#ffffff"; c.lineWidth = inSel ? 1.6 : 1.2; c.stroke();
+        for (const k of h.counties || []) if (k.wc) { const [x, y] = ll2s(k.wc); c.textAlign = "center"; txt(c, "W", x, y + 5, "#ffffff", "bold 15px 'DejaVu Sans', Arial, sans-serif"); c.textAlign = "start"; }
+        label(issuedPoly || warned || drawn);
+        if (!inSel || !editable(h)) return;
+        if (drawn) for (const p of drawn) { const [x, y] = ll2s(p); tri(c, x, y, 6); }
+        // storm track: white line with 5-minute cross ticks, back through the loop to an arrow at the end position
+        const end = pend ? endOf(h, t) : h.end;
+        const frames = A().frames().filter(f => f.time), t0 = Math.min(ft, frames.length ? frames[0].time : ft) - 15 * 60e3;
+        const cur = pts(ft), n = cur.length;
         c.strokeStyle = "#ffffff"; c.lineWidth = 1.3;
         for (let i = 0; i < n; i++) {
             const [xa, ya] = ll2s(pts(t0)[i]), [xb, yb] = ll2s(pts(end)[i]);
             c.beginPath(); c.moveTo(xa, ya); c.lineTo(xb, yb); c.stroke();
-            const L = Math.hypot(xb - xa, yb - ya) || 1, ux = (xb - xa) / L, uy = (yb - ya) / L;       // arrowhead at the end position
+            const L = Math.hypot(xb - xa, yb - ya) || 1, ux = (xb - xa) / L, uy = (yb - ya) / L;
             c.beginPath(); c.moveTo(xb, yb); c.lineTo(xb - ux * 11 - uy * 5, yb - uy * 11 + ux * 5); c.moveTo(xb, yb); c.lineTo(xb - ux * 11 + uy * 5, yb - uy * 11 - ux * 5); c.stroke();
         }
-        ticks(t0, end);
-        if (n > 1) { c.beginPath(); cur.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.lineWidth = 1.8; c.stroke(); }
-        // dot(s) at the storm on the displayed frame
-        cur.forEach((p) => { const [x, y] = ll2s(p); c.beginPath(); c.arc(x, y, 6, 0, 7); c.lineWidth = 1.8; c.strokeStyle = "#ffffff"; c.stroke(); c.beginPath(); c.arc(x, y, 6, 0, 7); c.lineWidth = 0.6; c.strokeStyle = "#000"; c.stroke(); });
-        if (n > 1) { const mid = [(cur[0][0] + cur[n - 1][0]) / 2, (cur[0][1] + cur[n - 1][1]) / 2], [x, y] = ll2s(mid); c.beginPath(); c.arc(x, y, 5, 0, 7); c.strokeStyle = "#fff"; c.lineWidth = 1.6; c.stroke(); }
-        // times: storm position (frame time) and end time
+        for (let tt = Math.ceil(t0 / 300e3) * 300e3; tt <= end; tt += 300e3) for (let i = 0; i < n; i++) {
+            const p = pts(tt)[i], q = pts(tt + 60e3)[i], [x, y] = ll2s(p), [x2, y2] = ll2s(q), L = Math.hypot(x2 - x, y2 - y) || 1, ux = (x2 - x) / L, uy = (y2 - y) / L;
+            c.beginPath(); c.moveTo(x - uy * 5 - ux * 3, y + ux * 5 - uy * 3); c.lineTo(x + uy * 5 + ux * 3, y - ux * 5 + uy * 3); c.moveTo(x - uy * 5 + ux * 3, y + ux * 5 + uy * 3); c.lineTo(x + uy * 5 - ux * 3, y - ux * 5 - uy * 3); c.stroke();
+        }
+        // the dot stays on the track while dragging; the dragged copy shows where it will go
+        dot(cur, false); if (D) dot(D.pts, true);
         const mid = Math.floor(n / 2), [sx, sy] = ll2s(cur[mid]), [ex, ey] = ll2s(pts(end)[mid]);
         txt(c, zt(ft).replace("Z", ""), sx - 50, sy - 8, col); txt(c, zt(end).replace("Z", ""), ex - 50, ey - 8, col);
-        if (!h.picks.length) txt(c, "Drag Me To Storm", sx + 10, sy + 18, "#ffffff", "bold 12px 'DejaVu Sans', Arial, sans-serif");
     }
     function overlay(c) {
         if (!ST.on) return;
-        const t = now();
-        if (ST.opts.showCwa && ST.cwaEdges) { c.setLineDash([]); c.strokeStyle = "#ffff00"; c.lineWidth = 2; c.beginPath(); for (const e of ST.cwaEdges) e.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); c.setLineDash([]); }
+        const t = now(), S = A().S, [w, hgt] = [c.canvas.width / (window.devicePixelRatio || 1), c.canvas.height / (window.devicePixelRatio || 1)];
+        const edges = (E, style, lw) => { c.beginPath(); for (const e of E) { if (e.bb) { const [a, b] = ll2s([e.bb[0], e.bb[1]]), [cc, d] = ll2s([e.bb[2], e.bb[3]]); if (Math.max(a, cc) < 0 || Math.min(a, cc) > w || Math.max(b, d) < 0 || Math.min(b, d) > hgt) continue; } const P = e.pts || e; P.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); } c.strokeStyle = style; c.lineWidth = lw; c.stroke(); };
+        if (ST.opts.showCwa) {
+            if (ST.opts.cwaAll !== false && ST.allCwaEdges) { edges(ST.allCwaEdges, "rgba(0,0,0,.6)", 3); edges(ST.allCwaEdges, "rgba(235,235,235,.8)", 1.2); }
+            if (ST.cwaEdges) { c.setLineDash([]); edges(ST.cwaEdges, "rgba(0,0,0,.7)", 4); edges(ST.cwaEdges, "#ffff00", 2); }
+        }
         if (ST.score && ST.showScore) drawScore(c);
-        for (const h of ST.hz) if (isLive(h) && !ST.sel.includes(h.id)) drawHazard(c, h, t, false);
-        for (const id of ST.sel) { const h = byId(id); if (h && isLive(h)) drawHazard(c, h, t, id === ST.hid); }
-        if (ST.drag && ST.drag.kind !== "vertex" && ST.drag.kind !== "move" && A().frame()) { const g = ST.drag; c.strokeStyle = "#fff"; c.lineWidth = 1; c.beginPath(); c.moveTo(g.px - 12, g.py); c.lineTo(g.px + 12, g.py); c.moveTo(g.px, g.py - 12); c.lineTo(g.px, g.py + 12); c.stroke(); }
+        for (const h of ST.hz) if (isLive(h) && !ST.sel.includes(h.id)) drawHazard(c, h, t, false, false);
+        for (const id of ST.sel) { const h = byId(id); if (h && isLive(h)) drawHazard(c, h, t, id === ST.hid, true); }
     }
     function hitTest(p) {
         const t = now(), cand = ST.sel.map(byId).filter(h => h && editable(h));
@@ -10488,6 +10615,31 @@ const HSUI = (() => {
         const t = now(), L = ST.hz.filter(isLive).sort((a, b) => (ST.sel.includes(b.id) ? 1 : 0) - (ST.sel.includes(a.id) ? 1 : 0));
         return L.find(h => { const P = h.clipPoly || h.poly; return P && C.inRing(P, p.lat, p.lon); }) || null;
     }
+    function unplace(h) { h.placed = false; h.poly = null; h.clipPoly = null; h.counties = []; h.cutFrac = 0; h.edited = false; }
+    // "Update hazard hatched area": the polygon takes the vertices of the hatched (clipped) area
+    function adopt(h) {
+        if (!h.updateHatch || !h.clipPoly || h.clipPoly.length < 3 || !h.poly) return;
+        const same = h.clipPoly.length === h.poly.length && h.clipPoly.every((p, i) => Math.abs(p[0] - h.poly[i][0]) < 1e-6 && Math.abs(p[1] - h.poly[i][1]) < 1e-6);
+        if (!same) { h.poly = h.clipPoly.map(q => q.slice()); h.edited = true; }
+    }
+    function edgeAt(h, p, tol) {
+        let best = null;
+        for (let i = 0; i < h.poly.length; i++) {
+            const a = ll2s(h.poly[i]), b = ll2s(h.poly[(i + 1) % h.poly.length]), L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1;
+            const u = Math.max(0, Math.min(1, ((p.px - a[0]) * (b[0] - a[0]) + (p.py - a[1]) * (b[1] - a[1])) / L2)), d = Math.hypot(a[0] + u * (b[0] - a[0]) - p.px, a[1] + u * (b[1] - a[1]) - p.py);
+            if (d < tol && (!best || d < best.d)) best = { i, d };
+        }
+        return best;
+    }
+    function addVertex(h, p) {
+        const e = edgeAt(h, p, 10); if (!e) return false;
+        if (h.poly.length >= 20) { msg("A convective warning polygon is capped at 20 vertices.", true); return true; }
+        h.poly.splice(e.i + 1, 0, [p.lat, p.lon]); h.edited = true; reclip(h); renderHID(); A().requestDraw(); return true;
+    }
+    function delVertex(h, i) {
+        if (h.poly.length <= 3) { msg("A polygon needs at least three vertices.", true); return true; }
+        h.poly.splice(i, 1); h.edited = true; reclip(h); adopt(h); renderHID(); A().requestDraw(); return true;
+    }
     let hatchT = 0;
     function liveHatch(h) { if (h.updateHatch && Date.now() - hatchT > 120) { hatchT = Date.now(); reclip(h); } }
     function pointer(type, p) {
@@ -10503,26 +10655,32 @@ const HSUI = (() => {
             if (D.kind === "vertex") { h.poly[D.i] = [p.lat, p.lon]; h.edited = true; liveHatch(h); }
             else if (D.kind === "move") { const dla = p.lat - D.lat0, dlo = p.lon - D.lon0; h.poly = D.poly0.map(q => [q[0] + dla, q[1] + dlo]); h.edited = true; liveHatch(h); }
             else {
-                const ft = frameT(); let pts = D.base.map(q => q.slice());
+                let pts = D.base.map(q => q.slice());
                 if (D.kind === "dot") pts = [[p.lat, p.lon]];
                 else if (D.kind === "pivot") pts[D.i] = [p.lat, p.lon];
                 else { const dla = p.lat - D.lat0, dlo = p.lon - D.lon0; pts = pts.map(q => [q[0] + dla, q[1] + dlo]); }
-                h.track = pts.length > 1 ? { line: pts, t: ft } : { point: pts[0], t: ft };
-                if (!h.edited) { h.poly = C.swath(trackAt(h, now()), h.motion, h.issued ? Math.max(5, (h.end - now()) / 60e3) : h.dur, h.phen, Math.max(0, (now() - h.track.t) / 60e3)); liveHatch(h); }
+                D.pts = pts;                                         // shown while dragging; applied on release
             }
             A().requestDraw(); return true;
         }
         if (type === "up" && ST.drag) {
             const D = ST.drag, h = D.h; ST.drag = null;
-            if (D.moved && (D.kind === "dot" || D.kind === "pivot" || D.kind === "linemid")) {
-                const ft = frameT(), tr = h.track;
+            if (D.moved && D.pts && (D.kind === "dot" || D.kind === "pivot" || D.kind === "linemid")) {
+                const ft = frameT();
+                h.track = D.pts.length > 1 ? { line: D.pts, t: ft } : { point: D.pts[0], t: ft };
+                const tr = h.track;
                 h.picks = h.picks.filter(q => Math.abs(q.t - ft) > 1000).concat([tr.line ? { t: ft, line: tr.line.map(q => q.slice()) } : { t: ft, lat: tr.point[0], lon: tr.point[1] }]).sort((a, b) => a.t - b.t);
                 setMotionFromPicks(h);
                 const last = h.picks[h.picks.length - 1];            // track anchored to the newest position
                 h.track = last.line ? { line: last.line, t: last.t } : { point: [last.lat, last.lon], t: last.t };
-                regen(h, true);
-            } else if (D.moved) reclip(h);
+                h.placed = true; regen(h, true); adopt(h);
+            } else if (D.moved) { reclip(h); adopt(h); }
             renderHID(); renderConsole(); A().requestDraw(); return true;
+        }
+        if (type === "mid") {
+            const h = byId(ST.hid); if (!h || !editable(h) || !h.poly) return false;
+            for (let i = 0; i < h.poly.length; i++) { const [x, y] = ll2s(h.poly[i]); if (Math.hypot(x - p.px, y - p.py) < 9) return delVertex(h, i); }
+            return addVertex(h, p);
         }
         if (type === "dbl") {
             const h = byId(ST.hid); if (!h || !editable(h) || !h.poly) return false;
@@ -10535,11 +10693,11 @@ const HSUI = (() => {
         }
         if (type === "context") {
             const hit = hitTest(p);
-            if (hit && hit.kind === "vertex" && hit.h.poly.length > 3) { hit.h.poly.splice(hit.i, 1); hit.h.edited = true; reclip(hit.h); renderHID(); A().requestDraw(); return true; }
+            if (hit && hit.kind === "vertex") return delVertex(hit.h, hit.i);
             const h = polyHit(p); if (h) { if (!ST.sel.includes(h.id)) select([h.id]); menu(p.e, h); return true; }
             return false;
         }
-        if (type === "hover") { const hit = hitTest(p); $("rdOv").style.cursor = hit ? (hit.kind === "vertex" ? "move" : "grab") : ""; return false; }
+        if (type === "hover") { const hit = hitTest(p), h = byId(ST.hid); $("rdOv").style.cursor = hit ? (hit.kind === "vertex" ? "move" : "grab") : h && h.poly && ST.sel.includes(h.id) && editable(h) && edgeAt(h, p, 10) ? "copy" : ""; return false; }
         return false;
     }
     function click(p) {
@@ -10557,7 +10715,7 @@ const HSUI = (() => {
         if (Date.now() - lastFull > 5000) {
             lastFull = Date.now();
             // pending, unedited hazards follow the storm as the clock runs (first-guess polygons stay current)
-            for (const h of ST.hz) if ((h.status === "PENDING" || h.status === "PROPOSED") && !h.edited && !ST.drag) regen(h, true);
+            for (const h of ST.hz) if ((h.status === "PENDING" || h.status === "PROPOSED") && h.placed !== false && !h.edited && !ST.drag) regen(h, true);
             renderConsole(); if (document.activeElement == null || !$("hsHID").contains(document.activeElement)) renderHID();
             A().requestDraw();
         }
@@ -10604,7 +10762,7 @@ const HSUI = (() => {
             LS.set("hsOpts", ST.opts); $("hsSetupDlg").style.display = "none";
             const w = $("hsSetWfo").value.trim().toUpperCase().replace(/^K(?=[A-Z]{3}$)/, "");
             if (w && w !== ST.wfo) { msg(`Loading ${w}…`); await setOffice(w, null); }
-            ST.hz.forEach(h => { if (h.status === "PENDING" || h.status === "PROPOSED") reclip(h); }); renderConsole(); renderHID(); A().requestDraw();
+            ST.hz.forEach(h => { if (h.status === "PENDING" || h.status === "PROPOSED") reclip(h); }); renderCwaPanel(); renderConsole(); renderHID(); A().requestDraw();
         };
         $("hsScore").onclick = score;
         $("hsScoreClose").onclick = () => { $("hsScoreDlg").style.display = "none"; };
@@ -10718,7 +10876,7 @@ const HSUI = (() => {
     function mountButton() {
         if ($("rdHS") || !$("radarView")) return;
         const tb = $("radarView").querySelector(".rd-top"), b = document.createElement("button");
-        b.id = "rdHS"; b.className = "rd-btn rd-hs"; b.textContent = "Hazard Services"; b.title = "Open the Hazard Services warning practice tool";
+        hsButton(b);
         tb.insertBefore(b, $("rdStatus")); b.onclick = () => { b.remove(); toggle(true); };
     }
     return { toggle, mountButton, start, _ST: ST, _newHazard: newHazard, _preview: preview, _issueAll: () => PE && peIssue(), _score: score, _select: select };
