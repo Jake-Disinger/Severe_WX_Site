@@ -709,6 +709,30 @@ body.rd-full > *:not(#radarHost) { }
 .hs-toast-x { position: absolute; right: 6px; top: 5px; border: 0; background: transparent; cursor: pointer; font-size: 13px; }
 .hs-toast-b { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .hs-toast-b button { background: linear-gradient(#fafafa, #dcdcdc); border: 1px solid #888; border-radius: 3px; padding: 2px 8px; cursor: pointer; font: inherit; }
+
+/* simulation controls */
+.rd-sim { right: 370px; width: 330px; }
+.rd-sim-case { font-weight: 700; color: #e6edf4; margin-bottom: 4px; }
+.rd-sim-clockrow { display: flex; align-items: baseline; gap: 8px; margin: 2px 0; }
+.rd-sim-clock { font: 700 18px ui-monospace, Menlo, Consolas, monospace; color: #7ee787; }
+.rd-sim-state { font-size: 11.5px; padding: 1px 6px; border-radius: 9px; background: #2b394b; color: #cfe0f3; }
+.rd-sim-state.run { background: #1d5e2e; color: #d6ffd9; } .rd-sim-state.pause { background: #6b5200; color: #fff3c4; }
+.rd-sim-h { margin: 9px 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8fa3b8; border-top: 1px solid #2b394b; padding-top: 7px; }
+.rd-sim-row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; margin: 3px 0; }
+.rd-sim-row input { background: #1a2330; color: #e6edf4; border: 1px solid #344356; border-radius: 4px; padding: 2px 4px; color-scheme: dark; }
+#rdSimSlider { width: 100%; margin: 6px 0 2px; }
+.rd-sim-q { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.rd-sim-q button, .rd-sim-spd button { background: #1f2c3c; color: #e6edf4; border: 1px solid #3a4b61; border-radius: 4px; padding: 2px 7px; cursor: pointer; font-size: 12px; }
+.rd-sim-q button:hover { background: #2a3b50; }
+.rd-sim-spd button.on { background: #2f6fb3; border-color: #4d8fd6; color: #fff; }
+.rd-sim-go { width: 100%; margin-top: 6px; padding: 5px; font-weight: 700; background: #1d6b35; border-color: #2f9a50; }
+.rd-sim-go:hover { background: #238040; }
+.rd-sim-chk { display: flex; align-items: center; gap: 5px; margin: 5px 0; white-space: normal !important; }
+.rd-sim-chk input[type=time] { background: #1a2330; color: #e6edf4; border: 1px solid #344356; border-radius: 4px; color-scheme: dark; }
+#rdSim button:disabled { opacity: .45; cursor: default; }
+#rdEvent { max-width: 215px; }
+.rd-top { gap: 6px; }
+#rdFrame { width: 84px; }
 </style>
 </head>
 <body class="severe-mode">
@@ -720,7 +744,7 @@ body.rd-full > *:not(#radarHost) { }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.8.1 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.9 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -968,12 +992,13 @@ body.rd-full > *:not(#radarHost) { }
       </div>
       <span id="rdArch" class="rd-sub" style="display:none"><input type="date" id="rdDate"> <input type="time" id="rdTime" step="60" value="20:00"> UTC <button id="rdGo">Load</button></span>
       <span id="rdEvt" class="rd-sub" style="display:none"><select id="rdEvent"></select></span>
-      <span id="rdDrtBox" class="rd-sub" style="display:none"><button id="rdDrt" class="rd-btn" title="Displaced real time: play the case forward like live data, starting at the newest loaded scan">DRT ▶</button><select id="rdDrtSpd" title="DRT clock speed"><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select><button id="rdDrtPause" class="rd-btn" style="display:none">Pause</button></span>
+      <span id="rdDrtBox" class="rd-sub" style="display:none"><button id="rdDrt" class="rd-btn" title="Displaced real time: play the case forward like live data, starting at the newest loaded scan">DRT ▶</button><select id="rdDrtSpd" title="DRT clock speed"><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option><option value="8">×8</option><option value="16">×16</option></select><button id="rdDrtPause" class="rd-btn" style="display:none">Pause</button></span>
       <span id="rdFile" class="rd-sub" style="display:none"><input type="file" id="rdFiles" multiple></span>
       <label title="Volume scans kept for looping">Frames <select id="rdFrames"><option>1</option><option>4</option><option selected>6</option><option>8</option><option>12</option></select></label>
       <button id="rdPlay" class="rd-btn" title="Loop (space)">▶</button>
       <input type="range" id="rdFrame" min="0" max="0" value="0" title="Frame (← →)">
       <span id="rdClock" class="rd-clock"></span>
+      <button id="rdSimBtn" class="rd-btn" title="Simulation controls: choose when a past case starts, its speed, jump ahead or back, pause at a set time">⏱ Sim</button>
       <button id="rdCfgBtn" class="rd-btn" title="Display settings: map layers, colour tables, warnings, MRMS, saved settings">⚙ Display</button>
       <span id="rdStatus" class="rd-status"></span>
     </div>
@@ -993,6 +1018,28 @@ body.rd-full > *:not(#radarHost) { }
     <div class="rd-tabs" id="rdTabBar"><div class="rd-tablist" id="rdTabList"></div><button id="rdTabAdd" class="rd-tabadd" title="New tab">+</button><span class="rd-sp"></span>
       <span class="rd-lay" id="rdLayout" title="Panels in this tab"><button data-n="1">1</button><button data-n="2">2</button><button data-n="4">4</button><button data-n="6">6</button><button data-n="9">9</button></span></div>
     <div class="rd-right" id="rdRight"></div>
+    <div id="rdSim" class="rd-cfg rd-sim" style="display:none" role="dialog" aria-label="Simulation controls">
+      <div class="rd-cfg-h" id="rdSimDrag"><span>Simulation controls</span><button id="rdSimX" class="rd-cfg-x" title="Close (Esc)">✕</button></div>
+      <div class="rd-cfg-b">
+        <div id="rdSimCase" class="rd-sim-case"></div>
+        <div class="rd-sim-clockrow"><span id="rdSimClock" class="rd-sim-clock">--</span><span id="rdSimState" class="rd-sim-state"></span></div>
+        <div id="rdSimInfo" class="rd-note"></div>
+        <div class="rd-sim-h">Start time</div>
+        <div class="rd-sim-row"><input type="date" id="rdSimDate"><input type="time" id="rdSimTime" step="60"><span>UTC</span></div>
+        <input type="range" id="rdSimSlider" min="-360" max="180" step="1" value="-30" title="Minutes before or after the case time">
+        <div id="rdSimRel" class="rd-note"></div>
+        <div class="rd-sim-q" id="rdSimQuick"><button data-m="-180">−3 h</button><button data-m="-120">−2 h</button><button data-m="-60">−1 h</button><button data-m="-30">−30 min</button><button data-m="-15">−15 min</button><button data-m="0">Case time</button></div>
+        <label class="rd-sim-chk" title="Wipe the practice hazards in Hazard Services when the sim starts (the ETN numbers keep counting)"><input type="checkbox" id="rdSimClear"> Clear Hazard Services practice hazards on start</label>
+        <button id="rdSimStart" class="rd-btn rd-sim-go">▶ Start sim at this time</button>
+        <div class="rd-sim-h">Speed</div>
+        <div class="rd-seg rd-sim-spd" id="rdSimSpd"><button data-s="1">×1</button><button data-s="2">×2</button><button data-s="4">×4</button><button data-s="8">×8</button><button data-s="16">×16</button></div>
+        <div class="rd-sim-h">While it runs</div>
+        <div class="rd-sim-q" id="rdSimJump"><button data-j="-5" title="Restart 5 minutes earlier">⏪ −5 min</button><button data-j="1">+1 min</button><button data-j="5">+5 min</button><button data-j="15">+15 min</button></div>
+        <div class="rd-sim-row"><button id="rdSimPause" class="rd-btn">⏸ Pause</button><button id="rdSimStop" class="rd-btn">■ Stop sim</button></div>
+        <label class="rd-sim-chk"><input type="checkbox" id="rdSimStopOn"> Pause automatically at <input type="time" id="rdSimStopT" step="60"> UTC</label>
+        <div class="rd-note">The sim clock drives the radar, warnings, storm reports, lightning and Hazard Services. Each scan appears once the clock passes it, as it would in real time.</div>
+      </div>
+    </div>
     <div id="rdCfg" class="rd-cfg" style="display:none" role="dialog" aria-label="Display settings">
       <div class="rd-cfg-h" id="rdCfgDrag"><span>Display settings</span><button id="rdCfgX" class="rd-cfg-x" title="Close (Esc)">✕</button></div>
       <div class="rd-cfg-tabs" id="rdCfgTabs"><button data-t="map" class="on">Map</button><button data-t="radar">Radar</button><button data-t="wx">Warnings</button><button data-t="mrms">MRMS</button><button data-t="prof">Saved</button></div>
@@ -1402,7 +1449,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Decoding</strong>: done in a Web Worker by <code>radar_core.js</code>. It handles bzip2-compressed Archive II records, message 31 (2008 on, dual-pol) and legacy message 1 (the 1990s–2008 format), and was checked gate for gate against MetPy's Level II reader on five sample files (1999, 2013, 2015, 2017 and 2020; mean values agree exactly). Values stay as the radar's 8/16-bit words until shown, so about 8 volumes fit in memory for looping.</li>
 <li><strong>Tilts</strong>: every elevation in the volume, with split cuts (surveillance + Doppler at the same angle) shown as one tilt. Repeated scans are listed as their own entries and labelled: <strong>SAILS n</strong> for the extra low-level (0.5°) scans of SAILS / MESO-SAILS, <strong>MRLE n</strong> for the mid-volume rescans of the next few tilts. With <em>Step through SAILS / MRLE rescans</em> on (Radar tab of ⚙ Display, default), ← → and the loop step through those rescans as their own frames when the active panel shows a tilt that has them, so the low-level loop updates every couple of minutes like in AWIPS. Which rescans exist depends on the VCP the radar ran.</li>
 <li><strong>Tabs and panels</strong>: like AWIPS editor tabs, <strong>+</strong> adds a tab (double-click a tab to rename it, ✕ closes it); each tab keeps its own radar site, view and layout. <strong>1 / 2 / 4 / 6 / 9</strong> split the tab into panels showing the same radar, time and place, each with its own product and tilt (defaults: 2 = REF, VEL; 4 = REF, VEL, CC, ZDR; 6 adds SRV and KDP; 9 adds SW, rotation and MRMS reflectivity). Click a panel to make it active (blue outline); the product list, tilt list, hotkeys and colour table then apply to it. Pan, zoom and the loop move all panels together, and a cursor cross shows the same spot in every panel.</li>
-<li><strong>MRMS</strong> (Multi-Radar Multi-Sensor, NOAA, from the <code>noaa-mrms-pds</code> archive on AWS, CONUS at about 1 km every 2 minutes, available from October 2020): listed under <strong>MRMS</strong> in the product list so any panel can show them: seamless hybrid-scan and composite reflectivity, 0–2 km and 3–6 km AzShear, 30/60/120-minute rotation tracks, MESH and 60-minute / 24-hour MESH tracks, precipitation rate, radar-only QPE (1, 3, 6, 24 h) and multi-sensor 1 h QPE. Each field is the newest one at or before the frame's time (within 10 minutes, or about an hour for the hourly QPEs). The GRIB2 files (PNG packing) are decoded in the browser's worker and cut to the area around the radar. The MRMS tab of ⚙ Display sets the opacity and can underlay an MRMS field beneath the single-radar data. Older cases (before October 2020) show "MRMS not available".</li>
+<li><strong>MRMS</strong> (Multi-Radar Multi-Sensor, NOAA, from the <code>noaa-mrms-pds</code> archive on AWS, CONUS at about 1 km every 2 minutes, available from October 2020): listed under <strong>MRMS</strong> in the product list so any panel can show them: seamless hybrid-scan reflectivity, reflectivity at lowest altitude (<strong>RALA</strong>), composite reflectivity, 0–2 km and 3–6 km AzShear, 30/60/120-minute rotation tracks, MESH and 60-minute / 24-hour MESH tracks, precipitation rate, radar-only QPE (1, 3, 6, 24 h) and multi-sensor 1 h QPE. Each field is the newest one at or before the frame's time (within 10 minutes, or about an hour for the hourly QPEs). The GRIB2 files (PNG packing) are decoded in the browser's worker and cut to the area around the radar. The MRMS tab of ⚙ Display sets the opacity and can underlay an MRMS field beneath the single-radar data. Older cases (before October 2020) show "MRMS not available".</li>
 <li><strong>Base products</strong>: reflectivity, velocity, spectrum width, ZDR, CC, PHIDP. Dual-pol fields are hidden where reflectivity &lt; 5 dBZ (<em>Clean dual-pol</em>). Range-folded gates are purple.</li>
 <li><strong>Derived products</strong> (computed in the browser):</li>
 <li><strong>SRV</strong>: velocity minus the storm motion's component along each radial (set the motion on the right, direction it comes from).</li>
@@ -1413,6 +1460,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Map</strong>: Web Mercator, like other web maps, so standard map tiles line up. The radar's polar data are reprojected on the graphics card pixel by pixel (great-circle range and azimuth from the radar), so range and azimuth stay exact. Drag to pan, scroll to zoom.</li>
 <li><strong>Basemaps</strong>: Dark gray, Light gray, Streets, Satellite, Terrain (shaded relief) and Topographic (all Esri, no key needed), or plain black. Radar opacity is adjustable. CARTO's Dark, Light and Voyager styles are also listed: CARTO now watermarks tiles requested without a key, so they unlock when you paste a free CARTO basemaps key (carto.com/basemaps/apikey) in the <em>CARTO key</em> box; the key is kept only in that browser.</li>
 <li><strong>Cities &amp; towns</strong>: drawn by the page on top of the radar, in bold white with a black halo; bigger towns first, more as you zoom in, and labels never overlap. The GeoNames list (<code>places_us.json</code>, about 17,400 places with populations) is joined at close zoom by about 18,000 smaller towns and communities (<code>towns_us.json</code>). If that file is missing, the basemap's label tiles are used. <strong>Interstates &amp; roads</strong>: interstates in blue with a dark casing and route shields, plus US highways once zoomed in, from Natural Earth (<code>roads_us.json</code>); Esri's transportation tiles are the fallback.</li>
+<li><strong>Layer list</strong>: like AWIPS, the bottom right of each panel lists what is loaded there in the layers' own colours: the radar or MRMS product with tilt, time and site, any MRMS underlay, Hazard Services and CWA lines, warnings, watches, statements, lightning, towns, highways, counties, range rings, radar sites and the basemap. Click a line to hide that layer (it turns grey and stays listed) and click again to show it. ⚙ Display → Map can turn the list off.</li>
 <li><strong>Counties and states</strong>: US Census lines via the <code>us-atlas</code> package (counties appear once zoomed in), drawn with a dark casing so they show over the radar. <strong>Range rings</strong> every 25 nm.</li>
 <li><strong>Radar sites</strong>: every NEXRAD, clickable (above).</li>
 <li><strong>Warnings and watches</strong> (Iowa Environmental Mesonet), each with its own switch:</li>
@@ -1421,13 +1469,14 @@ body.rd-full > *:not(#radarHost) { }
 <li>In <strong>Live</strong> they refresh every 30 s. In <strong>Archive, Events and File</strong> the warnings in force at each frame's time are shown, so they step with the loop. Polygon warnings began in October 2007, so older events show watches only.</li>
 <li>Click a polygon for its type, office and number, valid times, impact tags (tornado observed/radar indicated, damage threat, hail size, wind) and a link to the full text. <strong>Active in view</strong> on the right lists everything on screen; click one to zoom to it.</li>
 <li><strong>Lightning</strong>: GOES GLM flash extent density tiles from SSEC RealEarth, shown above the radar. The tiles are only kept for a few days, so lightning works in Live mode and recent archive times; for older events the panel says so.</li>
-<li><strong>Colour tables</strong>: reflectivity (also used for composite) has NWS standard, AWIPS classic (stepped), smooth spectrum, storm-structure and grayscale-with-cores tables; velocity (also SRV) has classic and high-contrast. <strong>Import .pal</strong> loads a GRLevelX-style palette file (<code>Color:</code>, <code>Color4:</code>, <code>SolidColor:</code> lines; <code>Product:</code> and <code>Units:</code> are read, and velocity tables in mph or m/s are converted to knots). Imported tables and your choices are remembered in this browser, as are the map layers and site.</li>
+<li><strong>Colour tables</strong>: reflectivity (also used for composite) has NWS standard, AWIPS classic (stepped), smooth spectrum, storm-structure and grayscale-with-cores tables; velocity (also SRV) has a GR-style table (the default: saturated greens and reds from a few knots out, grey only within ±1 kt, like GRLevel3/GR2Analyst), the older muted table and high-contrast. <strong>Import .pal</strong> loads a GRLevelX-style palette file (<code>Color:</code>, <code>Color4:</code>, <code>SolidColor:</code> lines; <code>Product:</code> and <code>Units:</code> are read, and velocity tables in mph or m/s are converted to knots). Imported tables and your choices are remembered in this browser, as are the map layers and site.</li>
 <li>
 <p><strong>Keys</strong>: ← → frames; ↑ ↓ or Page Up/Page Down tilts; space loop; products by letter as in GR2Analyst: <strong>R</strong> reflectivity, <strong>V</strong> velocity, <strong>S</strong> storm-relative velocity, <strong>W</strong> spectrum width, <strong>Z</strong> ZDR, <strong>C</strong> CC, <strong>K</strong> KDP, <strong>P</strong> PHIDP, plus <strong>T</strong> rotation, <strong>M</strong> composite, <strong>E</strong> echo tops, <strong>L</strong> VIL (each product button shows its letter); 1–9 still work; Esc back to the dashboard. Every tilt in the volume is listed, including the extra SAILS/MESO-SAILS low-level scans. Readout: value, lat/lon, range (nm) and azimuth from the radar, and beam height above radar level.</p>
 </li>
 <li>
-<p><strong>DRT (displaced real time)</strong>: in Archive or Events, <strong>DRT ▶</strong> plays the case forward like live data from the newest loaded scan, at ×1, ×2 or ×4, with Pause. Each volume appears 1 minute after it started (about when its lowest tilts would arrive in real time). Changing radar during DRT keeps the clock. The top bar shows the DRT clock.</p>
+<p><strong>DRT (displaced real time)</strong>: in Archive or Events, <strong>DRT ▶</strong> plays the case forward like live data from the newest loaded scan, at ×1, ×2, ×4, ×8 or ×16, with Pause.</p>
 </li>
+<li><strong>⏱ Sim (simulation controls)</strong>: a dialog for running a case as a sim. Pick the <strong>start time</strong> (date and UTC time, a slider from 6 hours before to 3 hours after the case time, or quick buttons −3 h … case time; the start you pick is remembered per case), optionally clear the Hazard Services practice hazards, and press <strong>Start sim at this time</strong>: the scans before that time are loaded as the loop and the clock runs from there. While it runs: speed ×1–×16, <strong>+1 / +5 / +15 min</strong> to skip ahead (scans in between are loaded), <strong>−5 min</strong> to restart a little earlier, Pause/Resume, Stop, and <strong>Pause automatically at</strong> a UTC time (for a briefing or a break). The dialog shows the sim clock, minutes since the start and when the next volume will arrive. Each volume appears 30 seconds after it started (when its lowest sweep is complete), and each higher tilt and each SAILS/MRLE rescan becomes available 30 seconds after that sweep's own time, so the picture is never ahead of the DRT clock; tilt buttons for sweeps that haven't arrived yet are greyed out. While you are on the newest frame, the display follows the newest 0.5° rescan as it arrives. Warnings, watches, statements, LSRs and lightning follow the DRT clock each minute. Changing radar during DRT keeps the clock. The top bar shows the DRT clock.</li>
 </ul>
 <h2>3C. Hazard Services (warning practice)</h2>
 <p>Two buttons in the radar's top bar open it, as in CAVE: <strong>HS – Convective</strong> (yellow tile, H and red tornado) for tornado and severe thunderstorm warnings and special weather statements, and <strong>HS – Hydro</strong> (yellow tile, H and rain cloud) for flash flood warnings and flood advisories/warnings. The <strong>Convective / Hydro</strong> switch at the left of the Console does the same; each shows only its own hazards. The <strong>Console</strong> docks under the map, the <strong>Hazard Information Dialog (HID)</strong> opens on the right, and the <strong>Product Editor</strong> opens over the map. The CWA boundary options are in ⚙ Display → Map. The Console and HID copy CAVE's field layout in its light-gray look. Everything is practice: products are only shown and saved in your browser session, never sent, and ETNs are practice numbers.</p>
@@ -1442,10 +1491,10 @@ body.rd-full > *:not(#radarHost) { }
 <p><strong>Clock.</strong> In <strong>Live</strong> mode the clock is real time. For a past case, load it under Events or Archive and press <strong>DRT ▶</strong>; the Console clock shows <code>DRT</code> and new scans arrive as time passes. Without DRT the clock is stopped at the newest scan.</p>
 <p><strong>Office.</strong> The office comes from the radar's location (NWS API), with its name, time zone and WMO header region. Its counties come from IEM. Every office's boundary is drawn in white, with the office you're warning for in yellow; in ⚙ Display → Map you can switch the boundaries or the other offices off, or pick a different warning office. Change it under <strong>Setup</strong>, along with your signature, default durations, clipping to the office's counties, and the outline. <strong>Hide real XXX warnings</strong> (on by default) hides the real warnings and special weather statements from your practice office on the map so they don't give the answer away; neighbouring offices' products still show.</p>
 <p><strong>Workflow.</strong>
-1. <strong>Storm Track</strong> (Console) opens the Storm Track Tool dialog: pick <strong>TO.W</strong> or <strong>SV.W</strong> and <strong>One Storm</strong> or <strong>Line of Storms</strong>. Only the <strong>Drag Me To Storm</strong> dot (or a 70 km line) appears at the map centre, with no polygon yet.
-2. Drag the dot onto the storm (for a line, drag each end, or the middle circle to move the whole line) on the newest frame and release: the track and first-guess polygon appear, using the radar's storm motion. Step back 2-4 frames (← key) and drag the dot onto the storm there. While you drag only the dot moves; the track and polygon update when you release. The motion comes from those positions, and the track is anchored at the newest one. The map drawing matches HS in D2D:
+1. <strong>Storm Track</strong> (Console) opens the Storm Track Tool dialog: pick <strong>TO.W</strong> or <strong>SV.W</strong> and <strong>One Storm</strong> or <strong>Line of Storms</strong>. Only the <strong>Drag Me To Storm</strong> dot (or, for a line, three dots: two ends and a middle) appears at the map centre, with no polygon yet.
+2. Drag the dot onto the storm (for a line, each of the three dots moves on its own like a vertex, so the line can bend; one track runs from the middle dot) on the newest frame and release: the track and first-guess polygon appear, using the radar's storm motion. Step back 2-4 frames (← key) and drag the dot onto the storm there. While you drag only the dot moves; the track and polygon update when you release. The motion comes from those positions, and the track is anchored at the newest one. The map drawing matches HS in D2D:
    - a pending hazard is a thin white outline with hollow triangles at its vertices;
-   - the area that will actually be warned (clipped to the office's counties) is stippled, with a white <strong>W</strong> in each county;
+   - the area that will actually be warned (clipped to the office's counties) is stippled, with a white <strong>W</strong> in each county. A county is dropped when the polygon covers less than 5% of it or less than 10 km² of it (both set in <strong>Setup</strong>), as HS's inclusion thresholds do, and edges of the warned area that follow your polygon stay as your straight edges; edges along county or CWA lines follow those lines;
    - the event number and type (e.g. <code>601 TO.W</code>) sits in the middle in the hazard colour (yellow SVR, red TOR);
    - the track is a white line with cross ticks every 5 minutes, running back through earlier positions to an arrow at the end position;
    - the storm is a hollow circle, and the current and end times are labelled in Zulu in the hazard colour.
@@ -1462,7 +1511,7 @@ body.rd-full > *:not(#radarHost) { }
    - <strong>Preview...</strong> opens the Product Editor, where you issue; <strong>Propose</strong> marks it proposed.
    - <strong>Time Range</strong>: start and end date/time, End −/+ in 5-minute steps, and the Duration list. TOR durations 15-60 min (default 30); SVR 15-90 min (default 45). End times round to the nearest 15 minutes.
    - <strong>Tornado</strong>:
-     - IBW Type: Landspout/Weak Tornado, Base, Considerable, or Tornado Emergency. The emergency needs a location and the (EMER) CTA, and its polygon turns purple.
+     - IBW Type: Landspout/Weak Tornado, Base, <strong>Confirmed</strong> (an observed tornado, base damage threat: the basis says a confirmed tornado and the tag is TORNADO...OBSERVED; it needs an observed source, so picking it with a radar source switches the source to radar confirmed), Considerable, or Tornado Emergency. The emergency needs a location and the (EMER) CTA, and its polygon turns purple.
      - Source: ten choices, e.g. Doppler radar indicated, squall line with embedded tornadoes, radar confirmed (TDS), spotters, law enforcement, emergency management, media, public, waterspout moving onshore, or a funnel cloud. A tornado emergency only allows confirmed sources.
      - Max Hail.
    - <strong>Severe thunderstorm</strong>:
@@ -1487,6 +1536,8 @@ body.rd-full > *:not(#radarHost) { }
    - <strong>Correct This</strong> re-issues the last product as COR (CCA, ...CORRECTED).
    - Right-click a row or polygon for the Console menu: Preview, Propose, Issue, Delete, End This, Revert This, Correct This, View Products.</p>
 <p><strong>Statuses</strong>: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED. Console columns: Lock Status, Event ID, ETNs, Hazard Type, IBW Type, End Time, Expiration Time, Time to Expiration, VTEC Actions, Status, Site ID, and a timeline (30 min back to 90 min ahead, hour and 10-minute marks, a now line). Colours: TOR red, SVR yellow; thicker for considerable; purple for a tornado emergency and orange for destructive SVR; pending hazards are a white outline with a stippled warned area.</p>
+<p><strong>Expiry reminders</strong>: 10 minutes before an issued product expires a pop-up appears (with a short beep) asking you to <strong>Continue</strong> (CON), <strong>Expire</strong> (EXP, previewed when the HS allows it, otherwise as soon as it does), issue a <strong>Downstream</strong> warning (opens the Storm Track Tool or Draw dialog with the same type) or <strong>Select</strong> it. They can be turned off in <strong>Setup</strong>.</p>
+<p><strong>❗❗ Clear All ❗❗</strong> (Console) wipes every hazard after a suitably alarming confirmation, and can also reset the ETN counters so the next warning is #1 again.</p>
 <p><strong>Product text</strong>, as the HS formatter writes it:
 - <strong>NEW</strong> (TOR/SVR):
   - WMO header (WFUS/WUUS + region digit), UGC, VTEC, and the EAS line. TOR always asks for EAS activation; SVR does at ≥ 80 mph or ≥ 2" hail.
@@ -1923,7 +1974,9 @@ body.rd-full > *:not(#radarHost) { }
 <li>Storm Prediction Center, 2026: Conditional Intensity Groups in the convective outlooks (effective March 2, 2026).</li>
 </ul>
 <hr />
-<h2>9. Saving your setup</h2>
+<h2>9. Comments and suggestions</h2>
+<p>Every tab has a <strong>💬 Comments &amp; suggestions</strong> button (bottom left; on the Radar tab it is the 💬 button in the top bar). Pick Suggestion, Something isn't working or General comment, the tab it's about (filled in for you), write the message and either add a name and reply email or tick <strong>Send anonymously</strong>. Bug reports also carry the site version and browser type. Messages are emailed to the site owner through FormSubmit (formsubmit.co), since the site has no server of its own; the delivery address lives in <code>feedback.json</code> next to <code>index.html</code> (<code>{"to": "…"}</code>), and the first message after setting it up asks the owner to click a one-time activation email. A message that can't be sent (no <code>feedback.json</code>, not activated yet, or the service blocked on that network) stays in the box so it isn't lost.</p>
+<h2>9B. Saving your setup</h2>
 <p>Everything you set up (tabs, panel layouts and products, map layers, colour tables and imported .pal files, the Hazard Services office, signature and options) is saved automatically in the browser you use, so it is there next time. Each browser keeps its own copy. To move it to another computer, or share a layout with a coworker, use ⚙ Display → <strong>Saved</strong> → <strong>Export settings…</strong> and <strong>Import</strong> the file there (the page reloads). <strong>Reset tabs and panels</strong> goes back to one map.</p>
 <h2>10. Change log (what was built)</h2>
 <ul>
@@ -1941,6 +1994,8 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 <li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
 <li><strong>Dec 14 2026 (V5.6)</strong>: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.</li>
+<li><strong>Dec 16 2026 (V5.9)</strong>: ⏱ Sim dialog (start a case at any time, speed up to ×16, skip ahead or back, pause at a set time, clear practice hazards on start); 💬 Comments &amp; suggestions box on every tab, emailed through FormSubmit.</li>
+<li><strong>Dec 15 2026 (V5.8.1)</strong>: Hazard Services: county inclusion thresholds (5% / 10 km², settable) and straight polygon edges in the warned area; the line tool has three independent dots and one track from the middle; Confirmed tornado IBW type; 10-minute expiry pop-ups (Continue / Expire / Downstream); ❗❗ Clear All ❗❗; the HID no longer jumps back to the top; hazards from other dates no longer show during a DRT case. Radar: AWIPS-style layer list in each panel (click to hide/show); MRMS RALA; GR-style velocity colours; DRT shows each sweep and rescan only once its time has passed and follows the newest rescan.</li>
 <li><strong>Dec 15 2026 (V5.8)</strong>: Radar: the right pane became the ⚙ Display dialog (Map, Radar, Warnings, MRMS and Saved tabs) with a floating warning-info box; AWIPS-style tabs and 1/2/4/6/9 panel layouts (same radar and time, per-panel product and tilt, synced pan/zoom/loop and cursor); MRMS products (reflectivity, AzShear, rotation tracks, MESH, rain rate, QPE) decoded from GRIB2 in the browser; SAILS and MRLE rescans labelled and stepped through as frames; about 18,000 more towns at close zoom; settings export/import and reset. Hazard Services: Special Weather Statements; a Hydro perspective with its own launcher and console tab for FF.W, FA.Y and FA.W drawn by clicking vertices, with FFW/FFS and FLW/FLS products, CON/EXT/CAN/EXP follow-ups; only the practice office's own real warnings and statements are hidden, neighbouring offices' still show.</li>
 <li><strong>Dec 15 2026 (V5.7.3)</strong>: Hazard Services: CAVE's HS-Convective button; the Storm Track Tool starts with only the dot, and the track and polygon update when the dot is released; middle-click adds or deletes vertices; Update hazard hatched area takes the clipped vertices; issued warnings show only their outline until selected, and the issued polygon stays highlighted while an update is edited; Console deselect options; all offices' boundaries with the warning office in yellow, and an office picker. Radar: GR2Analyst product letters and Page Up/Down tilts; towns and interstates drawn by the page with halos and shields; stronger county and state lines; the right-panel tab labels no longer wrap.</li>
 <li><strong>Dec 14 2026 (V5.7.2)</strong>: Pending polygons and the storm track are drawn as in AWIPS D2D: white outline with triangle vertices, stippled warned area, a W per county, event label, ticked track with an arrow and Zulu times. The HID was laid out as Type / Time Range / Geometry / Details / Calls to Action, with Track, Point/Line, Update SRM, Motionless and Update hazard hatched area. The Console now has the HS columns (Lock Status, ETNs, Hazard Type, IBW Type, End/Expiration Time, Time to Expiration, VTEC Actions, Status, Site ID) and a timeline with hour and 10-minute marks.</li>
@@ -9579,7 +9634,7 @@ const RADARV = (() => {
         S.centered = null; setModeUI("file");
         await loadList(list);
     }
-    const setModeUI = (m) => { if (m === "file" || m === "live") stopDRT(); $("rdDrtBox").style.display = m === "archive" || m === "event" ? "" : "none"; S.mode = m; WX.key = null; document.querySelectorAll("#rdMode button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); clearInterval(S.liveTimer); };
+    const setModeUI = (m) => { if (m === "file" || m === "live") stopDRT(); setTimeout(() => { if (simOpen()) simShow(true); }, 0); $("rdDrtBox").style.display = m === "archive" || m === "event" ? "" : "none"; S.mode = m; WX.key = null; document.querySelectorAll("#rdMode button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); clearInterval(S.liveTimer); };
     const archTime = () => Date.parse(`${$("rdDate").value}T${$("rdTime").value}:00Z`);
     // ------------------------------------------------------------------ displaced real time (DRT): play an archived case forward like live data
     // A volume appears 1 minute after it starts (roughly when its lowest tilts would arrive in real time).
@@ -9591,7 +9646,7 @@ const RADARV = (() => {
     const DRT_LAG = SWEEP_LAG;                                     // a volume appears when its first sweep is done
     async function startDRT(site, t0, speed) {
         stopDRT(); stop();
-        const d = { site, scen0: t0, wall0: Date.now(), speed: speed || 1, paused: false, scans: [], next: 0, busy: false };
+        const d = { site, t0, scen0: t0, wall0: Date.now(), speed: speed || 1, paused: false, scans: [], next: 0, busy: false, stopAt: simStopAt() };
         S.drt = d; drtUI();
         try {
             status(`DRT: listing ${site} scans…`);
@@ -9609,7 +9664,8 @@ const RADARV = (() => {
     }
     async function drtTick() {
         const d = S.drt; if (!d) return; clock(); if (d.busy || d.paused) return;
-        const c = clockNow();
+        let c = clockNow();
+        if (d.stopAt && c >= d.stopAt) { d.paused = true; d.frozen = d.stopAt; c = d.stopAt; d.stopAt = null; drtUI(); clock(); status(`Sim paused at ${new Date(c).toISOString().slice(11, 16)}Z (your pause time)`); }
         // sweeps of the newest volume (higher tilts, SAILS / MRLE rescans) arrive as the clock reaches them
         const nf = S.frames[S.frames.length - 1];
         if (nf && nf.tilts) {
@@ -9653,6 +9709,93 @@ const RADARV = (() => {
         const b = $("rdDrt"); if (!b) return;
         b.textContent = S.drt ? "DRT ■" : "DRT ▶"; b.classList.toggle("on", !!S.drt);
         $("rdDrtPause").style.display = S.drt ? "" : "none"; $("rdDrtPause").textContent = S.drt && S.drt.paused ? "Resume" : "Pause";
+        $("rdDrtSpd").value = String(S.drt ? S.drt.speed : $("rdDrtSpd").value);
+        $("rdSimBtn").classList.toggle("on", !!S.drt);
+        if ($("rdSim").style.display !== "none") simRender();
+    }
+    // ------------------------------------------------------------------ simulation controls dialog (start time, speed, jumps, pause time)
+    const simOpen = () => $("rdSim").style.display !== "none";
+    function simCaseTime() {
+        if (S.mode === "event") { const e = EVENTS[+$("rdEvent").value || 0]; return e ? Date.parse(e.t) : NaN; }
+        if (S.mode === "archive") return archTime();
+        return NaN;
+    }
+    const simKey = () => `rdSimStart:${S.mode === "event" ? "evt" + ($("rdEvent").value || 0) : S.site + ":" + simCaseTime()}`;
+    function simStartTime() { const t = Date.parse(`${$("rdSimDate").value}T${$("rdSimTime").value || "00:00"}:00Z`); return t; }
+    function simStopAt() {
+        if (!$("rdSimStopOn") || !$("rdSimStopOn").checked || !$("rdSimStopT").value) return null;
+        const ref = S.drt ? clockNow() : simStartTime(); if (!isFinite(ref)) return null;
+        let t = Date.parse(`${new Date(ref).toISOString().slice(0, 10)}T${$("rdSimStopT").value}:00Z`);
+        if (t <= ref) t += 86400e3;                                // the next time that clock time comes round
+        return t;
+    }
+    function simSetStart(t) {
+        if (!isFinite(t)) return;
+        const iso = new Date(t).toISOString(); $("rdSimDate").value = iso.slice(0, 10); $("rdSimTime").value = iso.slice(11, 16);
+        simRel();
+    }
+    function simRel() {
+        const t = simStartTime(), ct = simCaseTime(); let txt = "";
+        if (isFinite(t)) {
+            const loc = new Date(t).toLocaleString([], { hour: "numeric", minute: "2-digit", weekday: "short", timeZoneName: "short" });
+            if (isFinite(ct)) { const m = Math.round((t - ct) / 60e3); $("rdSimSlider").value = Math.max(-360, Math.min(180, m)); txt = `${m === 0 ? "At" : Math.abs(m) >= 60 ? `${Math.floor(Math.abs(m) / 60)} h ${Math.abs(m) % 60} min ${m < 0 ? "before" : "after"}` : `${Math.abs(m)} min ${m < 0 ? "before" : "after"}`} the case time (${new Date(ct).toISOString().slice(11, 16)}Z) · ${loc} your time`; }
+            else txt = loc + " your time";
+        }
+        $("rdSimRel").textContent = txt;
+    }
+    function simRender() {
+        const ok = S.mode === "event" || S.mode === "archive", d = S.drt;
+        $("rdSimCase").textContent = S.mode === "event" ? (EVENTS[+$("rdEvent").value || 0] || {}).label || "Event" : S.mode === "archive" ? `Archive · ${S.site} · ${$("rdDate").value || "pick a date"} ${$("rdTime").value || ""}Z` : "Pick a case first";
+        $("rdSimInfo").textContent = ok ? "" : "The sim plays a past case. Choose Events (or Archive and a date) in the top bar, then pick a start time here.";
+        for (const id of ["rdSimStart", "rdSimDate", "rdSimTime", "rdSimSlider"]) $(id).disabled = !ok;
+        document.querySelectorAll("#rdSimQuick button").forEach(b => b.disabled = !ok || !isFinite(simCaseTime()));
+        document.querySelectorAll("#rdSimJump button").forEach(b => b.disabled = !d);
+        $("rdSimPause").disabled = $("rdSimStop").disabled = !d;
+        $("rdSimPause").textContent = d && d.paused ? "▶ Resume" : "⏸ Pause";
+        $("rdSimStart").textContent = d ? "↻ Restart sim at this time" : "▶ Start sim at this time";
+        const spd = d ? d.speed : +$("rdDrtSpd").value || 1;
+        document.querySelectorAll("#rdSimSpd button").forEach(b => b.classList.toggle("on", +b.dataset.s === spd));
+        simTick();
+    }
+    function simTick() {
+        const d = S.drt, st = $("rdSimState");
+        if (!d) { $("rdSimClock").textContent = "--:--:--Z"; st.textContent = "not running"; st.className = "rd-sim-state"; return; }
+        const c = clockNow(); $("rdSimClock").textContent = new Date(c).toISOString().slice(11, 19) + "Z";
+        st.textContent = d.paused ? "paused" : `running ×${d.speed}`; st.className = "rd-sim-state " + (d.paused ? "pause" : "run");
+        const nx = d.scans[d.next], el = Math.round((c - d.t0) / 60e3);
+        let info = `${new Date(c).toISOString().slice(0, 10)} · ${el >= 0 ? el + " min" : "-"} since start (${new Date(d.t0).toISOString().slice(11, 16)}Z)`;
+        if (nx && !d.paused) { const w = Math.max(0, (nx.time + DRT_LAG - c) / d.speed / 1000); info += ` · next volume in ${w >= 60 ? Math.floor(w / 60) + " min " : ""}${Math.round(w % 60)} s`; }
+        if (d.stopAt) info += ` · pauses at ${new Date(d.stopAt).toISOString().slice(11, 16)}Z`;
+        $("rdSimInfo").textContent = info;
+    }
+    function simShow(on) {
+        $("rdSim").style.display = on ? "flex" : "none";
+        clearInterval(S.simTimer);
+        if (!on) return;
+        let t = S.drt ? S.drt.t0 : LS.get(simKey(), NaN);
+        if (!isFinite(t)) { const ct = simCaseTime(); t = isFinite(ct) ? ct - 30 * 60e3 : NaN; }
+        if (isFinite(t)) simSetStart(t); else simRel();
+        simRender(); S.simTimer = setInterval(() => { if (simOpen()) simTick(); }, 1000);
+    }
+    async function simStart() {
+        const t0 = simStartTime(); if (!isFinite(t0)) return;
+        if (!(S.mode === "event" || S.mode === "archive")) return;
+        LS.set(simKey(), t0);
+        if ($("rdSimClear").checked && typeof HSUI !== "undefined" && HSUI.clearAll) HSUI.clearAll(false);
+        await startDRT(S.site, t0, +$("rdDrtSpd").value || 1);
+        simRender();
+    }
+    function simSpeed(v) {
+        $("rdDrtSpd").value = String(v); savePrefs();
+        const d = S.drt; if (d && !d.paused) { const c = clockNow(); d.scen0 = c; d.wall0 = Date.now(); } if (d) d.speed = v;
+        clock(); simRender();
+    }
+    function simJump(min) {
+        const d = S.drt; if (!d) return;
+        if (min < 0) { const t = Math.max(clockNow() + min * 60e3, d.scans.length ? d.scans[0].time + DRT_LAG : -Infinity), sp = d.speed, was = d.paused; startDRT(d.site, t, sp).then(() => { if (was) pauseDRT(true); simRender(); }); return; }
+        if (d.paused) d.frozen += min * 60e3; else d.scen0 += min * 60e3;
+        // jumping past the pause time stops there (drtTick freezes the clock at it)
+        clock(); drtTick(); simRender();
     }
     function switchSite(id, keepView) {
         if (!siteInfo(id)) return;
@@ -9742,8 +9885,20 @@ const RADARV = (() => {
             const last = S.frames[S.frames.length - 1], t0 = last && last.time ? last.time + DRT_LAG : (S.mode === "event" ? Date.parse((EVENTS[+$("rdEvent").value || 0] || {}).t) : archTime());
             startDRT(S.site, t0, +$("rdDrtSpd").value || 1);
         };
-        $("rdDrtSpd").onchange = () => { const d = S.drt; if (!d) return; const c = clockNow(); d.scen0 = c; d.wall0 = Date.now(); d.speed = +$("rdDrtSpd").value || 1; clock(); };
+        $("rdDrtSpd").onchange = () => { const d = S.drt; if (!d) return; const c = clockNow(); if (!d.paused) { d.scen0 = c; d.wall0 = Date.now(); } d.speed = +$("rdDrtSpd").value || 1; clock(); if (simOpen()) simRender(); };
         $("rdDrtPause").onclick = () => pauseDRT(!(S.drt && S.drt.paused));
+        $("rdSimBtn").onclick = () => simShow(!simOpen());
+        $("rdSimX").onclick = () => simShow(false);
+        $("rdSimDate").onchange = $("rdSimTime").onchange = simRel;
+        $("rdSimSlider").oninput = () => { const ct = simCaseTime(); if (isFinite(ct)) simSetStart(ct + +$("rdSimSlider").value * 60e3); };
+        $("rdSimQuick").onclick = (e) => { const b = e.target.closest("button[data-m]"), ct = simCaseTime(); if (b && isFinite(ct)) simSetStart(ct + +b.dataset.m * 60e3); };
+        $("rdSimStart").onclick = simStart;
+        $("rdSimSpd").onclick = (e) => { const b = e.target.closest("button[data-s]"); if (b) simSpeed(+b.dataset.s); };
+        $("rdSimJump").onclick = (e) => { const b = e.target.closest("button[data-j]"); if (b) simJump(+b.dataset.j); };
+        $("rdSimPause").onclick = () => { pauseDRT(!(S.drt && S.drt.paused)); simRender(); };
+        $("rdSimStop").onclick = () => { stopDRT(); simRender(); };
+        $("rdSimStopOn").onchange = $("rdSimStopT").onchange = () => { if (S.drt) S.drt.stopAt = simStopAt(); simRender(); };
+        $("rdEvent").addEventListener("change", () => { if (simOpen()) simShow(true); });
         $("rdFrame").oninput = () => { stop(); S.fi = +$("rdFrame").value; S.tiltRep = 1; show(); };
         $("rdProd").onclick = (e) => { const b = e.target.closest("button[data-p]"); if (b && !b.disabled) { S.prod = b.dataset.p; show(); } };
         $("rdTilt").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (!b || b.disabled) return; const t = frame().tilts[+b.dataset.t]; S.tiltEl = t.el; S.tiltRep = t.rep; if (noTilt(S.prod)) S.prod = "REF"; show(); };
@@ -9772,7 +9927,7 @@ const RADARV = (() => {
         $("rdCfgBtn").onclick = () => cfgShow($("rdCfg").style.display === "none");
         $("rdCfgX").onclick = () => cfgShow(false);
         $("rdCfgTabs").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (b) cfgTab(b.dataset.t); };
-        { const h = $("rdCfgDrag"), box = $("rdCfg"); let d = null;
+        for (const [h, box] of [[$("rdCfgDrag"), $("rdCfg")], [$("rdSimDrag"), $("rdSim")]]) { let d = null;
           h.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; const r = box.getBoundingClientRect(), pr = box.offsetParent.getBoundingClientRect(); d = { x: e.clientX, y: e.clientY, l: r.left - pr.left, t: r.top - pr.top }; h.setPointerCapture(e.pointerId); });
           h.addEventListener("pointermove", (e) => { if (!d) return; box.style.left = Math.max(0, d.l + e.clientX - d.x) + "px"; box.style.top = Math.max(0, d.t + e.clientY - d.y) + "px"; box.style.right = "auto"; });
           h.addEventListener("pointerup", () => { d = null; }); }
@@ -9853,7 +10008,7 @@ const RADARV = (() => {
         // keys
         document.addEventListener("keydown", (e) => {
             if (currentView !== "radar") return;
-            if (e.key === "Escape") { if ($("rdCfg").style.display !== "none") { cfgShow(false); return; } if (e.target && e.target.blur) e.target.blur(); stop(); showView("dash"); return; }
+            if (e.key === "Escape") { if (simOpen()) { simShow(false); return; } if ($("rdCfg").style.display !== "none") { cfgShow(false); return; } if (e.target && e.target.blur) e.target.blur(); stop(); showView("dash"); return; }
             if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
             const fr = frame();
             if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); stop(); if (!S.frames.length) return; stepFrame(e.key === "ArrowRight" ? 1 : -1); renderFrameSlider(); show(); }
@@ -11249,6 +11404,13 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         if ($("hsPersp")) { document.querySelectorAll("#hsPersp button").forEach(b => b.classList.toggle("on", b.dataset.p === p)); $("hsPerspT").textContent = p === "hydro" ? "Hydrology" : "Short Fuse"; $("hsSTT").style.display = p === "hydro" ? "none" : ""; $("hsDraw").style.display = p === "hydro" ? "" : "none"; }
         launcherState(); renderConsole(); renderHID(); A().requestDraw();
     }
+    function clearAll(resetEtn) {
+        const n = ST.hz.length; ST.hz = []; ST.sel = []; ST.hid = null; ST.drawMode = null; ST.toasted = {}; if ($("hsToasts")) $("hsToasts").innerHTML = "";
+        if ($("hsEditor")) $("hsEditor").style.display = "none";
+        if (resetEtn) { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (/^hsEtn:/.test(k) || k === "hsEventId") localStorage.removeItem(k); } }
+        if ($("hsRows")) { renderConsole(); renderHID(); } A().requestDraw();
+        return n;
+    }
     function launcherState() { const a = $("rdHS"), b = $("rdHSH"); if (a) a.classList.toggle("on", ST.on && ST.persp === "conv"); if (b) b.classList.toggle("on", ST.on && ST.persp === "hydro"); }
     function build() {
         const rv = $("radarView");
@@ -11911,10 +12073,8 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         $("hsNuke").onclick = () => { $("hsNukeDlg").style.display = ""; };
         $("hsNukeNo").onclick = () => { $("hsNukeDlg").style.display = "none"; };
         $("hsNukeYes").onclick = () => {
-            const n = ST.hz.length; ST.hz = []; ST.sel = []; ST.hid = null; ST.drawMode = null; ST.toasted = {}; $("hsToasts").innerHTML = "";
-            if ($("hsEditor")) $("hsEditor").style.display = "none";
-            if ($("hsNukeEtn").checked) { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (/^hsEtn:/.test(k) || k === "hsEventId") localStorage.removeItem(k); } }
-            $("hsNukeDlg").style.display = "none"; renderConsole(); renderHID(); A().requestDraw();
+            const n = clearAll($("hsNukeEtn").checked);
+            $("hsNukeDlg").style.display = "none";
             msg(`💥 ${n} hazard${n === 1 ? "" : "s"} wiped out. Fresh start!`);
         };
         $("hsDrawCancel").onclick = () => { $("hsDrawDlg").style.display = "none"; };
@@ -12069,7 +12229,176 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         tb.insertBefore(bh, $("rdStatus")); tb.insertBefore(b, bh); b.onclick = () => launch("conv"); bh.onclick = () => launch("hydro");
         launcherState();
     }
-    return { toggle, mountButton, start, _ST: ST, _setPersp: setPersp, _startDraw: startDraw, _newHazard: newHazard, _preview: preview, _issueAll: () => PE && peIssue(), _score: score, _select: select };
+    return { toggle, mountButton, start, clearAll, _ST: ST, _setPersp: setPersp, _startDraw: startDraw, _newHazard: newHazard, _preview: preview, _issueAll: () => PE && peIssue(), _score: score, _select: select };
+})();
+
+// ===================== Comments & suggestions box (every tab) =====================
+// The site is static (GitHub Pages), so messages go out through FormSubmit (formsubmit.co), a free form-to-email relay.
+// Where they are delivered is set in feedback.json next to index.html: {"to": "<your address or FormSubmit alias>"}.
+// The first message ever sent triggers a one-time "Activate form" email to that address; after clicking it,
+// FormSubmit offers a random alias string that can replace the address in feedback.json so it isn't public.
+const FEEDBACK = (() => {
+    const VERSION = (document.querySelector(".brand .sub") || {}).textContent ? document.querySelector(".brand .sub").textContent.split("·")[0].trim() : "";
+    const $ = (id) => document.getElementById(id);
+    const LSG = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+    const LSS = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
+    const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    let CFG = null;
+    async function config() {
+        if (CFG) return CFG;
+        const r = await fetch("feedback.json", { cache: "no-store" });
+        if (!r.ok) throw Object.assign(new Error("not set up"), { setup: true });
+        const j = await r.json(); if (!j || !j.to) throw Object.assign(new Error("not set up"), { setup: true });
+        return (CFG = { to: String(j.to).trim(), mail: String(j.mailto || (String(j.to).includes("@") ? j.to : "")).trim() });
+    }
+
+    function currentTab() {
+        const v = typeof currentView !== "undefined" ? currentView : "dash";
+        if (v === "dash") { const b = document.querySelector("#tabs button.on"); return b ? b.textContent.trim() : "Dashboard"; }
+        if (v === "radar") return "Radar" + (document.querySelector("#rdHS.on") ? " + Hazard Services (Convective)" : document.querySelector("#rdHSH.on") ? " + Hazard Services (Hydro)" : "");
+        return ({ text: "Discussions", snd: "Soundings", cm: "Contour Model", about: "About" })[v] || v;
+    }
+    const TABS = ["Severe", "Winter", "Hydro", "Discussions", "Soundings", "Contour Model", "Radar", "Radar + Hazard Services (Convective)", "Radar + Hazard Services (Hydro)", "About", "The whole site"];
+
+    function build() {
+        const st = document.createElement("style");
+        st.textContent = `
+.fb-fab { position: fixed; left: 14px; bottom: 14px; z-index: 900; background: #12355f; color: #fff; border: 1px solid #3c6ea8; border-radius: 20px; padding: 7px 13px; font: 600 13px system-ui, sans-serif; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.35); }
+.fb-fab:hover { background: #1b4a82; }
+body.rd-full .fb-fab { display: none; }
+.fb-back { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; }
+.fb-dlg { width: min(520px, 94vw); max-height: 92vh; overflow: auto; background: #fff; color: #1d2733; border-radius: 9px; box-shadow: 0 12px 40px rgba(0,0,0,.45); font: 14px system-ui, sans-serif; }
+.fb-h { display: flex; justify-content: space-between; align-items: center; background: #12355f; color: #fff; padding: 10px 14px; border-radius: 9px 9px 0 0; font-weight: 700; font-size: 15px; }
+.fb-h button { background: none; border: 0; color: #cfe0f3; font-size: 17px; cursor: pointer; }
+.fb-b { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 9px; }
+.fb-b label.fb-l { display: flex; flex-direction: column; gap: 3px; font-weight: 600; font-size: 12.5px; color: #3b4a5c; }
+.fb-b input[type=text], .fb-b input[type=email], .fb-b select, .fb-b textarea { font: 14px system-ui, sans-serif; padding: 6px 8px; border: 1px solid #b8c4d2; border-radius: 5px; color: #1d2733; background: #fff; }
+.fb-b textarea { min-height: 130px; resize: vertical; }
+.fb-kinds { display: flex; gap: 6px; flex-wrap: wrap; }
+.fb-kinds label { display: flex; align-items: center; gap: 4px; border: 1px solid #b8c4d2; border-radius: 16px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+.fb-kinds label:has(input:checked) { background: #e3eefb; border-color: #3c6ea8; }
+.fb-row { display: flex; gap: 8px; } .fb-row > * { flex: 1; min-width: 0; }
+.fb-anon { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.fb-who.off { opacity: .45; }
+.fb-note { font-size: 12px; color: #5b6b7d; }
+.fb-f { display: flex; justify-content: flex-end; gap: 8px; }
+.fb-f button { font: 600 14px system-ui, sans-serif; padding: 7px 14px; border-radius: 5px; border: 1px solid #b8c4d2; background: #f3f6f9; color: #1d2733; cursor: pointer; }
+.fb-f button.fb-send { background: #1d6b35; border-color: #1d6b35; color: #fff; }
+.fb-f button:disabled { opacity: .5; cursor: default; }
+.fb-res { font-size: 13px; border-radius: 5px; padding: 8px 10px; display: none; }
+.fb-res.ok { display: block; background: #e5f6e8; color: #14532d; }
+.fb-res.err { display: block; background: #fdecec; color: #7f1d1d; }
+.fb-res a { color: inherit; font-weight: 700; }
+.fb-hp { position: absolute; left: -5000px; }`;
+        document.head.appendChild(st);
+        const fab = document.createElement("button");
+        fab.className = "fb-fab"; fab.id = "fbFab"; fab.textContent = "💬 Comments & suggestions"; fab.title = "Send a suggestion, report a problem or leave a comment";
+        document.body.appendChild(fab);
+        const back = document.createElement("div"); back.className = "fb-back"; back.id = "fbBack";
+        back.innerHTML = `<div class="fb-dlg" role="dialog" aria-label="Comments and suggestions">
+  <div class="fb-h"><span>💬 Comments &amp; suggestions</span><button id="fbX" title="Close (Esc)">✕</button></div>
+  <div class="fb-b">
+    <div class="fb-kinds" id="fbKinds">
+      <label><input type="radio" name="fbKind" value="Suggestion / feature request" checked> Suggestion</label>
+      <label><input type="radio" name="fbKind" value="Something isn't working"> Something isn't working</label>
+      <label><input type="radio" name="fbKind" value="General comment"> General comment</label>
+    </div>
+    <label class="fb-l">About which tab<select id="fbTab">${TABS.map(t => `<option>${esc(t)}</option>`).join("")}</select></label>
+    <label class="fb-l">Your comment or suggestion<textarea id="fbMsg" maxlength="5000" placeholder="What would you like added or changed? If something broke, what were you doing when it happened?"></textarea></label>
+    <label class="fb-anon"><input type="checkbox" id="fbAnon"> Send anonymously (no name or email is sent)</label>
+    <div class="fb-row fb-who" id="fbWho">
+      <label class="fb-l">Name (optional)<input type="text" id="fbName" maxlength="80" autocomplete="name"></label>
+      <label class="fb-l">Email for a reply (optional)<input type="email" id="fbEmail" maxlength="120" autocomplete="email"></label>
+    </div>
+    <input type="text" id="fbHp" class="fb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="fb-note" id="fbNote"></div>
+    <div class="fb-res" id="fbRes"></div>
+    <div class="fb-f"><button id="fbCancel">Close</button><button id="fbSend" class="fb-send">Send</button></div>
+  </div></div>`;
+        document.body.appendChild(back);
+        fab.onclick = () => open();
+        $("fbX").onclick = $("fbCancel").onclick = () => close();
+        back.addEventListener("pointerdown", (e) => { if (e.target === back) close(); });
+        $("fbAnon").onchange = anonUI;
+        $("fbMsg").oninput = () => LSS("fbDraft", $("fbMsg").value || null);
+        document.querySelectorAll("input[name=fbKind]").forEach(r => r.onchange = note);
+        $("fbSend").onclick = send;
+        document.addEventListener("keydown", (e) => { if (!isOpen()) return; e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); close(); } }, true);
+        mountRadar();
+    }
+    function mountRadar() {                                         // a button in the radar's top bar (the floating one is hidden there)
+        const cfg = $("rdCfgBtn"); if (!cfg || $("fbRd")) return;
+        const b = document.createElement("button"); b.id = "fbRd"; b.className = "rd-btn"; b.textContent = "💬"; b.title = "Comments & suggestions";
+        b.onclick = () => open(); cfg.after(b);
+    }
+    const isOpen = () => $("fbBack") && $("fbBack").style.display === "flex";
+    const kind = () => (document.querySelector("input[name=fbKind]:checked") || {}).value || "General comment";
+    function anonUI() { const a = $("fbAnon").checked; $("fbWho").classList.toggle("off", a); $("fbName").disabled = $("fbEmail").disabled = a; note(); }
+    function note() {
+        $("fbNote").textContent = kind() === "Something isn't working"
+            ? `The tab, site version and your browser type are attached to help track it down${$("fbAnon").checked ? " (nothing that identifies you)" : ""}.`
+            : $("fbAnon").checked ? "Only your message, its type and the tab are sent." : "";
+    }
+    function open() {
+        const t = currentTab(); $("fbTab").value = TABS.includes(t) ? t : "The whole site";
+        $("fbMsg").value = LSG("fbDraft", "") || "";
+        $("fbAnon").checked = !!LSG("fbAnon", false);
+        $("fbName").value = LSG("fbName", ""); $("fbEmail").value = LSG("fbEmail", "");
+        $("fbRes").className = "fb-res"; $("fbRes").innerHTML = ""; $("fbSend").disabled = false;
+        anonUI(); $("fbBack").style.display = "flex"; setTimeout(() => $("fbMsg").focus(), 30);
+    }
+    function close() { $("fbBack").style.display = "none"; }
+    function result(ok, html) { const r = $("fbRes"); r.className = "fb-res " + (ok ? "ok" : "err"); r.innerHTML = html; }
+    function payload() {
+        const anon = $("fbAnon").checked, name = anon ? "" : $("fbName").value.trim(), email = anon ? "" : $("fbEmail").value.trim();
+        const tab = $("fbTab").value, k = kind();
+        const o = {
+            _subject: `Severe WX Site: ${k.split(" /")[0]} (${tab})`, _template: "table", _captcha: "false",
+            "Type": k, "Tab": tab, "Message": $("fbMsg").value.trim(),
+            "From": anon ? "Anonymous" : (name || "(no name given)"), "Reply email": anon ? "(anonymous)" : (email || "(none given)"),
+            "Site version": VERSION || "", "Sent": new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC",
+        };
+        if (k === "Something isn't working") { o["Browser"] = navigator.userAgent; o["Screen"] = `${innerWidth}×${innerHeight}`; o["Page"] = location.href.split("#")[0]; }
+        if (email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) o._replyto = email;
+        return o;
+    }
+    function mailtoLink(o, to) {
+        if (!to) return "";
+        const body = Object.entries(o).filter(([k]) => !k.startsWith("_")).map(([k, v]) => `${k}: ${v}`).join("\n");
+        return `mailto:${to}?subject=${encodeURIComponent(o._subject)}&body=${encodeURIComponent(body)}`;
+    }
+    const byEmail = (o) => { const m = mailtoLink(o, CFG && CFG.mail); return m ? ` You can also <a href="${esc(m)}">send it by email</a> instead.` : ""; };
+    let lastSent = 0;
+    async function send() {
+        const msg = $("fbMsg").value.trim();
+        if (msg.length < 3) { result(false, "Please write a comment first."); $("fbMsg").focus(); return; }
+        if ($("fbHp").value) { result(true, "Thanks!"); return; }                    // filled in by a bot
+        if (Date.now() - lastSent < 20e3) { result(false, "Just sent one. Please wait a few seconds before sending another."); return; }
+        const em = $("fbEmail").value.trim();
+        if (!$("fbAnon").checked && em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { result(false, "That email address doesn't look right (or leave it blank)."); return; }
+        if (!$("fbAnon").checked) { LSS("fbName", $("fbName").value.trim() || null); LSS("fbEmail", em || null); }
+        LSS("fbAnon", $("fbAnon").checked);
+        const o = payload(); $("fbSend").disabled = true; result(true, "Sending…");
+        try {
+            let cfg;
+            try { cfg = await config(); } catch (e) { result(false, "The comments box isn't set up on this copy of the site yet (feedback.json is missing). Your message is saved here."); return; }
+            const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+            const r = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(cfg.to).replace("%40", "@")}`, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(o), signal: ctl.signal });
+            clearTimeout(to);
+            let j = {}; try { j = await r.json(); } catch (e) { /* not JSON */ }
+            if (r.ok && String(j.success) === "true") {
+                lastSent = Date.now(); LSS("fbDraft", null); $("fbMsg").value = "";
+                result(true, "✅ Thanks! Your message was sent.");
+                setTimeout(() => { if (isOpen() && !$("fbMsg").value) close(); }, 2200);
+            } else if (/activat/i.test(j.message || "")) {
+                result(false, "The comments box hasn't been switched on yet: the site owner needs to click a one-time activation email. Your message is saved here; please try again later." + byEmail(o));
+            } else throw new Error(j.message || `HTTP ${r.status}`);
+        } catch (e) {
+            result(false, `Couldn't reach the comments service${e.name === "AbortError" ? " (timed out)" : ""}; it may be blocked on this network. Your message is saved here, so you can try again later.` + byEmail(o));
+        } finally { $("fbSend").disabled = false; }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
+    return { open, _payload: payload, _currentTab: currentTab };
 })();
 
 $("btn-cm").onclick = () => { if (currentView !== "cm") { showView("cm"); window.scrollTo(0, 0); CMV.show(); } };
