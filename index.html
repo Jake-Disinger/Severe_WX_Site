@@ -735,6 +735,16 @@ body.rd-full > *:not(#radarHost) { }
 #rdFrame { width: 84px; }
 .rd-sim-caserow { display: flex; align-items: flex-start; gap: 6px; } .rd-sim-caserow .rd-sim-case { flex: 1; }
 .rd-sim-reveal { flex: none; background: #3a2a55; color: #e8dcff; border: 1px solid #6a4fa0; border-radius: 4px; padding: 1px 7px; font-size: 11.5px; cursor: pointer; }
+.rd-sim-local { font-size: 12px; color: #b9c7d6; }
+#rdSimZone { background: #1a2330; color: #e6edf4; border: 1px solid #344356; border-radius: 4px; padding: 2px 3px; max-width: 150px; }
+
+.hs-menu-top { font-weight: 700; border-bottom: 1px solid #c9d2dc; }
+.hs-grade { display: flex; gap: 10px; margin: 8px 0; }
+.hs-grade-big { flex: 1; border: 3px solid #888; border-radius: 10px; padding: 8px 10px; text-align: center; background: #fafcfe; }
+.hs-grade-nws { flex: .8; opacity: .9; }
+.hs-grade-n { font: 800 38px/1.05 system-ui, sans-serif; } .hs-grade-n span { font-size: 15px; font-weight: 600; color: #6b7785; margin-left: 2px; }
+.hs-grade-l { font-size: 12.5px; font-weight: 600; color: #3b4a5c; }
+.hs-grade-t td:last-child { text-align: right; white-space: nowrap; font-weight: 600; }
 </style>
 </head>
 <body class="severe-mode">
@@ -746,7 +756,7 @@ body.rd-full > *:not(#radarHost) { }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.9.1 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.9.3 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -1024,10 +1034,10 @@ body.rd-full > *:not(#radarHost) { }
       <div class="rd-cfg-h" id="rdSimDrag"><span>Simulation controls</span><button id="rdSimX" class="rd-cfg-x" title="Close (Esc)">✕</button></div>
       <div class="rd-cfg-b">
         <div class="rd-sim-caserow"><div id="rdSimCase" class="rd-sim-case"></div><button id="rdSimReveal" class="rd-sim-reveal" style="display:none" title="Show which event this mystery case is">Reveal case</button></div>
-        <div class="rd-sim-clockrow"><span id="rdSimClock" class="rd-sim-clock">--</span><span id="rdSimState" class="rd-sim-state"></span></div>
+        <div class="rd-sim-clockrow"><span id="rdSimClock" class="rd-sim-clock">--</span><span id="rdSimLocal" class="rd-sim-local"></span><span id="rdSimState" class="rd-sim-state"></span></div>
         <div id="rdSimInfo" class="rd-note"></div>
         <div class="rd-sim-h">Start time</div>
-        <div class="rd-sim-row"><input type="date" id="rdSimDate"><input type="time" id="rdSimTime" step="60"><span>UTC</span></div>
+        <div class="rd-sim-row"><input type="date" id="rdSimDate"><input type="time" id="rdSimTime" step="60"><select id="rdSimZone" title="Which clock the start and pause times are typed in"><option value="site">Radar's local time</option><option value="utc">UTC (Z)</option><option value="mine">Your time</option></select></div>
         <input type="range" id="rdSimSlider" min="-360" max="180" step="1" value="-30" title="Minutes before or after the case time">
         <div id="rdSimRel" class="rd-note"></div>
         <div class="rd-sim-q" id="rdSimQuick"><button data-m="-180">−3 h</button><button data-m="-120">−2 h</button><button data-m="-60">−1 h</button><button data-m="-30">−30 min</button><button data-m="-15">−15 min</button><button data-m="0">Case time</button></div>
@@ -1038,7 +1048,7 @@ body.rd-full > *:not(#radarHost) { }
         <div class="rd-sim-h">While it runs</div>
         <div class="rd-sim-q" id="rdSimJump"><button data-j="-5" title="Restart 5 minutes earlier">⏪ −5 min</button><button data-j="1">+1 min</button><button data-j="5">+5 min</button><button data-j="15">+15 min</button></div>
         <div class="rd-sim-row"><button id="rdSimPause" class="rd-btn">⏸ Pause</button><button id="rdSimStop" class="rd-btn">■ Stop sim</button></div>
-        <label class="rd-sim-chk"><input type="checkbox" id="rdSimStopOn"> Pause automatically at <input type="time" id="rdSimStopT" step="60"> UTC</label>
+        <label class="rd-sim-chk"><input type="checkbox" id="rdSimStopOn"> Pause automatically at <input type="time" id="rdSimStopT" step="60"> <span class="rd-note">(same clock as the start time)</span></label>
         <div class="rd-note">The sim clock drives the radar, warnings, storm reports, lightning and Hazard Services. Each scan appears once the clock passes it, as it would in real time.</div>
       </div>
     </div>
@@ -1478,7 +1488,7 @@ body.rd-full > *:not(#radarHost) { }
 <li>
 <p><strong>DRT (displaced real time)</strong>: in Archive or Events, <strong>DRT ▶</strong> plays the case forward like live data from the newest loaded scan, at ×1, ×2, ×4, ×8 or ×16, with Pause.</p>
 </li>
-<li><strong>⏱ Sim (simulation controls)</strong>: a dialog for running a case as a sim. Pick the <strong>start time</strong> (date and UTC time, a slider from 6 hours before to 3 hours after the case time, or quick buttons −3 h … case time; the start you pick is remembered per case), optionally clear the Hazard Services practice hazards, and press <strong>Start sim at this time</strong>: the scans before that time are loaded as the loop and the clock runs from there. While it runs: speed ×1–×16, <strong>+1 / +5 / +15 min</strong> to skip ahead (scans in between are loaded), <strong>−5 min</strong> to restart a little earlier, Pause/Resume, Stop, and <strong>Pause automatically at</strong> a UTC time (for a briefing or a break). The dialog shows the sim clock, minutes since the start and when the next volume will arrive. Each volume appears 30 seconds after it started (when its lowest sweep is complete), and each higher tilt and each SAILS/MRLE rescan becomes available 30 seconds after that sweep's own time, so the picture is never ahead of the DRT clock; tilt buttons for sweeps that haven't arrived yet are greyed out. While you are on the newest frame, the display follows the newest 0.5° rescan as it arrives. Warnings, watches, statements, LSRs and lightning follow the DRT clock each minute. Changing radar during DRT keeps the clock. The top bar shows the DRT clock.</li>
+<li><strong>⏱ Sim (simulation controls)</strong>: a dialog for running a case as a sim. Pick the <strong>start time</strong> (date and time, typed in the radar's local time, UTC or your own time from the menu beside it, a slider from 6 hours before to 3 hours after the case time, or quick buttons −3 h … case time; the start you pick is remembered per case), optionally clear the Hazard Services practice hazards, and press <strong>Start sim at this time</strong>: the scans before that time are loaded as the loop and the clock runs from there. While it runs: speed ×1–×16, <strong>+1 / +5 / +15 min</strong> to skip ahead (scans in between are loaded), <strong>−5 min</strong> to restart a little earlier, Pause/Resume, Stop, and <strong>Pause automatically at</strong> a UTC time (for a briefing or a break). The dialog shows the sim clock, minutes since the start and when the next volume will arrive. Each volume appears 30 seconds after it started (when its lowest sweep is complete), and each higher tilt and each SAILS/MRLE rescan becomes available 30 seconds after that sweep's own time, so the picture is never ahead of the DRT clock; tilt buttons for sweeps that haven't arrived yet are greyed out. While you are on the newest frame, the display follows the newest 0.5° rescan as it arrives. Warnings, watches, statements, LSRs and lightning follow the DRT clock each minute. Changing radar during DRT keeps the clock. The top bar shows the DRT clock.</li>
 </ul>
 <h2>3C. Hazard Services (warning practice)</h2>
 <p>Two buttons in the radar's top bar open it, as in CAVE: <strong>HS – Convective</strong> (yellow tile, H and red tornado) for tornado and severe thunderstorm warnings and special weather statements, and <strong>HS – Hydro</strong> (yellow tile, H and rain cloud) for flash flood warnings and flood advisories/warnings. The <strong>Convective / Hydro</strong> switch at the left of the Console does the same; each shows only its own hazards. The <strong>Console</strong> docks under the map, the <strong>Hazard Information Dialog (HID)</strong> opens on the right, and the <strong>Product Editor</strong> opens over the map. The CWA boundary options are in ⚙ Display → Map. The Console and HID copy CAVE's field layout in its light-gray look. Everything is practice: products are only shown and saved in your browser session, never sent, and ETNs are practice numbers.</p>
@@ -1496,7 +1506,7 @@ body.rd-full > *:not(#radarHost) { }
 1. <strong>Storm Track</strong> (Console) opens the Storm Track Tool dialog: pick <strong>TO.W</strong> or <strong>SV.W</strong> and <strong>One Storm</strong> or <strong>Line of Storms</strong>. Only the <strong>Drag Me To Storm</strong> dot (or, for a line, three dots: two ends and a middle) appears at the map centre, with no polygon yet.
 2. Drag the dot onto the storm (for a line, each of the three dots moves on its own like a vertex, so the line can bend; one track runs from the middle dot) on the newest frame and release: the track and first-guess polygon appear, using the radar's storm motion. Step back 2-4 frames (← key) and drag the dot onto the storm there. While you drag only the dot moves; the track and polygon update when you release. The motion comes from those positions, and the track is anchored at the newest one. The map drawing matches HS in D2D:
    - a pending hazard is a thin white outline with hollow triangles at its vertices;
-   - the area that will actually be warned (clipped to the office's counties) is stippled, with a white <strong>W</strong> in each county. A county is dropped when the polygon covers less than 5% of it or less than 10 km² of it (both set in <strong>Setup</strong>), as HS's inclusion thresholds do, and edges of the warned area that follow your polygon stay as your straight edges; edges along county or CWA lines follow those lines;
+   - the area that will actually be warned (clipped to the office's counties) is stippled, with a white <strong>W</strong> in each county. <strong>Right-click</strong> a county inside the polygon and choose <strong>Add … to hazard area</strong> or <strong>Remove … from hazard area</strong> to override the inclusion rule (the hatching appears or disappears); then press <strong>Update Hazard Area</strong> (Geometry, beside the checkbox) to move the polygon's vertices to the new hatched area. A county is dropped when the polygon covers less than 5% of it or less than 10 km² of it (both set in <strong>Setup</strong>), as HS's inclusion thresholds do, and edges of the warned area that follow your polygon stay as your straight edges; edges along county or CWA lines follow those lines;
    - the event number and type (e.g. <code>601 TO.W</code>) sits in the middle in the hazard colour (yellow SVR, red TOR);
    - the track is a white line with cross ticks every 5 minutes, running back through earlier positions to an arrow at the end position;
    - the storm is a hollow circle, and the current and end times are labelled in Zulu in the hazard colour.
@@ -1506,7 +1516,7 @@ body.rd-full > *:not(#radarHost) { }
    - 5 km behind the storm (10 km for a line) and 8 km (+1 km/h) beyond its end-time position.
    - Clipped to the office's counties, at most 20 vertices; slivers under ~4 km² are dropped.</p>
 <p>Edit it by dragging vertices. <strong>Middle-click</strong> (scroll wheel) an edge to add a vertex, or middle-click a vertex to delete it, as in HS (double-click an edge and right-click a vertex also work); at most 20 and at least 3 vertices. Shift-drag moves the whole polygon. With <strong>Update hazard hatched area</strong> ticked, the stippled area follows while you drag, and the polygon takes the vertices of the hatched area (e.g. where it's cut at the office boundary). <strong>Reset Shape</strong> goes back to the track polygon. Unedited pending polygons follow the storm as the clock runs.</p>
-<p>After issuing, the hazard drops out of edit mode: only its outline and label stay on the map until you click it on the map or in the Console. When you select an issued warning for an update, the issued polygon stays outlined in the hazard colour while you edit the new white one; the map shows the new polygon once the SVS is issued. Right-click in the Console offers <strong>Deselect This Hazard</strong> and <strong>Deselect All Hazards</strong>.
+<p>After issuing, the hazard drops out of edit mode: only its outline and label stay on the map until you click it on the map or in the Console. When you select an issued warning for an update, the issued polygon stays outlined in the hazard colour while you edit the new white one; the map shows the new polygon once the SVS is issued. Right-click in the Console offers <strong>Deselect This Hazard</strong> and <strong>Deselect All Hazards</strong>. For an update (CON/SVS) the polygon can be made smaller but never bigger than the issued polygon: a dragged vertex stops at the issued outline, and any part that ends up outside is trimmed off.
 4. <strong>HID</strong> (as in HS):
    - <strong>Type</strong>: Category <em>Short Fuse</em> and the hazard type (changeable while pending).
    - <strong>Geometry</strong>: <strong>Track</strong> brings the dot back to the map centre; <strong>Point/Line</strong> switches between one storm and a line; it shows <em>Bearing</em> and <em>Speed</em>. <strong>Update SRM</strong> sends the motion to the radar's storm-relative velocity. <strong>Motionless</strong> sets the speed to 0, and <strong>Update hazard hatched area</strong> re-clips while you edit.
@@ -1549,7 +1559,7 @@ body.rd-full > *:not(#radarHost) { }
   - LAT...LON, TIME...MOT...LOC and the tags. SVR tags include HAIL THREAT…/MAX HAIL SIZE… and WIND THREAT…/MAX WIND GUST….
 - <strong>SVS</strong>: segments with UGC, VTEC, area list and time, then the headline ("...TORNADO WARNING REMAINS IN EFFECT UNTIL … FOR …", "...IS CANCELLED FOR …", "...WILL EXPIRE AT …"). CON repeats the body; CAN/EXP carry the ending synopsis and remarks.</p>
 <p>The "southeastern Kentucky"-style area names and county portions are worked out from geometry, so they can differ slightly from an office's own tables. Towns come from GeoNames (about 17,400 US places, with populations for most).</p>
-<p><strong>Scorecard</strong> (<strong>Score</strong>): for the session window it loads IEM storm reports in the office's area (tornado, hail ≥ 1", wind ≥ 58 mph or damage) and the real warnings the office issued. Your warnings and the real ones are scored the same way:
+<p><strong>Scorecard</strong> (<strong>Score</strong>): for the session window it loads IEM storm reports in the office's area (tornado, hail ≥ 1", wind ≥ 58 mph or damage) and the real warnings the office issued. Your warnings and the real ones are scored the same way: On top it gives <strong>an overall score out of 100 with a letter grade</strong>, for you and for the real office under the same rules: reports inside a warning while it was in effect (35 points), tornado reports inside a tornado warning (15), warnings that verified (25), average lead time up to 20 min (15) and total warned area compared with the real warnings (10, only once one of your warnings verifies). Parts that don't apply are left out and the rest scaled to 100; a table shows the points for each part. On the map the real warnings are drawn bold and dashed in magenta (TOR) and cyan (SVR) with a dark edge, a light fill while in effect and an "NWS TO 12" label.
 - Warning counts and verified warnings: a TOR needs a tornado report, an SVR any severe report, inside the polygon while it was in effect.
 - Probability of detection: reports inside a warning; tornado reports must be inside a TOR.
 - False alarm ratio, CSI and mean lead time.
@@ -1996,6 +2006,8 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 <li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
 <li><strong>Dec 14 2026 (V5.6)</strong>: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.</li>
+<li><strong>Dec 16 2026 (V5.9.3)</strong>: Right-click Add/Remove county and an <strong>Update Hazard Area</strong> button; continuations (CON/SVS, EXT) can shrink a warning but never grow it past the issued polygon (vertices stay on its edge while dragging, and anything outside is trimmed); the scorecard gives an overall score out of 100 with a grade for you and the real office, and real warnings are much easier to see on the map; fixed a scorecard error when real warnings were listed.</li>
+<li><strong>Dec 16 2026 (V5.9.2)</strong>: ⏱ Sim times can be typed in the radar's local time (the default), UTC or your own time; the dialog shows the start in all three and the sim clock in local time. Previously the time box was read as UTC even though it showed AM/PM.</li>
 <li><strong>Dec 16 2026 (V5.9.1)</strong>: New cases: Jun 21 2026 from KVWX; Apr 2 2025 from KPAH, KVWX and KNQA; Mar 28 2020 from KVWX; and ten mystery practice cases (outcome hidden, Reveal case in ⏱ Sim). The Events list is grouped and newest first.</li>
 <li><strong>Dec 16 2026 (V5.9)</strong>: ⏱ Sim dialog (start a case at any time, speed up to ×16, skip ahead or back, pause at a set time, clear practice hazards on start); 💬 Comments &amp; suggestions box on every tab, emailed through FormSubmit.</li>
 <li><strong>Dec 15 2026 (V5.8.1)</strong>: Hazard Services: county inclusion thresholds (5% / 10 km², settable) and straight polygon edges in the warned area; the line tool has three independent dots and one track from the middle; Confirmed tornado IBW type; 10-minute expiry pop-ups (Continue / Expire / Downstream); ❗❗ Clear All ❗❗; the HID no longer jumps back to the top; hazards from other dates no longer show during a DRT case. Radar: AWIPS-style layer list in each panel (click to hide/show); MRMS RALA; GR-style velocity colours; DRT shows each sweep and rescan only once its time has passed and follows the newest rescan.</li>
@@ -9741,27 +9753,58 @@ const RADARV = (() => {
         return NaN;
     }
     const simKey = () => `rdSimStart:${S.mode === "event" ? "evt" + ($("rdEvent").value || 0) : S.site + ":" + simCaseTime()}`;
-    function simStartTime() { const t = Date.parse(`${$("rdSimDate").value}T${$("rdSimTime").value || "00:00"}:00Z`); return t; }
+    // ---- time zones: sim times can be typed in the radar's local time (default), UTC or the viewer's own time
+    const TZ_E = "AKQ AMX APX BGM BOX BUF BYX CAE CBW CCX CLE CLX CXX DIX DOX DTX ENX FCX FFC GRR GSP GYX ILN IND IWX JAX JGX JKL LTX LVX LWX MHX MLB MRX OKX PBZ RAX RLX TBW TLH TYX VAX MQT".split(" ");
+    const TZ_M = "ABX BLX CBX CYS EPZ FDX FTG GGW GJX HDX ICX MSX MTX PUX RIW SFX TFX UDX GLD".split(" ");
+    const TZ_P = "ATX BBX BHX DAX EYX HNX LGX MAX MUX NKX OTX PDT RGX RTX SOX VBX VTX LRX ESX".split(" ");
+    const TZ_AZ = "EMX FSX IWA YUX".split(" ");
+    function siteTZ(id) {
+        const k = String(id || "").replace(/^K/, "");
+        if (TZ_E.includes(k)) return "America/New_York"; if (TZ_M.includes(k)) return "America/Denver";
+        if (TZ_P.includes(k)) return "America/Los_Angeles"; if (TZ_AZ.includes(k)) return "America/Phoenix";
+        if (/^(PA|PH|TJ|TS|PG)/.test(id || "")) { const r = (NEX || []).find(s => s[0] === id); if (r) return r[2] < -140 ? "America/Anchorage" : r[2] < -150 ? "Pacific/Honolulu" : "America/Puerto_Rico"; }
+        return "America/Chicago";
+    }
+    const myTZ = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } };
+    function simTZ() { const z = $("rdSimZone").value; return z === "utc" ? "UTC" : z === "mine" ? myTZ() : siteTZ(S.site); }
+    function tzParts(t, tz) {                                     // wall-clock date/time of instant t in zone tz
+        const p = {}; for (const x of new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date(t))) p[x.type] = x.value;
+        return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour === "24" ? "00" : p.hour}:${p.minute}`, ms: Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) };
+    }
+    function zonedToUtc(date, time, tz) {                         // wall-clock date + time in tz -> UTC ms
+        const g = Date.parse(`${date}T${time || "00:00"}:00Z`); if (!isFinite(g)) return NaN;
+        let t = g - (tzParts(g, tz).ms - g); t = g - (tzParts(t, tz).ms - t); return t;
+    }
+    const tzAbbr = (t, tz) => { try { return new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(new Date(t)).find(x => x.type === "timeZoneName").value; } catch (e) { return tz; } };
+    const fmtIn = (t, tz) => new Date(t).toLocaleString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit", weekday: "short" }) + " " + tzAbbr(t, tz);
+    function simZoneLabels() {
+        const t = isFinite(simStartTime()) ? simStartTime() : Date.now(), st = siteTZ(S.site), me = myTZ();
+        $("rdSimZone").options[0].textContent = `${S.site} local (${tzAbbr(t, st)})`;
+        $("rdSimZone").options[2].textContent = `Your time (${tzAbbr(t, me)})`;
+    }
+    function simStartTime() { return zonedToUtc($("rdSimDate").value, $("rdSimTime").value, simTZ()); }
     function simStopAt() {
         if (!$("rdSimStopOn") || !$("rdSimStopOn").checked || !$("rdSimStopT").value) return null;
         const ref = S.drt ? clockNow() : simStartTime(); if (!isFinite(ref)) return null;
-        let t = Date.parse(`${new Date(ref).toISOString().slice(0, 10)}T${$("rdSimStopT").value}:00Z`);
-        if (t <= ref) t += 86400e3;                                // the next time that clock time comes round
+        const tz = simTZ(); let t = zonedToUtc(tzParts(ref, tz).date, $("rdSimStopT").value, tz);
+        if (t <= ref) t = zonedToUtc(tzParts(ref + 86400e3, tz).date, $("rdSimStopT").value, tz);   // the next time that clock time comes round
         return t;
     }
     function simSetStart(t) {
         if (!isFinite(t)) return;
-        const iso = new Date(t).toISOString(); $("rdSimDate").value = iso.slice(0, 10); $("rdSimTime").value = iso.slice(11, 16);
+        const p = tzParts(t, simTZ()); $("rdSimDate").value = p.date; $("rdSimTime").value = p.time;
         simRel();
     }
     function simRel() {
         const t = simStartTime(), ct = simCaseTime(); let txt = "";
         if (isFinite(t)) {
-            const loc = new Date(t).toLocaleString([], { hour: "numeric", minute: "2-digit", weekday: "short", timeZoneName: "short" });
-            if (isFinite(ct)) { const m = Math.round((t - ct) / 60e3); $("rdSimSlider").value = Math.max(-360, Math.min(180, m)); txt = `${m === 0 ? "At" : Math.abs(m) >= 60 ? `${Math.floor(Math.abs(m) / 60)} h ${Math.abs(m) % 60} min ${m < 0 ? "before" : "after"}` : `${Math.abs(m)} min ${m < 0 ? "before" : "after"}`} the case time (${new Date(ct).toISOString().slice(11, 16)}Z) · ${loc} your time`; }
-            else txt = loc + " your time";
+            const st = siteTZ(S.site), me = myTZ(), eq = [`${new Date(t).toISOString().slice(11, 16)}Z`, `${fmtIn(t, st)} at ${S.site}`];
+            if (tzAbbr(t, me) !== tzAbbr(t, st)) eq.push(`${fmtIn(t, me)} your time`);
+            txt = "= " + eq.join(" · ");
+            if (isFinite(ct)) { const m = Math.round((t - ct) / 60e3); $("rdSimSlider").value = Math.max(-360, Math.min(180, m)); txt += ` · ${m === 0 ? "at" : Math.abs(m) >= 60 ? `${Math.floor(Math.abs(m) / 60)} h ${Math.abs(m) % 60} min ${m < 0 ? "before" : "after"}` : `${Math.abs(m)} min ${m < 0 ? "before" : "after"}`} the case time (${fmtIn(ct, st)})`; }
         }
         $("rdSimRel").textContent = txt;
+        simZoneLabels();
     }
     function simRender() {
         const ok = S.mode === "event" || S.mode === "archive", d = S.drt;
@@ -9782,8 +9825,8 @@ const RADARV = (() => {
     }
     function simTick() {
         const d = S.drt, st = $("rdSimState");
-        if (!d) { $("rdSimClock").textContent = "--:--:--Z"; st.textContent = "not running"; st.className = "rd-sim-state"; return; }
-        const c = clockNow(); $("rdSimClock").textContent = new Date(c).toISOString().slice(11, 19) + "Z";
+        if (!d) { $("rdSimClock").textContent = "--:--:--Z"; $("rdSimLocal").textContent = ""; st.textContent = "not running"; st.className = "rd-sim-state"; return; }
+        const c = clockNow(); $("rdSimClock").textContent = new Date(c).toISOString().slice(11, 19) + "Z"; $("rdSimLocal").textContent = fmtIn(c, siteTZ(S.site));
         st.textContent = d.paused ? "paused" : `running ×${d.speed}`; st.className = "rd-sim-state " + (d.paused ? "pause" : "run");
         const nx = d.scans[d.next], el = Math.round((c - d.t0) / 60e3);
         let info = `${new Date(c).toISOString().slice(0, 10)} · ${el >= 0 ? el + " min" : "-"} since start (${new Date(d.t0).toISOString().slice(11, 16)}Z)`;
@@ -9917,6 +9960,10 @@ const RADARV = (() => {
         $("rdSimX").onclick = () => simShow(false);
         $("rdSimReveal").onclick = () => { const b = $("rdSimReveal"); if (b.dataset.shown === $("rdEvent").value) { delete b.dataset.shown; b.textContent = "Reveal case"; } else { b.dataset.shown = $("rdEvent").value; b.textContent = "Hide name"; } simRender(); };
         $("rdSimDate").onchange = $("rdSimTime").onchange = simRel;
+        $("rdSimZone").value = LS.get("rdSimZone", "site");
+        { let prev = null; $("rdSimZone").onfocus = () => { prev = simStartTime(); };
+          $("rdSimZone").onchange = () => { const keep = isFinite(prev) ? prev : NaN, stop = simStopAt(); LS.set("rdSimZone", $("rdSimZone").value); if (isFinite(keep)) simSetStart(keep); else simRel();
+            if (stop) $("rdSimStopT").value = tzParts(stop, simTZ()).time; prev = simStartTime(); if (S.drt) S.drt.stopAt = simStopAt(); simRender(); }; }
         $("rdSimSlider").oninput = () => { const ct = simCaseTime(); if (isFinite(ct)) simSetStart(ct + +$("rdSimSlider").value * 60e3); };
         $("rdSimQuick").onclick = (e) => { const b = e.target.closest("button[data-m]"), ct = simCaseTime(); if (b && isFinite(ct)) simSetStart(ct + +b.dataset.m * 60e3); };
         $("rdSimStart").onclick = simStart;
@@ -10069,7 +10116,7 @@ const RADARV = (() => {
     }
     const api = { S, HOOK, $, toScr, fromScr, merc, unmerc, ll2scr: (lat, lon) => toScr(...merc(lat, lon)), kpx, requestDraw, clockNow, frame: () => S.fr, frames: () => S.frames,
         loadTopo, startDRT, stopDRT, status, esc, renderWxList, syncWx: () => syncWx(true), IEM, siteInfo, showFrame: (i) => { S.fi = Math.max(0, Math.min(S.frames.length - 1, i)); renderFrameSlider(); show(); } };
-    return { show: openView, api, _S: S, _MR: MR, _setLayout: (n) => setLayout(n), _openFiles: openFiles, _WX: WX, _parsePal: parsePal, _switch: switchSite };
+    return { show: openView, api, _S: S, _MR: MR, _setLayout: (n) => setLayout(n), _openFiles: openFiles, _WX: WX, _parsePal: parsePal, _switch: switchSite, _simStart: () => simStartTime() };
 })();
 
 // =====================================================================================================
@@ -10202,7 +10249,9 @@ const HSCORE = (() => {
         // HS inclusion test (HazardTypes inclusionFraction AND inclusionAreaInSqKm): counties the polygon barely
         // touches are dropped, and the hatched area is cut back along their borders
         const cellA0 = dx * dy, minFrac = opt.minFrac != null ? opt.minFrac : 0.01, minKm2 = opt.minKm2 != null ? opt.minKm2 : 0;
-        const drop = cand.map((cc, k) => { const a = cnt[k].n * cellA0, fr = a / (cc.c.areaKm2 || a || 1); return cnt[k].n > 0 && (fr < minFrac || a < minKm2 || (a < 4 && fr < 0.02)); });
+        // forecaster overrides (right-click Add/Remove county): force keeps a touched county whatever its share, exclude drops it
+        const force = opt.force || new Set(), exclude = opt.exclude || new Set();
+        const drop = cand.map((cc, k) => { const a = cnt[k].n * cellA0, fr = a / (cc.c.areaKm2 || a || 1); if (!cnt[k].n) return false; if (exclude.has(cc.c.fips)) return true; if (force.has(cc.c.fips)) return false; return fr < minFrac || a < minKm2 || (a < 4 && fr < 0.02); });
         if (drop.some(Boolean)) for (let q = 0; q < mask.length; q++) if (mask[q] >= 0 && drop[mask[q]]) { mask[q] = -1; kept--; }
         // outline of the largest connected region (marching squares on mask ≥ 0)
         const on = (i, j) => i >= 0 && j >= 0 && i < nx && j < ny && mask[j * nx + i] >= 0;
@@ -10240,7 +10289,7 @@ const HSCORE = (() => {
         const out = [];
         cand.forEach((cc, k) => {
             const q = cnt[k]; if (!q.n) return;
-            if (q.n * dx * dy < 4 && q.n * dx * dy / (cc.c.areaKm2 || 1) < 0.02) return;           // ignore slivers along county lines
+            if (!force.has(cc.c.fips) && q.n * dx * dy < 4 && q.n * dx * dy / (cc.c.areaKm2 || 1) < 0.02) return;           // ignore slivers along county lines
             if (drop[k]) return;
             const c = cc.c, cellA = dx * dy, frac = Math.min(1, q.n * cellA / (c.areaKm2 || q.n * cellA));
             let portion = "";
@@ -11202,8 +11251,59 @@ const HSUI = (() => {
         let pool = ST.opts.clip && ST.counties.length ? ST.counties : nearbyCounties(h.poly);
         const issued = h.issued;
         if (issued) { const keep = new Set(issued.counties.map(c => c.fips)); pool = pool.filter(c => keep.has(c.fips)); }
-        const r = C.clip(h.poly, pool, { within: issued ? issued.clipPoly : null, minFrac: (+ST.opts.inclPct || 0) / 100, minKm2: +ST.opts.inclKm2 || 0 });
+        const r = C.clip(h.poly, pool, { within: issued ? issued.clipPoly : null, minFrac: (+ST.opts.inclPct || 0) / 100, minKm2: +ST.opts.inclKm2 || 0,
+            force: new Set(h.inclAdd || []), exclude: new Set(h.inclDrop || []) });
         h.clipPoly = r.poly; h.counties = r.counties; h.cutFrac = r.cutFrac;
+        // continuations (CON/SVS, EXT) may shrink the warning but never grow it past the issued polygon
+        if (issued && !h.ended && !ST.drag && r.poly && r.poly.length >= 3 && outsideIssued(h)) {
+            h.poly = r.poly.map(q => q.slice()); h.edited = true; h.clipPoly = r.poly;
+            if (Date.now() - (h._shrinkMsg || 0) > 4000) { h._shrinkMsg = Date.now(); msg("An issued warning can be made smaller but not bigger: the polygon was trimmed to stay inside the issued polygon."); }
+        }
+    }
+    // is any part of the polygon outside the issued polygon? (vertices and points along each edge, ~0.5 km slack)
+    function outsideIssued(h) {
+        const O = h.issued && h.issued.clipPoly; if (!O || O.length < 3 || !h.poly) return false;
+        const P = h.poly, tol = 0.012;
+        const inside = (la, lo) => C.inRing(O, la, lo) || nearRing(O, la, lo) < tol;
+        for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; for (let k = 0; k < 6; k++) { const u = k / 6; if (!inside(a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1]))) return true; } }
+        return false;
+    }
+    // distance (deg, longitude scaled) from a point to a ring, and the nearest point on it
+    function nearestOnRing(O, la, lo) {
+        const k = Math.cos(la * Math.PI / 180); let best = null;
+        for (let i = 0; i < O.length; i++) {
+            const a = O[i], b = O[(i + 1) % O.length], ax = a[1] * k, ay = a[0], bx = b[1] * k, by = b[0], px = lo * k, py = la;
+            const L2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1e-12, u = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L2));
+            const qx = ax + u * (bx - ax), qy = ay + u * (by - ay), d = Math.hypot(qx - px, qy - py);
+            if (!best || d < best.d) best = { d, p: [qy, qx / k] };
+        }
+        return best;
+    }
+    const nearRing = (O, la, lo) => (nearestOnRing(O, la, lo) || { d: Infinity }).d;
+    // while dragging an issued warning, a point that leaves the issued polygon is held on its edge
+    function keepInside(h, ll) {
+        const O = h.issued && !h.ended ? h.issued.clipPoly : null; if (!O || O.length < 3 || C.inRing(O, ll[0], ll[1])) return ll;
+        const n = nearestOnRing(O, ll[0], ll[1]); return n ? n.p : ll;
+    }
+    // ---- right-click Add/Remove county ("Add/Remove Shapes" in HS): toggles the county's hatching; Update hazard area then moves the vertices
+    function countyAt(h, p) {
+        let pool = ST.opts.clip && ST.counties.length ? ST.counties : nearbyCounties(h.poly);
+        if (h.issued) { const keep = new Set(h.issued.counties.map(c => c.fips)); pool = pool.filter(c => keep.has(c.fips)); }
+        return pool.find(c => p.lat >= c.bb[0] && p.lat <= c.bb[2] && p.lon >= c.bb[1] && p.lon <= c.bb[3] && C.inRings(c.rings, p.lat, p.lon)) || null;
+    }
+    function toggleCounty(h, c) {
+        const has = (h.counties || []).some(x => x.fips === c.fips);
+        h.inclAdd = (h.inclAdd || []).filter(f => f !== c.fips); h.inclDrop = (h.inclDrop || []).filter(f => f !== c.fips);
+        (has ? h.inclDrop : h.inclAdd).push(c.fips);
+        reclip(h);
+        const now2 = (h.counties || []).some(x => x.fips === c.fips);
+        if (!has && !now2) msg(`${c.name} County couldn't be added: the polygon doesn't reach into it.`, true);
+        else msg(`${c.name} County ${has ? "removed from" : "added to"} the hatched area. Press Update Hazard Area to move the polygon's vertices to match.`);
+        renderHID(); renderConsole(); A().requestDraw();
+    }
+    function updateArea(h) {
+        const was = h.updateHatch; h.updateHatch = true; reclip(h); adopt(h); h.updateHatch = was; reclip(h);
+        renderHID(); A().requestDraw();
     }
     function nearbyCounties(poly) {
         if (!ST.all) return [];
@@ -11584,8 +11684,12 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         el.textContent = `${S.mode === "live" ? "LIVE" : S.drt ? "DRT" + (S.drt.paused ? " (paused)" : "") : "ARCHIVE (clock stopped: press DRT ▶)"} · ${new Date(t).toISOString().slice(0, 16).replace("T", " ")}:${String(new Date(t).getUTCSeconds()).padStart(2, "0")}Z · ${lt(t)} · ${ST.wfo || "---"}`;
         el.className = "hs-clock" + (S.mode !== "live" && !S.drt ? " stopped" : "");
     }
-    function menu(e, h) {
+    function menu(e, h, p) {
         const s = statusOf(h, now()), m = $("hsMenu"), items = [];
+        if (p && editable(h) && h.poly && C.inRing(h.poly, p.lat, p.lon)) {
+            const c = countyAt(h, p);
+            if (c) { const has = (h.counties || []).some(x => x.fips === c.fips); items.push([`${has ? "Remove" : "Add"} ${c.name} Co. ${c.st} ${has ? "from" : "to"} hazard area`, () => toggleCounty(h, c), true]); }
+        }
         const multi = ST.sel.length > 1 && ST.sel.includes(h.id);
         if (s === "PENDING" || s === "PROPOSED") { items.push(["Preview", () => preview(multi ? ST.sel : [h.id])]); if (s === "PENDING") items.push(["Propose", () => { (multi ? ST.sel : [h.id]).forEach(i => { const x = byId(i); if (x && x.status === "PENDING") x.status = "PROPOSED"; }); renderConsole(); renderHID(); }]); items.push([multi ? `Issue ${ST.sel.length} Selected` : "Issue", () => preview(multi ? ST.sel : [h.id])]); items.push([multi ? `Delete ${ST.sel.length} Selected` : "Delete This", () => del(multi ? ST.sel : [h.id])]); }
         if (s === "ISSUED" && !isSPS(h)) { items.push([isHydro(h) && h.extEnd && h.extEnd !== h.end ? "Preview Extension (EXT)" : "Preview Update (CON)", () => preview([h.id])]); items.push(["End This", () => { h.userEnding = true; h.ending = h.ending || (isHx(h) ? { option: "rainEnded", remarks: [] } : { option: C.endingOptions(h)[1].id, remarks: [] }); select([h.id]); }]); }
@@ -11595,7 +11699,7 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         if (ST.sel.includes(h.id)) items.push(["Deselect This Hazard", () => { ST.sel = ST.sel.filter(i => i !== h.id); if (ST.hid === h.id) ST.hid = ST.sel[0] || null; renderHID(); }]);
         if (ST.sel.length) items.push(["Deselect All Hazards", () => { ST.sel = []; ST.hid = null; renderHID(); }]);
         if (s === "ENDED") items.push(["Remove From Console", () => { ST.hz = ST.hz.filter(x => x !== h); ST.sel = ST.sel.filter(i => i !== h.id); renderConsole(); renderHID(); A().requestDraw(); }]);
-        m.innerHTML = items.map((it, i) => `<div data-i="${i}">${esc(it[0])}</div>`).join("");
+        m.innerHTML = items.map((it, i) => `<div data-i="${i}"${it[2] ? ' class="hs-menu-top"' : ""}>${esc(it[0])}</div>`).join("");
         const rc = $("radarView").getBoundingClientRect();
         m.style.left = Math.min(e.clientX - rc.left, rc.width - 240) + "px"; m.style.top = Math.min(e.clientY - rc.top, rc.height - 30 * items.length - 10) + "px"; m.style.display = "";
         m.onclick = (ev) => { const d = ev.target.closest("div[data-i]"); m.style.display = "none"; if (d) { items[+d.dataset.i][1](); renderConsole(); A().requestDraw(); } };
@@ -11631,7 +11735,8 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         // Geometry
         if (isHydro(h)) html += `<div class="hs-sec">Geometry</div>
             <div class="hs-row"><button class="hs-btn" data-a="redraw" ${pend ? "" : "disabled"} title="Draw this polygon again by clicking vertices on the map">Redraw Polygon</button>
-              <label class="hs-chk"><input type="checkbox" data-f="updateHatch" ${h.updateHatch ? "checked" : ""}> Update hazard hatched area</label></div>
+              <label class="hs-chk"><input type="checkbox" data-f="updateHatch" ${h.updateHatch ? "checked" : ""}> Update hazard hatched area</label>
+              <button class="hs-btn" data-a="updArea" ${ed ? "" : "disabled"} title="Move the polygon's vertices to the hatched area (after adding or removing counties with a right-click)">Update Hazard Area</button></div>
             <div class="hs-note">Drag vertices to reshape; middle-click an edge to add a vertex or a vertex to delete it; Shift-drag moves the polygon.${h.cutFrac > 0.02 ? ` Hatched area: ${Math.round((1 - h.cutFrac) * 100)}% of the polygon.` : ""}</div>`;
         else html += `<div class="hs-sec">Geometry</div>
             <div class="hs-row"><button class="hs-btn" data-a="track" ${ed ? "" : "disabled"} title="Re-centre the storm dot on the map (Drag Me To Storm)">Track</button>
@@ -11639,7 +11744,8 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
             <div class="hs-row">Bearing ${Math.round(h.motion.dir)}°&nbsp;&nbsp;&nbsp; Speed ${Math.round(h.motion.spd)} kts</div>
             <div class="hs-row"><button class="hs-btn" data-a="srm" title="Use this storm motion for the radar's storm-relative velocity">Update SRM</button>
               <label class="hs-chk"><input type="checkbox" data-f="motionless" ${h.motionless ? "checked" : ""} ${ed ? "" : "disabled"}> Motionless</label>
-              <label class="hs-chk"><input type="checkbox" data-f="updateHatch" ${h.updateHatch ? "checked" : ""}> Update hazard hatched area</label></div>
+              <label class="hs-chk"><input type="checkbox" data-f="updateHatch" ${h.updateHatch ? "checked" : ""}> Update hazard hatched area</label>
+              <button class="hs-btn" data-a="updArea" ${ed ? "" : "disabled"} title="Move the polygon's vertices to the hatched area (after adding or removing counties with a right-click)">Update Hazard Area</button></div>
             ${ed && h.edited ? `<div class="hs-row"><button class="hs-btn" data-a="reset">Reset Shape</button></div>` : ""}
             <div class="hs-note">${h.picks.length ? `Motion from ${esc(h.motionSrc)}.` : "Drag the dot onto the storm on the newest frame, then step back a few frames (←) and drag it onto the storm there."}${h.cutFrac > 0.02 ? ` Hatched area: ${Math.round((1 - h.cutFrac) * 100)}% of the polygon (the rest is outside ${h.issued ? "the original warning" : ST.wfo + "'s area"}).` : ""}</div>`;
         // Details
@@ -11759,6 +11865,7 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         const tb = e.target.closest("button[data-h]"); if (tb) { ST.hid = +tb.dataset.h; renderHID(); A().requestDraw(); return; }
         const b = e.target.closest("button[data-a]"); if (!b) return; const h = byId(ST.hid); if (!h) return;
         const a = b.dataset.a;
+        if (a === "updArea") { const hh = byId(ST.hid); if (hh) updateArea(hh); return; }
         if (a === "preview" || a === "issue") preview(ST.sel.length > 1 && (h.status === "PENDING" || h.status === "PROPOSED") && a === "issue" ? ST.sel.filter(i => { const x = byId(i); return x && (x.status === "PENDING" || x.status === "PROPOSED"); }) : [h.id]);
         else if (a === "propose") { h.status = "PROPOSED"; }
         else if (a === "end") { h.userEnding = true; h.ending = h.ending || (isHx(h) ? { option: "rainEnded", remarks: [] } : { option: C.endingOptions(h)[1].id, remarks: [] }); }
@@ -11972,8 +12079,8 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         }
         if (type === "move" && ST.drag) {
             const D = ST.drag, h = D.h; D.px = p.px; D.py = p.py; D.moved = true;
-            if (D.kind === "vertex") { h.poly[D.i] = [p.lat, p.lon]; h.edited = true; liveHatch(h); }
-            else if (D.kind === "move") { const dla = p.lat - D.lat0, dlo = p.lon - D.lon0; h.poly = D.poly0.map(q => [q[0] + dla, q[1] + dlo]); h.edited = true; liveHatch(h); }
+            if (D.kind === "vertex") { h.poly[D.i] = keepInside(h, [p.lat, p.lon]); h.edited = true; liveHatch(h); }
+            else if (D.kind === "move") { const dla = p.lat - D.lat0, dlo = p.lon - D.lon0; h.poly = D.poly0.map(q => keepInside(h, [q[0] + dla, q[1] + dlo])); h.edited = true; liveHatch(h); }
             else {
                 let pts = D.base.map(q => q.slice());
                 if (D.kind === "dot") pts = [[p.lat, p.lon]];
@@ -12014,7 +12121,7 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         if (type === "context") {
             const hit = hitTest(p);
             if (hit && hit.kind === "vertex") return delVertex(hit.h, hit.i);
-            const h = polyHit(p); if (h) { if (!ST.sel.includes(h.id)) select([h.id]); menu(p.e, h); return true; }
+            const h = polyHit(p); if (h) { if (!ST.sel.includes(h.id)) select([h.id]); menu(p.e, h, p); return true; }
             return false;
         }
         if (type === "hover") { const hit = hitTest(p), h = byId(ST.hid); $("rdOv").style.cursor = hit ? (hit.kind === "vertex" ? "move" : "grab") : h && h.poly && ST.sel.includes(h.id) && editable(h) && edgeAt(h, p, 10) ? "copy" : ""; return false; }
@@ -12156,6 +12263,7 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
     }
 
     // ------------------------------------------------------------------ practice scorecard
+    const COL = { TO: "#ff2a2a", SV: "#ffd400" };
     function lsrKind(p) {
         const tt = String(p.typetext || p.type_text || "").toUpperCase(), ty = String(p.type || "").toUpperCase(), mag = parseFloat(p.magnitude);
         if (/TORNADO/.test(tt) || ty === "T") return { k: "tor", sev: true };
@@ -12204,9 +12312,34 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         const sm = stats(mine); lsrs.forEach(r => { r.mine = r.warned; r.warned = 0; }); const sr = stats(real); lsrs.forEach(r => { r.nws = r.warned; });
         ST.score = { lsrs, real, t0, t1 }; $("hsScoreShow").checked = ST.showScore = true; A().requestDraw();
         const pct = (x) => x == null ? "—" : Math.round(x * 100) + "%", num = (x, d) => x == null ? "—" : x.toFixed(d || 0);
+        // one overall score out of 100: detection, tornado detection, false alarms, lead time and warning size, weighted and
+        // rescaled over the parts that apply (no tornado reports -> no tornado part; no real warnings -> no size part)
+        const grade = (st, otherArea, isMine) => {
+            const P = [];
+            if (lsrs.length) P.push({ k: "Reports warned (POD)", w: 35, v: st.pod || 0, how: `${pct(st.pod)} of ${lsrs.length} reports` });
+            if (lsrs.some(r => r.k === "tor")) P.push({ k: "Tornado reports inside a TOR", w: 15, v: st.torPod || 0, how: pct(st.torPod) });
+            if (st.n) P.push({ k: "Warnings that verified (1 − FAR)", w: 25, v: 1 - (st.far || 0), how: `${st.ver} of ${st.n}` });
+            else if (lsrs.length) P.push({ k: "Warnings that verified (1 − FAR)", w: 25, v: 0, how: "no warnings issued" });
+            if (st.lead != null) P.push({ k: "Lead time (20 min or more = full)", w: 15, v: Math.min(1, Math.max(0, st.lead) / 20), how: `${num(st.lead)} min average` });
+            else if (lsrs.length) P.push({ k: "Lead time (20 min or more = full)", w: 15, v: 0, how: "no warned reports" });
+            if (isMine && otherArea > 0 && st.n) { const ratio = st.area / otherArea; P.push({ k: "Warning size vs NWS (≤ 1.25× = full, 3× = none)", w: 10, v: st.ver ? (ratio <= 1.25 ? 1 : Math.max(0, 1 - (ratio - 1.25) / 1.75)) : 0, how: `${ratio.toFixed(2)}× the NWS area${st.ver ? "" : " (counts once a warning verifies)"}` }); }
+            const W = P.reduce((a, p) => a + p.w, 0); if (!W) return null;
+            const sc = Math.round(P.reduce((a, p) => a + p.w * p.v, 0) / W * 100);
+            const L = sc >= 90 ? "A" : sc >= 80 ? "B" : sc >= 70 ? "C" : sc >= 60 ? "D" : "F";
+            return { sc, L, parts: P.map(p => ({ ...p, pts: p.w * p.v / W * 100, max: p.w / W * 100 })) };
+        };
+        const gm = grade(sm, sr.area, true), gr = grade(sr, 0, false);
+        const gcol = (g) => !g ? "#888" : g.sc >= 80 ? "#1e8e3e" : g.sc >= 70 ? "#b8860b" : g.sc >= 60 ? "#d2691e" : "#c62828";
+        let ghtml = "";
+        if (gm || gr) {
+            ghtml = `<div class="hs-grade"><div class="hs-grade-big" style="border-color:${gcol(gm)}"><div class="hs-grade-n" style="color:${gcol(gm)}">${gm ? gm.sc : "—"}<span>/100</span></div><div class="hs-grade-l">Your score${gm ? " · " + gm.L : ""}</div></div>
+              <div class="hs-grade-big hs-grade-nws" style="border-color:${gcol(gr)}"><div class="hs-grade-n" style="color:${gcol(gr)}">${gr ? gr.sc : "—"}<span>/100</span></div><div class="hs-grade-l">NWS ${ST.wfo} (same rules, no size part)</div></div></div>`;
+            if (gm) ghtml += `<table class="hs-score hs-grade-t"><thead><tr><th>Part of your score</th><th>Result</th><th>Points</th></tr></thead><tbody>${gm.parts.map(p => `<tr><td>${p.k}</td><td>${p.how}</td><td>${p.pts.toFixed(0)} / ${p.max.toFixed(0)}</td></tr>`).join("")}</tbody></table>`;
+            ghtml += `<div class="hs-note">How it's scored: reports inside a warning while it was in effect (35), tornado reports inside a tornado warning (15), warnings with a report inside them (25), average lead time up to 20 min (15) and total warned area compared with the real warnings (10, only once one of your warnings verifies, so tiny warnings can't win it). Parts that don't apply to the case are left out and the rest scaled to 100.</div>`;
+        } else ghtml = `<div class="hs-note">Nothing to score yet: no severe reports and no warnings in this period.</div>`;
         const row = (lab, a, b) => `<tr><td>${lab}</td><td>${a}</td><td>${b}</td></tr>`;
         let html = `<div class="hs-note">${ST.wfo} area · ${zt(t0)}–${zt(t1)} (${lt(t0)}–${lt(t1)}) · ${lsrs.length} severe reports (tornado, hail ≥ 1", wind ≥ 58 mph or damage). Reports are often logged late or with rough times, and live-mode scores fill in over the next hours.${errs.length ? `<br><b>Couldn't load:</b> ${errs.map(esc).join("; ")}` : ""}</div>
-          <table class="hs-score"><thead><tr><th></th><th>Your practice warnings</th><th>NWS ${ST.wfo} (real)</th></tr></thead><tbody>
+          ${ghtml}<h4>Details</h4><table class="hs-score"><thead><tr><th></th><th>Your practice warnings</th><th>NWS ${ST.wfo} (real)</th></tr></thead><tbody>
           ${row("Warnings issued (TOR / SVR)", `${sm.n} (${mine.filter(w => w.phen === "TO").length} / ${mine.filter(w => w.phen === "SV").length})`, `${sr.n} (${real.filter(w => w.phen === "TO").length} / ${real.filter(w => w.phen === "SV").length})`)}
           ${row("Verified warnings", sm.ver, sr.ver)}
           ${row("Probability of detection (reports warned)", pct(sm.pod), pct(sr.pod))}
@@ -12233,10 +12366,16 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
     function polyOverlap(a, b) { if (!a || !b) return false; return a.some(p => C.inRing(b, p[0], p[1])) || b.some(p => C.inRing(a, p[0], p[1])) || C.inRing(b, ...C.centroid(a)); }
     function drawScore(c) {
         const S = ST.score;
+        const t = now();
         for (const r of S.real) {
-            if (r.issue > now()) continue;
+            if (r.issue > t) continue;
+            const live = r.end > t, col = r.phen === "TO" ? "#ff4fd8" : "#29e6ff";      // magenta / cyan: unlike the practice red / yellow
             c.beginPath(); r.poly.forEach((p, i) => { const [x, y] = ll2s(p); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath();
-            c.setLineDash([2, 3]); c.strokeStyle = r.phen === "TO" ? "#ff8080" : "#fff08a"; c.lineWidth = 1.5; c.stroke(); c.setLineDash([]);
+            c.fillStyle = r.phen === "TO" ? "rgba(255,79,216,.10)" : "rgba(41,230,255,.08)"; if (live) c.fill();
+            c.setLineDash([]); c.lineJoin = "round"; c.strokeStyle = "rgba(0,0,0,.85)"; c.lineWidth = 5; c.stroke();
+            c.setLineDash([9, 5]); c.strokeStyle = col; c.lineWidth = 2.6; c.globalAlpha = live ? 1 : 0.55; c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+            const cc = C.centroid(r.poly), [lx, ly] = ll2s(cc), lab = `NWS ${r.phen} ${r.etn}${live ? "" : " (ended)"}`;
+            c.font = "bold 11px system-ui, sans-serif"; c.textAlign = "center"; c.lineWidth = 3; c.strokeStyle = "#000"; c.strokeText(lab, lx, ly); c.fillStyle = col; c.fillText(lab, lx, ly); c.textAlign = "start";
         }
         for (const r of S.lsrs) {
             if (r.t > now()) continue;
