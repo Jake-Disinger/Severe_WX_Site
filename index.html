@@ -733,6 +733,8 @@ body.rd-full > *:not(#radarHost) { }
 #rdEvent { max-width: 215px; }
 .rd-top { gap: 6px; }
 #rdFrame { width: 84px; }
+.rd-sim-caserow { display: flex; align-items: flex-start; gap: 6px; } .rd-sim-caserow .rd-sim-case { flex: 1; }
+.rd-sim-reveal { flex: none; background: #3a2a55; color: #e8dcff; border: 1px solid #6a4fa0; border-radius: 4px; padding: 1px 7px; font-size: 11.5px; cursor: pointer; }
 </style>
 </head>
 <body class="severe-mode">
@@ -744,7 +746,7 @@ body.rd-full > *:not(#radarHost) { }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.9 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.9.1 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -1021,7 +1023,7 @@ body.rd-full > *:not(#radarHost) { }
     <div id="rdSim" class="rd-cfg rd-sim" style="display:none" role="dialog" aria-label="Simulation controls">
       <div class="rd-cfg-h" id="rdSimDrag"><span>Simulation controls</span><button id="rdSimX" class="rd-cfg-x" title="Close (Esc)">✕</button></div>
       <div class="rd-cfg-b">
-        <div id="rdSimCase" class="rd-sim-case"></div>
+        <div class="rd-sim-caserow"><div id="rdSimCase" class="rd-sim-case"></div><button id="rdSimReveal" class="rd-sim-reveal" style="display:none" title="Show which event this mystery case is">Reveal case</button></div>
         <div class="rd-sim-clockrow"><span id="rdSimClock" class="rd-sim-clock">--</span><span id="rdSimState" class="rd-sim-state"></span></div>
         <div id="rdSimInfo" class="rd-note"></div>
         <div class="rd-sim-h">Start time</div>
@@ -1444,7 +1446,7 @@ body.rd-full > *:not(#radarHost) { }
 <h2>3B. Radar (NEXRAD Level II)</h2>
 <p>A GR2/AWIPS-style radar workspace that runs entirely in the browser. Clicking <strong>Radar</strong> fills the whole window with the map, with controls around the edges: data source and loop along the top, products and tilts on the left, tabs and panel layouts above the map, and the cursor readout and colour scale along the bottom. Map layers, colour tables, warnings, MRMS options and saved settings are in the <strong>⚙ Display</strong> dialog in the top bar (drag it by its title; Esc closes it); clicking a warning shows its details in a small box over the map. <strong>◀ Dashboard</strong> (or Esc) goes back. It is the first step toward Hazard Services–style warning practice (next).</p>
 <ul>
-<li><strong>Data</strong>: NEXRAD Level II from the NSF Unidata / NOAA archive on AWS: <code>unidata-nexrad-level2</code> for completed volumes (back to the 1990s), <code>unidata-nexrad-level2-chunks</code> for the real-time feed (each volume arrives in chunks while it is scanned; the chunk feed keeps 24 h). <strong>Live</strong> shows the newest archived volumes plus the volume in progress, refreshed every 30 s, with the scan age in the top bar (orange when older than 15 min). <strong>Archive</strong> loads any date/time; <strong>Events</strong> jumps to notable tornado cases; <strong>File</strong> (or drag and drop) opens Level II files from your computer, which also works if the AWS buckets ever refuse requests from the page.</li>
+<li><strong>Data</strong>: NEXRAD Level II from the NSF Unidata / NOAA archive on AWS: <code>unidata-nexrad-level2</code> for completed volumes (back to the 1990s), <code>unidata-nexrad-level2-chunks</code> for the real-time feed (each volume arrives in chunks while it is scanned; the chunk feed keeps 24 h). <strong>Live</strong> shows the newest archived volumes plus the volume in progress, refreshed every 30 s, with the scan age in the top bar (orange when older than 15 min). <strong>Archive</strong> loads any date/time; <strong>Events</strong> jumps to notable cases (some from more than one radar, such as Apr 2 2025 from KPAH, KVWX and KNQA) and to ten <strong>mystery practice cases</strong>, listed only by a letter and radar so the outcome isn't given away (open ⏱ Sim and press <strong>Reveal case</strong> to see which event it is); <strong>File</strong> (or drag and drop) opens Level II files from your computer, which also works if the AWS buckets ever refuse requests from the page.</li>
 <li><strong>Changing radars</strong>: pick a site from the list, or click any radar square on the map. In Live mode the new site loads live; in Archive and Events it loads the same time from the new radar, keeping your map view.</li>
 <li><strong>Decoding</strong>: done in a Web Worker by <code>radar_core.js</code>. It handles bzip2-compressed Archive II records, message 31 (2008 on, dual-pol) and legacy message 1 (the 1990s–2008 format), and was checked gate for gate against MetPy's Level II reader on five sample files (1999, 2013, 2015, 2017 and 2020; mean values agree exactly). Values stay as the radar's 8/16-bit words until shown, so about 8 volumes fit in memory for looping.</li>
 <li><strong>Tilts</strong>: every elevation in the volume, with split cuts (surveillance + Doppler at the same angle) shown as one tilt. Repeated scans are listed as their own entries and labelled: <strong>SAILS n</strong> for the extra low-level (0.5°) scans of SAILS / MESO-SAILS, <strong>MRLE n</strong> for the mid-volume rescans of the next few tilts. With <em>Step through SAILS / MRLE rescans</em> on (Radar tab of ⚙ Display, default), ← → and the loop step through those rescans as their own frames when the active panel shows a tilt that has them, so the low-level loop updates every couple of minutes like in AWIPS. Which rescans exist depends on the VCP the radar ran.</li>
@@ -1994,6 +1996,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 <li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
 <li><strong>Dec 14 2026 (V5.6)</strong>: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.</li>
+<li><strong>Dec 16 2026 (V5.9.1)</strong>: New cases: Jun 21 2026 from KVWX; Apr 2 2025 from KPAH, KVWX and KNQA; Mar 28 2020 from KVWX; and ten mystery practice cases (outcome hidden, Reveal case in ⏱ Sim). The Events list is grouped and newest first.</li>
 <li><strong>Dec 16 2026 (V5.9)</strong>: ⏱ Sim dialog (start a case at any time, speed up to ×16, skip ahead or back, pause at a set time, clear practice hazards on start); 💬 Comments &amp; suggestions box on every tab, emailed through FormSubmit.</li>
 <li><strong>Dec 15 2026 (V5.8.1)</strong>: Hazard Services: county inclusion thresholds (5% / 10 km², settable) and straight polygon edges in the warned area; the line tool has three independent dots and one track from the middle; Confirmed tornado IBW type; 10-minute expiry pop-ups (Continue / Expire / Downstream); ❗❗ Clear All ❗❗; the HID no longer jumps back to the top; hazards from other dates no longer show during a DRT case. Radar: AWIPS-style layer list in each panel (click to hide/show); MRMS RALA; GR-style velocity colours; DRT shows each sweep and rescan only once its time has passed and follows the newest rescan.</li>
 <li><strong>Dec 15 2026 (V5.8)</strong>: Radar: the right pane became the ⚙ Display dialog (Map, Radar, Warnings, MRMS and Saved tabs) with a floating warning-info box; AWIPS-style tabs and 1/2/4/6/9 panel layouts (same radar and time, per-panel product and tilt, synced pan/zoom/loop and cursor); MRMS products (reflectivity, AzShear, rotation tracks, MESH, rain rate, QPE) decoded from GRIB2 in the browser; SAILS and MRLE rescans labelled and stepped through as frames; about 18,000 more towns at close zoom; settings export/import and reset. Hazard Services: Special Weather Statements; a Hydro perspective with its own launcher and console tab for FF.W, FA.Y and FA.W drawn by clicking vertices, with FFW/FFS and FLW/FLS products, CON/EXT/CAN/EXP follow-ups; only the practice office's own real warnings and statements are hidden, neighbouring offices' still show.</li>
@@ -8687,6 +8690,23 @@ const RADARV = (() => {
         { label: "Apr 27 2011 — Tuscaloosa AL EF4 (KBMX)", site: "KBMX", t: "2011-04-27T22:10Z" },
         { label: "Nov 6 2005 — Evansville IN F3 (KVWX)", site: "KVWX", t: "2005-11-06T07:40Z" },
         { label: "May 3 1999 — Bridge Creek–Moore F5 (KTLX)", site: "KTLX", t: "1999-05-03T23:56Z" },
+        // added V5.9.1 (indices above stay put: saved sim start times and tests refer to them)
+        { label: "Jun 21 2026 — Southern IL / SW IN tornadoes (KVWX)", site: "KVWX", t: "2026-06-21T22:30Z" },
+        { label: "Apr 2 2025 — Outbreak: west KY / southern IL (KPAH)", site: "KPAH", t: "2025-04-03T00:30Z" },
+        { label: "Apr 2 2025 — Outbreak: St. Joseph–Evansville IN EF2 (KVWX)", site: "KVWX", t: "2025-04-03T01:50Z" },
+        { label: "Apr 2 2025 — Outbreak: Lake City AR EF3 (KNQA)", site: "KNQA", t: "2025-04-02T23:40Z" },
+        { label: "Mar 28 2020 — Henderson KY / Newburgh IN EF2s (KVWX)", site: "KVWX", t: "2020-03-29T01:20Z" },
+        // mystery practice cases: the list shows only a letter and the radar so the outcome isn't given away; ⏱ Sim can reveal the name
+        { label: "Mystery case A (KDDC)", site: "KDDC", t: "2016-05-24T23:30Z", mystery: "May 24 2016 — Dodge City KS cyclic supercell, multiple tornadoes incl. EF3s" },
+        { label: "Mystery case B (KFWS)", site: "KFWS", t: "2022-03-21T20:55Z", mystery: "Mar 21 2022 — Jacksboro TX EF3" },
+        { label: "Mystery case C (KMVX)", site: "KMVX", t: "2020-07-08T22:15Z", mystery: "Jul 8 2020 — Ashby–Dalton MN EF4" },
+        { label: "Mystery case D (KFTG)", site: "KFTG", t: "2017-05-08T20:25Z", mystery: "May 8 2017 — Denver metro hailstorm (baseball hail, costliest in Colorado history)" },
+        { label: "Mystery case E (KVNX)", site: "KVNX", t: "2012-04-15T05:15Z", mystery: "Apr 14–15 2012 — Woodward OK nighttime EF3" },
+        { label: "Mystery case F (KDGX)", site: "KDGX", t: "2020-04-12T21:15Z", mystery: "Apr 12 2020 — Bassfield–Soso MS EF4 (Easter outbreak)" },
+        { label: "Mystery case G (KUEX)", site: "KUEX", t: "2021-12-15T19:30Z", mystery: "Dec 15 2021 — December derecho, Kansas/Nebraska" },
+        { label: "Mystery case H (KFDR)", site: "KFDR", t: "2017-05-17T00:05Z", mystery: "May 16 2017 — Elk City OK EF2" },
+        { label: "Mystery case I (KEAX)", site: "KEAX", t: "2019-05-28T23:10Z", mystery: "May 28 2019 — Lawrence–Linwood KS EF4" },
+        { label: "Mystery case J (KFWS)", site: "KFWS", t: "2015-12-27T00:45Z", mystery: "Dec 26 2015 — Sunnyvale–Garland–Rowlett TX EF4 (after dark)" },
     ];
 
     const HOOK = { overlay: [], frame: [], pointer: null, click: null, hideWx: null };          // used by the Hazard Services tool
@@ -9745,7 +9765,10 @@ const RADARV = (() => {
     }
     function simRender() {
         const ok = S.mode === "event" || S.mode === "archive", d = S.drt;
-        $("rdSimCase").textContent = S.mode === "event" ? (EVENTS[+$("rdEvent").value || 0] || {}).label || "Event" : S.mode === "archive" ? `Archive · ${S.site} · ${$("rdDate").value || "pick a date"} ${$("rdTime").value || ""}Z` : "Pick a case first";
+        const ev = S.mode === "event" ? EVENTS[+$("rdEvent").value || 0] : null;
+        $("rdSimReveal").style.display = ev && ev.mystery ? "" : "none";
+        if (ev && ev.mystery && !$("rdSimReveal").dataset.shown) $("rdSimReveal").textContent = "Reveal case";
+        $("rdSimCase").textContent = ev ? (ev.mystery && $("rdSimReveal").dataset.shown === $("rdEvent").value ? ev.mystery : ev.label) : S.mode === "archive" ? `Archive · ${S.site} · ${$("rdDate").value || "pick a date"} ${$("rdTime").value || ""}Z` : "Pick a case first";
         $("rdSimInfo").textContent = ok ? "" : "The sim plays a past case. Choose Events (or Archive and a date) in the top bar, then pick a start time here.";
         for (const id of ["rdSimStart", "rdSimDate", "rdSimTime", "rdSimSlider"]) $(id).disabled = !ok;
         document.querySelectorAll("#rdSimQuick button").forEach(b => b.disabled = !ok || !isFinite(simCaseTime()));
@@ -9871,7 +9894,10 @@ const RADARV = (() => {
         $("rdSite").innerHTML = NEX.map(s => `<option value="${s[0]}">${s[0]}</option>`).join("");
         if (!siteInfo(S.site)) S.site = "KJKL";
         $("rdSite").value = S.site;
-        $("rdEvent").innerHTML = EVENTS.map((e, i) => `<option value="${i}">${e.label}</option>`).join("");
+        { const opt = (e, i) => `<option value="${i}">${e.label}</option>`, named = EVENTS.map((e, i) => [e, i]).filter(([e]) => !e.mystery), myst = EVENTS.map((e, i) => [e, i]).filter(([e]) => e.mystery);
+          const by = (a, b) => Date.parse(b[0].t) - Date.parse(a[0].t);              // newest first
+          $("rdEvent").innerHTML = `<optgroup label="Notable cases">${named.sort(by).map(([e, i]) => opt(e, i)).join("")}</optgroup><optgroup label="Mystery practice cases (outcome hidden)">${myst.map(([e, i]) => opt(e, i)).join("")}</optgroup>`;
+          $("rdEvent").value = "0"; }
         const now = new Date(); $("rdDate").value = now.toISOString().slice(0, 10); $("rdTime").value = now.toISOString().slice(11, 16);
         $("rdSite").onchange = () => switchSite($("rdSite").value, false);
         document.querySelectorAll("#rdMode button").forEach(b => b.onclick = () => setMode(b.dataset.m));
@@ -9889,6 +9915,7 @@ const RADARV = (() => {
         $("rdDrtPause").onclick = () => pauseDRT(!(S.drt && S.drt.paused));
         $("rdSimBtn").onclick = () => simShow(!simOpen());
         $("rdSimX").onclick = () => simShow(false);
+        $("rdSimReveal").onclick = () => { const b = $("rdSimReveal"); if (b.dataset.shown === $("rdEvent").value) { delete b.dataset.shown; b.textContent = "Reveal case"; } else { b.dataset.shown = $("rdEvent").value; b.textContent = "Hide name"; } simRender(); };
         $("rdSimDate").onchange = $("rdSimTime").onchange = simRel;
         $("rdSimSlider").oninput = () => { const ct = simCaseTime(); if (isFinite(ct)) simSetStart(ct + +$("rdSimSlider").value * 60e3); };
         $("rdSimQuick").onclick = (e) => { const b = e.target.closest("button[data-m]"), ct = simCaseTime(); if (b && isFinite(ct)) simSetStart(ct + +b.dataset.m * 60e3); };
@@ -9898,7 +9925,7 @@ const RADARV = (() => {
         $("rdSimPause").onclick = () => { pauseDRT(!(S.drt && S.drt.paused)); simRender(); };
         $("rdSimStop").onclick = () => { stopDRT(); simRender(); };
         $("rdSimStopOn").onchange = $("rdSimStopT").onchange = () => { if (S.drt) S.drt.stopAt = simStopAt(); simRender(); };
-        $("rdEvent").addEventListener("change", () => { if (simOpen()) simShow(true); });
+        $("rdEvent").addEventListener("change", () => { delete $("rdSimReveal").dataset.shown; if (simOpen()) simShow(true); });
         $("rdFrame").oninput = () => { stop(); S.fi = +$("rdFrame").value; S.tiltRep = 1; show(); };
         $("rdProd").onclick = (e) => { const b = e.target.closest("button[data-p]"); if (b && !b.disabled) { S.prod = b.dataset.p; show(); } };
         $("rdTilt").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (!b || b.disabled) return; const t = frame().tilts[+b.dataset.t]; S.tiltEl = t.el; S.tiltRep = t.rep; if (noTilt(S.prod)) S.prod = "REF"; show(); };
