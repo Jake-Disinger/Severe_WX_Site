@@ -750,6 +750,8 @@ body.rd-full > *:not(#radarHost) { }
 .rd-sample-btn.on { background: #2f6fb3; border-color: #4d8fd6; color: #fff; }
 #radarView.rd-multi #rdOv { cursor: default; }
 .rd-sim-links .rd-btn { flex: 1; }
+
+.snd-run{display:inline-flex;gap:3px;align-items:center}.snd-run select{min-width:150px}.snd-run button{padding:2px 7px}
 </style>
 </head>
 <body class="severe-mode">
@@ -761,7 +763,7 @@ body.rd-full > *:not(#radarHost) { }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.10 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.10.1 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -909,6 +911,7 @@ body.rd-full > *:not(#radarHost) { }
           <div class="ctitle">Load profiles <label class="cmeta snd-cmp"><input type="checkbox" id="sndCompare"> keep earlier ones (compare)</label></div>
           <div class="snd-src">
             <span class="lab">Model</span><select id="sndModel"></select><button id="sndLoadModel">Load point</button>
+            <span class="lab">Run</span><span class="snd-run"><button id="sndRunOlder" title="Load the previous (older) run">◀</button><select id="sndRun" title="Which model run (cycle) to load. Latest = the newest run available. BUFKIT models only: the any-point models always use the latest run (or a reanalysis for past cases)."></select><button id="sndRunNewer" title="Load the next (newer) run">▶</button></span>
             <span class="lab">RAOB</span><select id="sndRaob"></select><button id="sndLoadRaob">Load</button>
             <span class="lab">VAD</span><select id="sndRadar"></select><button id="sndLoadVad">Load</button>
             <span class="lab">Case time</span><input type="datetime-local" id="sndObsTime" title="UTC. Set a past date/time to look at a past case — applies to RAOB, VAD and model soundings. Blank = live."><button id="sndObsNow" title="Back to live data">Live</button>
@@ -1325,6 +1328,7 @@ body.rd-full > *:not(#radarHost) { }
 <ul>
 <li><strong>Pick a location</strong>: click the map, type <code>lat, lon</code>, a WFO, or a radar ID, or pick a county seat in your CWA.</li>
 <li><strong>Model</strong>: BUFKIT sites (RAP default, HRRR, RRFS, NAM, GFS: the nearest site, on native model levels) or any point (Open-Meteo HRRR, RRFS, GFS on pressure levels).</li>
+<li><strong>Run</strong>: beside the model, pick <strong>Latest run</strong> or any of the last 36 hourly runs (RAP, HRRR, RRFS) or last 16 six-hourly runs (NAM, GFS); for a past case the list counts back from the case time. ◀ / ▶ load the next older or newer run straight away, keeping the same valid time, so with <strong>keep earlier ones (compare)</strong> ticked you can stack several runs on one skew-T. (The any-point models always use the latest run, or a reanalysis for a past case, so the menu is greyed out for them.)</li>
 <li><strong>RAOB / VAD</strong>: the nearest sounding site and radar. VADs come from the Level 3 NVW product; the text rows are parsed into heights and winds.</li>
 <li><strong>Case time</strong>: set a past date and time and every source loads data from then. RAOBs use the exact hour first (for specials), then 00Z/12Z. VADs use the scan at or before that time. BUFKIT uses the run from that hour, and Open-Meteo uses its historical archive. <strong>Live</strong> clears it.</li>
 <li><strong>Compare</strong>: keep earlier profiles to overlay several on one skew-T.</li>
@@ -1556,11 +1560,11 @@ body.rd-full > *:not(#radarHost) { }
    - <strong>End This</strong> opens HS's Ending Options and Ending Remarks:
      - Options: weakened; moved out; weakened and moved out; tornado ended with severe still in effect; reissued; SVR upgraded to TOR; or custom framed text.
      - Remarks: small hail, gusty winds or heavy rain still possible; report to law enforcement; another warning still in effect.
-   - <strong>EXP</strong> is the default within 5 minutes of the end time and up to 10 minutes after it (ENDING, then ELAPSING).
+   - <strong>Let It Expire (EXP)</strong>: from 10 minutes before the end time the HID (and the right-click menu) offers <strong>Let It Expire</strong>, which works like End This: the hazard goes to ENDING (expire) with the Ending Options, <strong>Preview Expiration (EXP)</strong> writes the statement, and <strong>Revert This</strong> goes back (until the last 5 minutes). EXP is the default anyway within 5 minutes of the end time and up to 10 minutes after it (ENDING, then ELAPSING).
    - <strong>Correct This</strong> re-issues the last product as COR (CCA, ...CORRECTED).
    - Right-click a row or polygon for the Console menu: Preview, Propose, Issue, Delete, End This, Revert This, Correct This, View Products.</p>
 <p><strong>Statuses</strong>: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED. Console columns: Lock Status, Event ID, ETNs, Hazard Type, IBW Type, End Time, Expiration Time, Time to Expiration, VTEC Actions, Status, Site ID, and a timeline (30 min back to 90 min ahead, hour and 10-minute marks, a now line). Colours: TOR red, SVR yellow; thicker for considerable; purple for a tornado emergency and orange for destructive SVR; pending hazards are a white outline with a stippled warned area.</p>
-<p><strong>Expiry reminders</strong>: 10 minutes before an issued product expires a pop-up appears (with a short beep) asking you to <strong>Continue</strong> (CON), <strong>Expire</strong> (EXP, previewed when the HS allows it, otherwise as soon as it does), issue a <strong>Downstream</strong> warning (opens the Storm Track Tool or Draw dialog with the same type) or <strong>Select</strong> it. They can be turned off in <strong>Setup</strong>.</p>
+<p><strong>Expiry reminders</strong>: 10 minutes before an issued product expires a pop-up appears (with a short beep) asking you to <strong>Continue</strong> (CON), <strong>Expire</strong> (opens the EXP preview right away), issue a <strong>Downstream</strong> warning (opens the Storm Track Tool or Draw dialog with the same type) or <strong>Select</strong> it. They can be turned off in <strong>Setup</strong>.</p>
 <p><strong>❗❗ Clear All ❗❗</strong> (Console) wipes every hazard after a suitably alarming confirmation, and can also reset the ETN counters so the next warning is #1 again.</p>
 <p><strong>Product text</strong>, as the HS formatter writes it:
 - <strong>NEW</strong> (TOR/SVR):
@@ -2018,6 +2022,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 <li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
 <li><strong>Dec 14 2026 (V5.6)</strong>: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.</li>
+<li><strong>Dec 22 2026 (V5.10.1)</strong>: the 📈 Mesoanalysis button follows the case now loaded (loading a new case stops the old sim); <strong>Let It Expire (EXP)</strong> from 10 minutes before the end; the scorecard copes with real warnings or reports with missing or zone-less times and with hazards missing times ("Invalid time value"); dashboard maps load a few at a time, retry twice before showing "Image unavailable", try both of SPC's past-hour naming schemes, show "Loading…" first and can be clicked to retry; soundings <strong>Run</strong> menu with ◀ ▶.</li>
 <li><strong>Dec 17 2026 (V5.10)</strong>: MRMS FLASH CREST and hydrophobic CREST unit streamflow; 📈 archived SPC mesoanalysis tab and 📄 NWS event page links for cases; Sample (values at the cursor, Q); normal mouse pointer in the hovered panel with crosshairs in the others; SRM source (custom, Hazard Services storm track, or Bunkers right/left mover or 0–6 km mean wind from the radar's VAD); middle-click a county to add/remove it (no browser menu), one Update Hazard Area button; moving the storm-track dot always rebuilds the polygon; the scorecard no longer hangs on hazards saved by older versions and times out slow downloads.</li>
 <li><strong>Dec 16 2026 (V5.9.3)</strong>: Right-click Add/Remove county and an <strong>Update Hazard Area</strong> button; continuations (CON/SVS, EXT) can shrink a warning but never grow it past the issued polygon (vertices stay on its edge while dragging, and anything outside is trimmed); the scorecard gives an overall score out of 100 with a grade for you and the real office, and real warnings are much easier to see on the map; fixed a scorecard error when real warnings were listed.</li>
 <li><strong>Dec 16 2026 (V5.9.2)</strong>: ⏱ Sim times can be typed in the radar's local time (the default), UTC or your own time; the dialog shows the start in all three and the sim clock in local time. Previously the time box was read as UTC even though it showed AM/PM.</li>
@@ -2336,21 +2341,37 @@ function logoFallback(img) {
             if (hit) return [hit];
             const dated = `${dir}/${code}_${yymmddhh(frameTime(h))}.gif`;
             const suffix = `${dir}/${code}_${h}.gif?v=${yymmddhh(frameTime(0))}`;   // rolls hourly, so bust per hour
-            if (hist.pattern === "dated") return [dated];
-            if (hist.pattern === "suffix") return [suffix];
-            return [dated, suffix];
+            if (hist.pattern === "suffix") return [suffix, dated];
+            return [dated, suffix];                                       // the other naming scheme is a fallback
         }
 
         // Try URLs in order; remember the one that works for past frames
-        function tryUrls(urls, key, onOk, onFail) {
-            let i = 0;
-            const next = () => {
-                if (i >= urls.length) { onFail && onFail(); return; }
-                const u = urls[i++];
-                const probe = new Image();
-                probe.onload = () => { if (key) resolvedFrames.set(key, u); onOk && onOk(u); };
-                probe.onerror = next;
+        // SPC drops some requests when a whole dashboard asks at once, so loads are queued (a few at a time)
+        // and a map that fails is tried again twice (after 2 s and 6 s, cache-busted) before it shows "unavailable"
+        const IMG_MAX = 6; let imgActive = 0; const imgQueue = [];
+        function queuedLoad(u, ok, bad, alive) {
+            const run = () => {
+                if (alive && !alive()) { if (imgQueue.length) imgQueue.shift()(); return; }   // superseded while waiting
+                imgActive++;
+                const probe = new Image(); let done = false;
+                const fin = (good) => { if (done) return; done = true; clearTimeout(tm); imgActive--; (good ? ok : bad)(); if (imgQueue.length) imgQueue.shift()(); };
+                const tm = setTimeout(() => fin(false), 20000);
+                probe.onload = () => fin(probe.naturalWidth > 0); probe.onerror = () => fin(false);
                 probe.src = u;
+            };
+            if (imgActive < IMG_MAX) run(); else imgQueue.push(run);
+        }
+        const bust = (u, n) => n ? u + (u.includes("?") ? "&" : "?") + "r=" + n + Date.now() % 100000 : u;
+        function tryUrls(urls, key, onOk, onFail, tries = 3, alive) {
+            let i = 0, round = 0;
+            const next = () => {
+                if (i >= urls.length) {
+                    if (++round >= tries) { onFail && onFail(); return; }
+                    i = 0; setTimeout(next, round * 2000 + (round > 1 ? 2000 : 0)); return;
+                }
+                if (alive && !alive()) return;
+                const u0 = urls[i++], u = bust(u0, round);
+                queuedLoad(u, () => { if (key) resolvedFrames.set(key, u0); onOk && onOk(u); }, next, alive);
             };
             next();
         }
@@ -2393,7 +2414,7 @@ function logoFallback(img) {
                     modalImg.src = PLACEHOLDER_SVG;
                     const tick = $("m-ticks").querySelector(`span[data-h="${h}"]`);
                     if (tick) tick.classList.add("missing");
-                });
+                }, 3, () => modalImg.dataset.token === token);
         }
 
         function renderModalTimebar() {
@@ -3937,7 +3958,7 @@ function logoFallback(img) {
                     const code = codes[idx++];
                     active++;
                     const urls = [`${SPC_MESO_BASE}/s19/${code}/${code}.gif`, `${SPC_MESO_BASE}/${state.sector}/${code}/${code}.gif`];
-                    tryUrls(urls, null, () => fin(code, true), () => fin(code, false));
+                    tryUrls(urls, null, () => fin(code, true), () => fin(code, false), 1);
                 }
             };
             const fin = (code, ok) => {
@@ -4175,8 +4196,12 @@ function logoFallback(img) {
 
         const PLACEHOLDER_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
             '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#f3f5f8"/>' +
-            '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#8a96a3">Image unavailable</text></svg>');
+            '<text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#8a96a3">Image unavailable</text>' +
+            '<text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#8a96a3">click to try again</text></svg>');
 
+        const LOADING_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#f3f5f8"/>' +
+            '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#a3adb8">Loading…</text></svg>');
         // Load an image off-screen first; only swap it in once it succeeds.
         // keepOnFail=true (routine refresh): keep the last good image and flag it STALE
         // instead of replacing a valid map with an error placeholder.
@@ -4199,7 +4224,7 @@ function logoFallback(img) {
                     img.dataset.loaded = "";
                     panel && panel.classList.remove("stale");
                 }
-            });
+            }, 3, () => img.dataset.token === token);
         }
 
         function renderDashboard() {
@@ -4234,8 +4259,13 @@ function logoFallback(img) {
                 const img = document.createElement("img");
                 img.alt = `${param.title} Map`;
                 img.dataset.paramIndex = index;
-                img.src = PLACEHOLDER_SVG;
-                img.onclick = () => openParamModal(index);
+                img.src = LOADING_SVG;
+                img.onclick = () => {
+                    if (img.dataset.loaded) return openParamModal(index);
+                    const h = currentOffset(); img.src = LOADING_SVG;          // "unavailable": try again now
+                    resolvedFrames.delete(frameKey(param, h));
+                    loadPanelImage(img, paramUrls(param, h), false, h > 0 ? frameKey(param, h) : null);
+                };
 
                 panel.appendChild(bar);
                 panel.appendChild(img);
@@ -7316,12 +7346,14 @@ const SNDV = (() => {
         throw lastErr;
     }
     const bkCache = new Map();
-    async function fetchBufkit(model, lat, lon, caseT) {
-        const ck = `${model}|${lat.toFixed(2)}|${lon.toFixed(2)}|${caseT ? caseT.getTime() : Math.floor(nowMs() / 900000)}`;
+    const runStep = (model) => /^(NAM|GFS)$/.test(model) ? 6 : 1;    // cycle spacing in hours
+    async function fetchBufkit(model, lat, lon, caseT, runT) {
+        const ck = `${model}|${lat.toFixed(2)}|${lon.toFixed(2)}|${runT ? "run" + runT.getTime() : caseT ? caseT.getTime() : Math.floor(nowMs() / 900000)}`;
         if (bkCache.has(ck)) return bkCache.get(ck);
-        const step = /^(NAM|GFS)$/.test(model) ? 6 : 1;                 // cycle spacing in the archive
+        const step = runStep(model);                                     // cycle spacing in the archive
         const runs = [null];
-        if (caseT) { runs.length = 0; const t0 = Math.floor(caseT.getTime() / (step * 3600e3)) * step * 3600e3; for (let k = 0; k < 3; k++) runs.push(new Date(t0 - k * step * 3600e3)); }
+        if (runT) runs[0] = runT;                                        // a run picked in the Run menu: only that one
+        else if (caseT) { runs.length = 0; const t0 = Math.floor(caseT.getTime() / (step * 3600e3)) * step * 3600e3; for (let k = 0; k < 3; k++) runs.push(new Date(t0 - k * step * 3600e3)); }
         let lastErr;
         for (const rt of runs) {
             const q = new URLSearchParams({ model, lat: lat.toFixed(3), lon: lon.toFixed(3) });
@@ -7352,6 +7384,29 @@ const SNDV = (() => {
         });
         return SND.makeProfile(lv, { source: "model" });
     }
+    // ---- Run menu: Latest, or one of the recent cycles (before the case time for a past case)
+    function pickedRun() { const v = $("sndRun").value; return v && v !== "latest" ? new Date(+v) : null; }
+    function fillRuns(keep) {
+        const sel = $("sndRun"); if (!sel) return;
+        const [src, mk] = ($("sndModel").value || "").split(":"), prev = keep ? sel.value : "latest";
+        sel.innerHTML = "";
+        if (src !== "bk") {
+            sel.appendChild(el("option", { value: "latest" }, obsTime() ? "Reanalysis at the case time" : "Latest run"));
+            sel.disabled = true; $("sndRunOlder").disabled = $("sndRunNewer").disabled = true; return;
+        }
+        sel.disabled = false; $("sndRunOlder").disabled = $("sndRunNewer").disabled = false;
+        const step = runStep(mk) * 3600e3, caseT = obsTime();
+        // newest run that is probably out: about 2 h after its cycle time (BUFKIT posts after the model finishes)
+        const ref = caseT ? caseT.getTime() : nowMs() - 2 * 3600e3, t0 = Math.floor(ref / step) * step, n = step > 3600e3 ? 16 : 36;
+        sel.appendChild(el("option", { value: "latest" }, caseT ? `Run at the case time (${zLabel(new Date(t0)).slice(0, 5)})` : "Latest run"));
+        for (let k = 0; k < n; k++) { const t = new Date(t0 - k * step); sel.appendChild(el("option", { value: t.getTime() }, `${zLabel(t).replace(/^(\d\d)00Z/, "$1Z")} run`)); }
+        sel.value = [...sel.options].some(o => o.value === prev) ? prev : "latest";
+    }
+    function stepRun(d) {                                       // d = +1 older, -1 newer; then load it
+        const sel = $("sndRun"); if (sel.disabled) return;
+        let i = sel.selectedIndex; if (i === 0 && d > 0) i = 1; else i = Math.max(0, Math.min(sel.options.length - 1, i + d));
+        sel.selectedIndex = i; if (S.point) loadModel();
+    }
     async function loadModel(wantMs) {
         if (typeof wantMs !== "number") wantMs = null;
         if (!S.point) { status("Click the map to pick a point first.", true); return; }
@@ -7359,12 +7414,12 @@ const SNDV = (() => {
         const [src, mk] = key.split(":");
         const { lat, lon } = S.point;
         const name = src === "om" ? OM_MODELS[mk].label : mk;
-        const caseT = obsTime();
-        status(`Loading ${name} ${src === "bk" ? "BUFKIT sounding nearest" : "point sounding at"} ${lat.toFixed(2)}, ${lon.toFixed(2)}…`);
+        const caseT = obsTime(), runT = src === "bk" ? pickedRun() : null;
+        status(`Loading ${name}${runT ? " " + zLabel(runT) + " run" : ""} ${src === "bk" ? "BUFKIT sounding nearest" : "point sounding at"} ${lat.toFixed(2)}, ${lon.toFixed(2)}…`);
         try {
             let P;
             if (src === "bk") {
-                const bk = await fetchBufkit(mk, lat, lon, caseT);
+                const bk = await fetchBufkit(mk, lat, lon, caseT, runT);
                 const times = bk.hours.map(h => h.time);
                 P = { kind: "model", src, model: mk, name, lat: bk.lat ?? lat, lon: bk.lon ?? lon, station: bk.station, raw: bk, times,
                       validIdx: times.map((t, i) => i).filter(i => bk.hours[i].levels.length >= 5) };
@@ -7991,11 +8046,17 @@ const SNDV = (() => {
         $("sndMapCv").addEventListener("click", mapClick);
         $("sndGoBtn").onclick = goBox;
         $("sndGo").addEventListener("keydown", (e) => { if (e.key === "Enter") goBox(); });
-        $("sndLoadModel").onclick = loadModel;
+        $("sndLoadModel").onclick = () => loadModel();
+        fillRuns();
+        $("sndModel").addEventListener("change", () => fillRuns(true));
+        $("sndRun").addEventListener("focus", () => fillRuns(true));   // keep the list current as the hours pass
+        $("sndRun").addEventListener("change", () => { if (S.point) loadModel(); });
+        $("sndRunOlder").onclick = () => stepRun(+1);
+        $("sndRunNewer").onclick = () => stepRun(-1);
         $("sndLoadRaob").onclick = () => loadRaob();
         $("sndLoadVad").onclick = () => loadVad();
-        $("sndObsNow").onclick = () => { $("sndObsTime").value = ""; caseBanner(); };
-        $("sndObsTime").addEventListener("change", caseBanner);
+        $("sndObsNow").onclick = () => { $("sndObsTime").value = ""; caseBanner(); fillRuns(); };
+        $("sndObsTime").addEventListener("change", () => { caseBanner(); fillRuns(); });
         caseBanner();
         $("sndHodo").addEventListener("click", hodoClick);
         $("sndTimeSlider").addEventListener("input", (e) => stepModel(0, +e.target.value));
@@ -8022,7 +8083,7 @@ const SNDV = (() => {
     // used by the Contour model tab: open a sounding + checklist at a point and valid time
     function openAt(lat, lon, validMs, isCase) {
         showView("snd"); window.scrollTo(0, 0); show();
-        if (isCase && validMs) { $("sndObsTime").value = new Date(validMs).toISOString().slice(0, 16); caseBanner(); }
+        if (isCase && validMs) { $("sndObsTime").value = new Date(validMs).toISOString().slice(0, 16); caseBanner(); fillRuns(); }
         setPoint(lat, lon, "from contour model");
         S.panel = "chk"; save();
         loadModel(validMs || null);
@@ -9770,7 +9831,7 @@ const RADARV = (() => {
         if (m === "event") loadEvent();
     }
     function loadEvent() {
-        info(""); WX.sel = null;
+        info(""); WX.sel = null; stopDRT();                       // a sim from the previous case must not keep running (or feed the 📈 button)
         const e = EVENTS[+$("rdEvent").value || 0]; if (!e) return;
         S.site = e.site; $("rdSite").value = e.site; S.centered = null;
         loadArchive(e.site, Date.parse(e.t));
@@ -10073,10 +10134,10 @@ const RADARV = (() => {
         const now = new Date(); $("rdDate").value = now.toISOString().slice(0, 10); $("rdTime").value = now.toISOString().slice(11, 16);
         $("rdSite").onchange = () => switchSite($("rdSite").value, false);
         document.querySelectorAll("#rdMode button").forEach(b => b.onclick = () => setMode(b.dataset.m));
-        $("rdGo").onclick = () => { S.centered = null; loadArchive(S.site, archTime()); };
+        $("rdGo").onclick = () => { S.centered = null; stopDRT(); loadArchive(S.site, archTime()); };
         $("rdEvent").onchange = loadEvent;
         $("rdFiles").onchange = (e) => openFiles([...e.target.files]);
-        $("rdFrames").onchange = () => { savePrefs(); S.nframes = +$("rdFrames").value; if (S.mode === "live") loadLive(); else if (S.mode === "archive") loadArchive(S.site, archTime()); else if (S.mode === "event") loadEvent(); };
+        $("rdFrames").onchange = () => { savePrefs(); S.nframes = +$("rdFrames").value; if (S.mode === "live") loadLive(); else if (S.drt) return; else if (S.mode === "archive") loadArchive(S.site, archTime()); else if (S.mode === "event") loadEvent(); };
         $("rdPlay").onclick = play;
         $("rdDrt").onclick = () => {
             if (S.drt) return stopDRT();
@@ -11351,17 +11412,19 @@ const HSUI = (() => {
         drag: null, score: null, showScore: true, msg: "" };
     const now = () => A().clockNow();
     const minute = (t) => Math.floor(t / 60e3) * 60e3;
-    const zt = (t) => new Date(t).toISOString().slice(11, 16) + "Z";
+    const zt = (t) => isFinite(t) ? new Date(t).toISOString().slice(11, 16) + "Z" : "—";
     const lt = (t) => { try { return C.tClock(t, ST.tz); } catch (e) { return zt(t); } };
     const ctx = () => ({ zones: ST.zones, wfo: ST.wfo || "XXX", office: ST.office || (ST.wfo || "XXX"), city: ST.city || ST.office || (ST.wfo || "XXX"), tz: ST.tz, wmoDigit: ST.wmoDigit, forecaster: (ST.opts.user || "Practice").toUpperCase(), places: ST.places });
 
     // ------------------------------------------------------------------ status logic (HS statuses)
+    const EXP_WIN = 10 * 60e3;                                   // an EXP may be issued from 10 minutes before the end
+    const expOK = (h, t) => !isSPS(h) && h.issued && !h.ended && t >= h.end - EXP_WIN && t < h.end;
     function statusOf(h, t) {
         if (h.status === "PENDING" || h.status === "PROPOSED") return h.status;
         if (h.ended) return "ENDED";
         if (t >= h.end + 10 * 60e3) return "ENDED";
         if (t >= h.end) return "ELAPSING";
-        if (h.userEnding || t >= h.end - 5 * 60e3) return "ENDING";
+        if (h.userEnding || h.userExpiring && t >= h.end - EXP_WIN || t >= h.end - 5 * 60e3) return "ENDING";
         return "ISSUED";
     }
     const editable = (h) => { const s = statusOf(h, now()); return s === "PENDING" || s === "PROPOSED" || s === "ISSUED"; };
@@ -11811,7 +11874,7 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
               <td>${h.details.ibw || (h.phen === "SV" ? (C.svrIbw ? C.svrIbw(h.details) : "svrBase") : "")}</td>
               <td>${zd(en)}</td><td>${sn ? "" : zd(h.end)}</td>
               <td>${sn || s === "ENDED" ? "" : fmtLeft(h.end - t)}</td><td>${acts}</td>
-              <td class="hs-st">${s}${h.userEnding && s === "ENDING" ? " (cancel)" : ""}${h._corr ? " · CORRECTING" : ""}</td><td>${ST.wfo || ""}</td>
+              <td class="hs-st">${s}${h.userEnding && s === "ENDING" ? " (cancel)" : h.userExpiring && s === "ENDING" ? " (expire)" : ""}${h._corr ? " · CORRECTING" : ""}</td><td>${ST.wfo || ""}</td>
               <td class="hs-tl"><div class="hs-tlbar" style="left:${X(st)}%;width:${Math.max(0.6, X(en) - X(st))}%"></div><div class="hs-tlnow" style="left:${X(t)}%"></div></td></tr>`;
         }).join("") : `<tr><td colspan="12" class="hs-empty">${ST.persp === "hydro" ? "No hydro hazards. Press <b>✏ Draw Polygon</b>, pick FF.W, FA.Y or FA.W, then click the vertices on the map (double-click to finish)." : "No hazards. Press <b>🌪 Storm Track</b> to start a warning or SPS."}</td></tr>`;
         clockText();
@@ -11826,9 +11889,9 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
 
         const multi = ST.sel.length > 1 && ST.sel.includes(h.id);
         if (s === "PENDING" || s === "PROPOSED") { items.push(["Preview", () => preview(multi ? ST.sel : [h.id])]); if (s === "PENDING") items.push(["Propose", () => { (multi ? ST.sel : [h.id]).forEach(i => { const x = byId(i); if (x && x.status === "PENDING") x.status = "PROPOSED"; }); renderConsole(); renderHID(); }]); items.push([multi ? `Issue ${ST.sel.length} Selected` : "Issue", () => preview(multi ? ST.sel : [h.id])]); items.push([multi ? `Delete ${ST.sel.length} Selected` : "Delete This", () => del(multi ? ST.sel : [h.id])]); }
-        if (s === "ISSUED" && !isSPS(h)) { items.push([isHydro(h) && h.extEnd && h.extEnd !== h.end ? "Preview Extension (EXT)" : "Preview Update (CON)", () => preview([h.id])]); items.push(["End This", () => { h.userEnding = true; h.ending = h.ending || (isHx(h) ? { option: "rainEnded", remarks: [] } : { option: C.endingOptions(h)[1].id, remarks: [] }); select([h.id]); }]); }
+        if (s === "ISSUED" && !isSPS(h)) { items.push([isHydro(h) && h.extEnd && h.extEnd !== h.end ? "Preview Extension (EXT)" : "Preview Update (CON)", () => preview([h.id])]); if (expOK(h, now())) items.push([`Let This Expire (EXP at ${zt(h.end)})`, () => { h.userExpiring = true; h.userEnding = false; select([h.id]); }]); items.push(["End This", () => { h.userEnding = true; h.userExpiring = false; h.ending = h.ending || (isHx(h) ? { option: "rainEnded", remarks: [] } : { option: C.endingOptions(h)[1].id, remarks: [] }); select([h.id]); }]); }
         if (s === "ENDING" && h.userEnding) { items.push(["Preview (CAN)", () => preview([h.id])]); items.push(["Revert This", () => { h.userEnding = false; renderConsole(); renderHID(); }]); }
-        if ((s === "ENDING" && !h.userEnding || s === "ELAPSING") && !isSPS(h)) items.push(["Preview (EXP)", () => preview([h.id])]);
+        if ((s === "ENDING" && !h.userEnding || s === "ELAPSING") && !isSPS(h)) { items.push(["Preview (EXP)", () => preview([h.id])]); if (h.userExpiring && now() < h.end - 5 * 60e3) items.push(["Revert This", () => { h.userExpiring = false; renderConsole(); renderHID(); }]); }
         if (h.products.length) { const age = Math.round((now() - h.products[h.products.length - 1].t) / 60e3); if (s !== "ENDED") items.push([`Correct This Event (issued ${age} min ago)`, () => { h._corr = true; preview([h.id]); }]); items.push(["View Products", () => viewProducts(h)]); }
         if (ST.sel.includes(h.id)) items.push(["Deselect This Hazard", () => { ST.sel = ST.sel.filter(i => i !== h.id); if (ST.hid === h.id) ST.hid = ST.sel[0] || null; renderHID(); }]);
         if (ST.sel.length) items.push(["Deselect All Hazards", () => { ST.sel = []; ST.hid = null; renderHID(); }]);
@@ -11925,9 +11988,9 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         // buttons
         html += `<div class="hs-hid-btns">`;
         if (pend) html += `<button class="hs-btn" data-a="preview">Preview...</button>${s === "PENDING" ? `<button class="hs-btn" data-a="propose">Propose</button>` : ""}`;
-        else if (act === "CON" || act === "EXT") html += `<button class="hs-btn hs-pri" data-a="issue">${act === "EXT" ? "Preview Extension (EXT)" : "Preview Update (CON)"}</button><button class="hs-btn" data-a="end">End This</button>`;
+        else if (act === "CON" || act === "EXT") html += `<button class="hs-btn hs-pri" data-a="issue">${act === "EXT" ? "Preview Extension (EXT)" : "Preview Update (CON)"}</button>${expOK(h, t) ? `<button class="hs-btn" data-a="letexp" title="Expires at ${zt(h.end)}: write the expiration statement now">Let It Expire (EXP)</button>` : ""}<button class="hs-btn" data-a="end">End This</button>`;
         else if (act === "CAN") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Cancel (CAN)</button><button class="hs-btn" data-a="revert">Revert This</button>`;
-        else if (act === "EXP") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Expiration (EXP)</button>`;
+        else if (act === "EXP") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Expiration (EXP)</button>${h.userExpiring && t < h.end - 5 * 60e3 ? `<button class="hs-btn" data-a="revertexp">Revert This</button>` : ""}`;
         else if (act === "COR") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Correction</button><button class="hs-btn" data-a="nocorr">Cancel Correction</button>`;
         if (h.products.length) html += `<button class="hs-btn" data-a="products">View Products (${h.products.length})</button>`;
         html += `</div>`;
@@ -12000,9 +12063,11 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         if (a === "updArea") { const hh = byId(ST.hid); if (hh) updateArea(hh); return; }
         if (a === "preview" || a === "issue") preview(ST.sel.length > 1 && (h.status === "PENDING" || h.status === "PROPOSED") && a === "issue" ? ST.sel.filter(i => { const x = byId(i); return x && (x.status === "PENDING" || x.status === "PROPOSED"); }) : [h.id]);
         else if (a === "propose") { h.status = "PROPOSED"; }
-        else if (a === "end") { h.userEnding = true; h.ending = h.ending || (isHx(h) ? { option: "rainEnded", remarks: [] } : { option: C.endingOptions(h)[1].id, remarks: [] }); }
+        else if (a === "end") { h.userEnding = true; h.userExpiring = false; h.ending = h.ending || (isHx(h) ? { option: "rainEnded", remarks: [] } : { option: C.endingOptions(h)[1].id, remarks: [] }); }
         else if (a === "redraw") { startDraw(kOf(h), h.id); return; }
         else if (a === "revert") h.userEnding = false;
+        else if (a === "letexp") { h.userExpiring = true; h.userEnding = false; }
+        else if (a === "revertexp") h.userExpiring = false;
         else if (a === "nocorr") h._corr = false;
         else if (a === "products") viewProducts(h);
         else if (a === "reset") { regen(h, false); }
@@ -12290,7 +12355,7 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
             const b = e.target.closest("button"); if (!b) return;
             const a = b.dataset.t;
             if (a === "con") { select([h.id]); if (statusOf(h, now()) === "ISSUED") preview([h.id]); else msg(`${k} ${h.etn}: it is inside its last 5 minutes, so only an EXP or CAN can be issued now.`, true); }
-            else if (a === "exp") { select([h.id]); if (actionFor(h) === "EXP") preview([h.id]); else { h.expireWhenReady = true; msg(`${k} ${h.etn}: the EXP statement opens automatically 5 minutes before it ends (${zt(h.end - 5 * 60e3)}).`); } }
+            else if (a === "exp") { h.userExpiring = true; h.userEnding = false; select([h.id]); if (actionFor(h) === "EXP") preview([h.id]); else msg(`${k} ${h.etn}: it can't be expired now.`, true); }
             else if (a === "new") { if (isHydro(h)) $("hsDrawDlg").style.display = ""; else { const r = document.querySelector(`input[name=hsSttT][value=${h.phen}]`); if (r) r.checked = true; $("hsSTTDlg").style.display = ""; } }
             else if (a === "sel") select([h.id]);
             el.remove();
@@ -12410,30 +12475,34 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
     async function score() {
         $("hsScoreDlg").style.display = ""; const body = $("hsScoreBody");
         const issued = ST.hz.filter(h => !isHx(h) && h.products.some(p => p.act === "NEW"));
-        const t1 = now(), S = A().S, t0 = issued.length ? Math.min(...issued.map(h => h.start)) - 30 * 60e3 : (S.drt ? S.drt.scen0 : t1 - 2 * 3600e3);
+        const t1 = now(), S = A().S, starts = issued.map(h => h.start).filter(isFinite), t0 = starts.length ? Math.min(...starts) - 30 * 60e3 : (S.drt && isFinite(S.drt.t0) ? S.drt.t0 : t1 - 2 * 3600e3);
         body.innerHTML = `Loading storm reports and real ${ST.wfo} warnings for ${zt(t0)}–${zt(t1)}…`;
         const iso = (t) => new Date(t).toISOString().slice(0, 16) + "Z";
         let bb = [90, 180, -90, -180]; for (const c of ST.counties.length ? ST.counties : []) { bb = [Math.min(bb[0], c.bb[0]), Math.min(bb[1], c.bb[1]), Math.max(bb[2], c.bb[2]), Math.max(bb[3], c.bb[3])]; }
         if (!ST.counties.length) { const r = S.radar; bb = [r.lat - 2.5, r.lon - 3, r.lat + 2.5, r.lon + 3]; }
         const inCwa = (lat, lon) => !ST.counties.length || ST.counties.some(c => lat >= c.bb[0] && lat <= c.bb[2] && lon >= c.bb[1] && lon <= c.bb[3] && c.rings.some(r => C.inRing(r, lat, lon)));
         let lsrs = [], real = [], errs = [];
+        const tp = (...v) => { for (const x of v) { if (x == null || x === "") continue; const t = typeof x === "number" ? x : Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(x) ? x : String(x).replace(" ", "T") + "Z"); if (isFinite(t)) return t; } return NaN; };
         try {
             const j = await (await fetchT(`${IEM}/geojson/lsr.geojson?sts=${iso(t0)}&ets=${iso(t1 + 30 * 60e3)}&west=${bb[1]}&south=${bb[0]}&east=${bb[3]}&north=${bb[2]}`)).json();
-            for (const f of j.features || []) { const p = f.properties || {}, k = lsrKind(p); if (!k || !k.sev) continue; const [lon, lat] = f.geometry.coordinates; const t = Date.parse(p.valid); if (!(t >= t0 && t <= t1) || !inCwa(lat, lon)) continue; lsrs.push({ lat, lon, t, k: k.k, mag: k.mag, city: p.city, remark: p.remark, typetext: p.typetext }); }
+            for (const f of j.features || []) { const p = f.properties || {}, k = lsrKind(p); if (!k || !k.sev) continue; const [lon, lat] = f.geometry.coordinates; const t = tp(p.valid, p.utc_valid); if (!(t >= t0 && t <= t1) || !inCwa(lat, lon)) continue; lsrs.push({ lat, lon, t, k: k.k, mag: k.mag, city: p.city, remark: p.remark, typetext: p.typetext }); }
         } catch (e) { errs.push("storm reports: " + e.message); }
         try {
             const j = await (await fetchT(`${IEM}/api/1/vtec/sbw_interval.geojson?begints=${iso(t0)}&endts=${iso(t1)}&wfo=${ST.wfo}&only_new=true`)).json();
             for (const f of j.features || []) {
                 const p = f.properties || {}; if (!/^(TO|SV)$/.test(p.phenomena) || (p.significance && p.significance !== "W")) continue;
                 const g = f.geometry, ring = g && (g.type === "Polygon" ? g.coordinates[0] : g.type === "MultiPolygon" ? g.coordinates[0][0] : null); if (!ring) continue;
-                const issue = Date.parse(p.issue || p.polygon_begin), exp = Date.parse(p.expire || p.polygon_end);
+                // IEM times may come without a zone (they are UTC) or be missing on some rows: take the first usable one
+                let issue = tp(p.issue, p.utc_issue, p.polygon_begin, p.utc_polygon_begin, p.product_issue), exp = tp(p.expire, p.utc_expire, p.polygon_end, p.utc_polygon_end, p.init_expire);
+                if (!isFinite(issue) && !isFinite(exp)) continue; if (!isFinite(issue)) issue = exp - 45 * 60e3; if (!isFinite(exp)) exp = issue + 45 * 60e3;
                 real.push({ phen: p.phenomena, etn: p.eventid, issue, end: exp, poly: ring.map(([lo, la]) => [la, lo]), pid: p.product_id || p.product_signature || "", p });
             }
         } catch (e) { errs.push("real warnings: " + e.message); }
         // robust to hazards saved by older versions (no history) and history entries without a polygon
         const polyOf = (h) => { const H = (h.history || []).filter(x => x && x.poly && x.poly.length >= 3); return { H, first: H[0] ? H[0].poly : (h.clipPoly && h.clipPoly.length >= 3 ? h.clipPoly : h.poly) }; };
         const mine = issued.map(h => { const { H, first } = polyOf(h); if (!first || first.length < 3) return null;
-            return { phen: h.phen, etn: h.etn, issue: h.start, end: h.ended === "CAN" ? (h.endedAt || h.end) : h.end, polyAt: (t) => { let P = first; for (const x of H) if (x.t <= t) P = x.poly; return P; }, area: C.areaKm2(first) / 2.59, h }; }).filter(Boolean);
+            const st = isFinite(h.start) ? h.start : H[0] && isFinite(H[0].t) ? H[0].t : NaN, en0 = h.ended === "CAN" ? (h.endedAt || h.end) : h.end, en = isFinite(en0) ? en0 : st + 45 * 60e3; if (!isFinite(st)) return null;
+            return { phen: h.phen, etn: h.etn, issue: st, end: en, polyAt: (t) => { let P = first; for (const x of H) if (x.t <= t) P = x.poly; return P; }, area: C.areaKm2(first) / 2.59, h }; }).filter(Boolean);
         try {
         real.forEach(r => { r.polyAt = () => r.poly; r.area = C.areaKm2(r.poly) / 2.59; });
         const stats = (W) => {
