@@ -763,7 +763,7 @@ body.rd-full > *:not(#radarHost) { }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.10.1 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.10.2 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -968,7 +968,7 @@ body.rd-full > *:not(#radarHost) { }
       </div>
       <div id="cmMapWrap">
         <div class="cm-ctl">
-          <span class="lab">Run</span><select id="cmRun" title="Latest RAP, or a saved past case (Actions → Run a past case)"></select>
+          <span class="lab">Run</span><span class="snd-run"><button id="cmRunOlder">◀</button><select id="cmRun" title="The newest run of each model, earlier runs of each model (about the last day; Euro and REFS every 6 h), or a saved past case (Actions → Run a past case)"></select><button id="cmRunNewer">▶</button></span>
           <span class="lab">Product</span><select id="cmProduct"></select>
           <span class="lab">Time</span><button class="time-btn" id="cmPrev" title="Previous hour">◀</button><select id="cmTime"></select><button class="time-btn" id="cmNext" title="Next hour">▶</button>
           <label class="cmeta" style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="cmReports"> storm reports</label>
@@ -1498,7 +1498,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Lightning</strong>: GOES GLM flash extent density tiles from SSEC RealEarth, shown above the radar. The tiles are only kept for a few days, so lightning works in Live mode and recent archive times; for older events the panel says so.</li>
 <li><strong>Colour tables</strong>: reflectivity (also used for composite) has NWS standard, AWIPS classic (stepped), smooth spectrum, storm-structure and grayscale-with-cores tables; velocity (also SRV) has a GR-style table (the default: saturated greens and reds from a few knots out, grey only within ±1 kt, like GRLevel3/GR2Analyst), the older muted table and high-contrast. <strong>Import .pal</strong> loads a GRLevelX-style palette file (<code>Color:</code>, <code>Color4:</code>, <code>SolidColor:</code> lines; <code>Product:</code> and <code>Units:</code> are read, and velocity tables in mph or m/s are converted to knots). Imported tables and your choices are remembered in this browser, as are the map layers and site.</li>
 <li>
-<p><strong>Keys</strong>: ← → frames; ↑ ↓ or Page Up/Page Down tilts; space loop; products by letter as in GR2Analyst: <strong>R</strong> reflectivity, <strong>V</strong> velocity, <strong>S</strong> storm-relative velocity, <strong>W</strong> spectrum width, <strong>Z</strong> ZDR, <strong>C</strong> CC, <strong>K</strong> KDP, <strong>P</strong> PHIDP, plus <strong>T</strong> rotation, <strong>M</strong> composite, <strong>E</strong> echo tops, <strong>L</strong> VIL (each product button shows its letter); 1–9 still work; Esc back to the dashboard. Every tilt in the volume is listed, including the extra SAILS/MESO-SAILS low-level scans. Readout: value, lat/lon, range (nm) and azimuth from the radar, and beam height above radar level.</p>
+<p><strong>Keys</strong>: ← → frames (in a sim they stop at the newest and oldest scans instead of wrapping round); ↑ ↓ or Page Up/Page Down step through the volume's elevations from lowest to highest (each tilt of the same volume; SAILS / MRLE repeat scans are skipped and are reached with their own tilt buttons, listed right after their elevation, or with ← → when <em>Step through SAILS / MRLE rescans</em> is on); space loop; products by letter as in GR2Analyst: <strong>R</strong> reflectivity, <strong>V</strong> velocity, <strong>S</strong> storm-relative velocity, <strong>W</strong> spectrum width, <strong>Z</strong> ZDR, <strong>C</strong> CC, <strong>K</strong> KDP, <strong>P</strong> PHIDP, plus <strong>T</strong> rotation, <strong>M</strong> composite, <strong>E</strong> echo tops, <strong>L</strong> VIL (each product button shows its letter); 1–9 still work; Esc back to the dashboard. Every tilt in the volume is listed, including the extra SAILS/MESO-SAILS low-level scans. Readout: value, lat/lon, range (nm) and azimuth from the radar, and beam height above radar level.</p>
 </li>
 <li>
 <p><strong>DRT (displaced real time)</strong>: in Archive or Events, <strong>DRT ▶</strong> plays the case forward like live data from the newest loaded scan, at ×1, ×2, ×4, ×8 or ×16, with Pause.</p>
@@ -1645,7 +1645,7 @@ body.rd-full > *:not(#radarHost) { }
 </tbody>
 </table>
 <p>The probability model (4.4) was fitted on the RAP and is applied unchanged to every model. Differences between models are real model differences plus their different storm coverage, not separately calibrated.</p>
-<p><strong>Run menu</strong>: <em>Latest runs</em> (one per model), <em>Earlier RAP runs</em> (the last 23 before the newest), then the saved cases.</p>
+<p><strong>Run menu</strong>: <em>Latest runs</em> (one per model), then earlier runs of every model (by default the last 23 RAP, 11 HRRR, 11 RRFS, 4 REFS and 4 Euro runs before the newest; GitHub keeps each run for 2 days), then the saved cases. <strong>◀ / ▶</strong> beside the menu step to the next older or newer run of the same model and keep the same valid time, so you can flip between runs and watch the forecast for one hour trend. To keep the site under GitHub Pages' 1 GB limit, earlier runs are added newest-first across the models until they reach 700 MB (change it with the <code>CONTOUR_BUDGET_MB</code> variable, or with <code>--keep</code> / <code>--keep-other hrrr=12,rrfs=12,refs=5,euro=5</code> in <code>model/assemble_site.sh</code>); the Action log says how many of each fit.</p>
 <p>Live runs cover f00–f18 of the latest RAP. Once a day, the 09Z run (f04–f27, valid 13Z–12Z, the same window as SPC's 1300Z Day 1) is saved for the Scorecard.</p>
 <h3>4.2 Storm coverage</h3>
 <p><code>coverage</code> = fraction of grid points within <strong>100 km</strong> where RAP composite reflectivity is <strong>≥ 35 dBZ</strong> at the hour or the hours either side, divided by 0.20 and capped at 1. (A point is fully "covered" when a fifth of its neighborhood has storms.)</p>
@@ -2022,6 +2022,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 <li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
 <li><strong>Dec 14 2026 (V5.6)</strong>: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.</li>
+<li><strong>Dec 22 2026 (V5.10.2)</strong>: radar: tilt buttons in elevation order (SAILS / MRLE repeats right after their elevation) and ↑ ↓ step through the elevations of the volume instead of the scan order (which jumped back to 0.5° at each SAILS cut); repeat scans are numbered per elevation without duplicates, which could leave → stuck on a frame; in a sim → stops at the newest scan. Contour model: earlier runs of every model (HRRR, RRFS, REFS and Euro too, not just RAP) in the Run menu, with ◀ ▶ to step between runs at the same valid time.</li>
 <li><strong>Dec 22 2026 (V5.10.1)</strong>: the 📈 Mesoanalysis button follows the case now loaded (loading a new case stops the old sim); <strong>Let It Expire (EXP)</strong> from 10 minutes before the end; the scorecard copes with real warnings or reports with missing or zone-less times and with hazards missing times ("Invalid time value"); dashboard maps load a few at a time, retry twice before showing "Image unavailable", try both of SPC's past-hour naming schemes, show "Loading…" first and can be clicked to retry; soundings <strong>Run</strong> menu with ◀ ▶.</li>
 <li><strong>Dec 17 2026 (V5.10)</strong>: MRMS FLASH CREST and hydrophobic CREST unit streamflow; 📈 archived SPC mesoanalysis tab and 📄 NWS event page links for cases; Sample (values at the cursor, Q); normal mouse pointer in the hovered panel with crosshairs in the others; SRM source (custom, Hazard Services storm track, or Bunkers right/left mover or 0–6 km mean wind from the radar's VAD); middle-click a county to add/remove it (no browser menu), one Update Hazard Area button; moving the storm-track dot always rebuilds the polygon; the scorecard no longer hangs on hazards saved by older versions and times out slow downloads.</li>
 <li><strong>Dec 16 2026 (V5.9.3)</strong>: Right-click Add/Remove county and an <strong>Update Hazard Area</strong> button; continuations (CON/SVS, EXT) can shrink a warning but never grow it past the issued polygon (vertices stay on its edge while dragging, and anything outside is trimmed); the scorecard gives an overall score out of 100 with a grade for you and the real office, and real warnings are much easier to see on the map; fixed a scorecard error when real warnings were listed.</li>
@@ -5049,7 +5050,9 @@ const RADAR = (() => {
             T.push({ el: s.el, time: s.time, surv: hasV && !hasP && vol.sweeps[k].moments.REF && !s.moments.SW ? k : (!hasV || hasP ? k : null), dop: hasV ? k : null });
         });
         T.forEach(t => { if (t.surv == null) t.surv = t.dop; if (t.dop == null) t.dop = null; });
-        let n = {}; T.forEach(t => { const key = t.el.toFixed(1); n[key] = (n[key] || 0) + 1; t.rep = n[key]; });
+        // repeat number per elevation (SAILS / MRLE); elevations within 0.15° are the same tilt (0.48° and 0.53° are both
+        // "0.5°"), so the numbers are 1, 2, 3… with no duplicates (rounding to 0.1° split 0.44° and 0.52° into different keys)
+        const base = []; T.forEach(t => { let g = base.find(b => Math.abs(b.el - t.el) < 0.15); if (!g) base.push(g = { el: t.el, n: 0 }); t.rep = ++g.n; });
         return T;
     }
 
@@ -5645,7 +5648,9 @@ const RADAR = (() => {
             T.push({ el: s.el, time: s.time, surv: hasV && !hasP && vol.sweeps[k].moments.REF && !s.moments.SW ? k : (!hasV || hasP ? k : null), dop: hasV ? k : null });
         });
         T.forEach(t => { if (t.surv == null) t.surv = t.dop; if (t.dop == null) t.dop = null; });
-        let n = {}; T.forEach(t => { const key = t.el.toFixed(1); n[key] = (n[key] || 0) + 1; t.rep = n[key]; });
+        // repeat number per elevation (SAILS / MRLE); elevations within 0.15° are the same tilt (0.48° and 0.53° are both
+        // "0.5°"), so the numbers are 1, 2, 3… with no duplicates (rounding to 0.1° split 0.44° and 0.52° into different keys)
+        const base = []; T.forEach(t => { let g = base.find(b => Math.abs(b.el - t.el) < 0.15); if (!g) base.push(g = { el: t.el, n: 0 }); t.rep = ++g.n; });
         return T;
     }
 
@@ -8184,10 +8189,20 @@ const CMV = (() => {
     }
     // Run menu values: "latest" (newest RAP), "live:<model>" (newest HRRR/RRFS/REFS/Euro), "past:<YYYYMMDDHH>" (earlier RAP
     // runs, last 24 kept), or a saved case id. data/contour/runs.json (model/collect_runs.py) lists what is published.
+    // "past:<model>:<cycle>" (any model) or the older "past:<cycle>" (RAP)
+    const pastKey = (run) => { const p = run.split(":"); return p.length > 2 ? [p[1], p[2]] : ["rap", p[1]]; };
+    const pastOf = (m) => { const R = S.runs || {}; return (R.past && R.past[m]) || (m === "rap" ? R.rap_past || [] : []); };
+    const MODEL_ORDER = ["rap", "hrrr", "rrfs", "refs", "euro"];
+    // the runs of one model, newest first, as Run-menu values (for ◀ ▶)
+    function runsOfModel(m) {
+        const live = ((S.runs && S.runs.live) || []).find(x => x.model === m);
+        return [...((live || m === "rap") ? [m === "rap" ? "latest" : "live:" + m] : []), ...pastOf(m).map(x => `past:${m}:${x.id}`)];
+    }
+    function modelOfRun(run) { if (run === "latest") return "rap"; if (run.startsWith("live:")) return run.slice(5); if (run.startsWith("past:")) return pastKey(run)[0]; return null; }
     function runPath(run) {
         if (run === "latest") return "data/contour/latest/";
         if (run.startsWith("live:")) { const e = ((S.runs && S.runs.live) || []).find(x => x.model === run.slice(5)); return e ? e.path : `data/contour/live/${run.slice(5)}/`; }
-        if (run.startsWith("past:")) return `data/contour/runs/rap/${run.slice(5)}/`;
+        if (run.startsWith("past:")) { const [m, id] = pastKey(run); const e = (pastOf(m)).find(x => x.id === id); return e && e.path ? e.path : `data/contour/runs/${m}/${id}/`; }
         return `data/cases/${run}/`;
     }
     const shortZ = (iso) => { const d = new Date(iso); return `${String(d.getUTCHours()).padStart(2, "0")}Z ${d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`; };
@@ -8200,15 +8215,31 @@ const CMV = (() => {
         const sel = $("cmRun");
         const opts = (L) => L.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join("");
         const pre = S.cases.filter(c => c.preset).sort((a, b) => b.cycle.localeCompare(a.cycle)), oth = S.cases.filter(c => !c.preset);
-        const live = (S.runs && S.runs.live) || [], past = (S.runs && S.runs.rap_past) || [];
+        const live = (S.runs && S.runs.live) || [];
+        const nameOf = (m) => ((live.find(x => x.model === m) || {}).label) || m.toUpperCase();
+        const pastGroups = MODEL_ORDER.filter(m => pastOf(m).length).map(m => `<optgroup label="Earlier ${escapeHtml(nameOf(m))} runs">${pastOf(m).map(x => `<option value="past:${m}:${escapeHtml(x.id)}">${escapeHtml(x.label || nameOf(m))} ${shortZ(x.cycle)}</option>`).join("")}</optgroup>`).join("");
         const liveOpts = live.length ? live.map(x => `<option value="${x.model === "rap" ? "latest" : "live:" + escapeHtml(x.model)}">${escapeHtml(x.label)} · ${shortZ(x.cycle)}</option>`).join("")
             : `<option value="latest">Latest RAP run</option>`;
         sel.innerHTML = `<optgroup label="Latest runs">${liveOpts}</optgroup>`
-            + (past.length ? `<optgroup label="Earlier RAP runs">${past.map(x => `<option value="past:${escapeHtml(x.id)}">RAP ${shortZ(x.cycle)}</option>`).join("")}</optgroup>` : "")
+            + pastGroups
             + (pre.length ? `<optgroup label="Notable events">${opts(pre)}</optgroup>` : "") + (oth.length ? `<optgroup label="Other past cases">${opts(oth)}</optgroup>` : "");
+        if (/^past:\d{10}$/.test(S.run)) S.run = "past:rap:" + S.run.slice(5);
         if (![...sel.options].some(o => o.value === S.run)) S.run = "latest";
-        sel.value = S.run;
+        sel.value = S.run; runSteps();
     }
+    function runSteps() {                              // enable ◀ ▶ when the run has older / newer runs of the same model
+        const m = modelOfRun(S.run), L = m ? runsOfModel(m) : [], i = L.indexOf(S.run);
+        $("cmRunOlder").disabled = !(i >= 0 && i < L.length - 1); $("cmRunNewer").disabled = !(i > 0);
+        $("cmRunOlder").title = i >= 0 && i < L.length - 1 ? "Previous (older) run of this model, same valid time" : "No older run of this model on the site";
+        $("cmRunNewer").title = i > 0 ? "Next (newer) run of this model, same valid time" : "This is the newest run of this model";
+    }
+    function setRun(run) {
+        // keep the valid time when moving between runs, so runs can be compared hour for hour
+        const M = S.meta; if (M && /^f\d+$/.test(S.time || "")) { const h = M.hours.find(x => `f${String(x.fh).padStart(2, "0")}` === S.time); if (h) S.wantValid = h.valid; }
+        S.run = run; S.meta = null; $("cmRun").value = run; runSteps();
+        const ce = (S.cases || []).find(c => c.id === S.run); if (ce && ce.product) S.product = ce.product; render();
+    }
+    function stepRun(d) { const m = modelOfRun(S.run); if (!m) return; const L = runsOfModel(m), i = L.indexOf(S.run) + d; if (i >= 0 && i < L.length) setRun(L[i]); }
     function caseBox() {
         const b = $("cmCase");
         if (!S.meta || !S.meta.case) { b.innerHTML = ""; return; }
@@ -8490,6 +8521,11 @@ const CMV = (() => {
         // default: the hour closest to now
         if (M.case && !S.keepTime) S.time = M.periods[M.periods.length - 1].id;
         S.keepTime = false;
+        if (S.wantValid) {                                // same valid time as the run we came from, when this run has it
+            const h = M.hours.find(x => new Date(x.valid).getTime() === new Date(S.wantValid).getTime());
+            if (h) S.time = `f${String(h.fh).padStart(2, "0")}`;
+            S.wantValid = null;
+        }
         if (![...ts.options].some(o => o.value === S.time)) {
             const now = Date.now(); let best = M.hours[0];
             M.hours.forEach(h => { if (Math.abs(new Date(h.valid) - now) < Math.abs(new Date(best.valid) - now)) best = h; });
@@ -8497,7 +8533,7 @@ const CMV = (() => {
         }
         ts.value = S.time;
         caseBox();
-        $("cmInfo").innerHTML = `${M.case ? "<b>Past case</b> · " : ""}${M.noRefc ? "<b>No RAP reflectivity in these archive files — probabilities are conditional.</b> · " : ""}RAP ${fmtCycle(M.cycle)} run · domain: ${escapeHtml(M.domain)} · ${M.grid.nlat}×${M.grid.nlon} points at ${M.grid.res}° · storm coverage: REFC ≥ ${M.config.storm.refc_dbz} dBZ within ${M.config.storm.radius_km} km${M.config.calibration ? ` · calibration: ${escapeHtml(M.config.calibration.fitted || "")}. Hourly maps: chance of a report within 25 mi in that hour; periods: during the period` : ""}`;
+        $("cmInfo").innerHTML = `${M.case ? "<b>Past case</b> · " : ""}${M.noRefc ? "<b>No RAP reflectivity in these archive files — probabilities are conditional.</b> · " : ""}${escapeHtml((M.model || "RAP").split(" ")[0])} ${fmtCycle(M.cycle)} run · domain: ${escapeHtml(M.domain)} · ${M.grid.nlat}×${M.grid.nlon} points at ${M.grid.res}° · storm coverage: REFC ≥ ${M.config.storm.refc_dbz} dBZ within ${M.config.storm.radius_km} km${M.config.calibration ? ` · calibration: ${escapeHtml(M.config.calibration.fitted || "")}. Hourly maps: chance of a report within 25 mi in that hour; periods: during the period` : ""}`;
     }
     function step(d) {
         const o = [...$("cmTime").options].map(x => x.value).filter(v => v.startsWith("f"));
@@ -8639,7 +8675,9 @@ const CMV = (() => {
             $("cmViewSeg").appendChild(b);
         });
         $("cmProduct").onchange = (e) => { S.product = e.target.value; save(); render(); };
-        $("cmRun").onchange = (e) => { S.run = e.target.value; S.meta = null; const ce = (S.cases || []).find(c => c.id === S.run); if (ce && ce.product) S.product = ce.product; render(); };
+        $("cmRun").onchange = (e) => setRun(e.target.value);
+        $("cmRunOlder").onclick = () => stepRun(+1);
+        $("cmRunNewer").onclick = () => stepRun(-1);
         $("cmReports").checked = S.showReports !== false;
         $("cmRadar").checked = !!S.showRadar;
         $("cmRadar").onchange = (e) => { S.showRadar = e.target.checked; save(); setRadar(); };
@@ -9020,6 +9058,22 @@ const RADARV = (() => {
         return pick[1];
     }
     const repsAt = (fr, el) => fr ? fr.tilts.filter(t => Math.abs(t.el - fr.tilts[tiltIndex(fr, el, 1)].el) < 0.15 && tiltAvail(t)).length : 1;
+    // Tilts by elevation (repeats of one elevation together, in scan order), for the tilt buttons
+    const sameEl = (a, b) => Math.abs(a - b) < 0.15;
+    function tiltsByEl(fr) {
+        const I = fr.tilts.map((t, i) => i), T = fr.tilts;
+        return I.sort((a, b) => sameEl(T[a].el, T[b].el) ? T[a].rep - T[b].rep : T[a].el - T[b].el);
+    }
+    // Up / Down: the next higher / lower elevation of the same volume (SAILS / MRLE repeats are skipped; they're the
+    // same elevation later in the volume — reach them with the repeat buttons or ← → "Step through rescans")
+    function tiltStep(fr, dir) {
+        const cur = fr.tilts[tiltIndex(fr)]; if (!cur) return false;
+        const els = []; fr.tilts.forEach(t => { if (tiltAvail(t) && !els.some(e => sameEl(e, t.el))) els.push(t.el); });
+        els.sort((a, b) => a - b);
+        const i = els.findIndex(e => sameEl(e, cur.el)), j = i + dir;
+        if (i < 0 || j < 0 || j >= els.length) return false;
+        S.tiltEl = els[j]; S.tiltRep = 1; return true;
+    }
     // SAILS = extra scans of the lowest tilt; MRLE = mid-volume rescans of the next few tilts
     const rescanName = (fr, t) => !t || t.rep < 2 ? "" : (Math.abs(t.el - Math.min(...fr.tilts.map(x => x.el))) < 0.15 ? "SAILS " : "MRLE ") + t.rep;
     // SRM source: custom, the Hazard Services storm track, or Bunkers / 0-6 km mean wind from the radar's own VAD (Level 3 NVW)
@@ -9787,7 +9841,7 @@ const RADARV = (() => {
     }
     function renderTilts(fr) {
         const cur = tiltIndex(fr);
-        $("rdTilt").innerHTML = fr.tilts.map((t, i) => `<button data-t="${i}" class="${i === cur && !noTilt(S.prod) ? "on" : ""}" ${tiltAvail(t) ? "" : "disabled"} title="${new Date(t.time).toISOString().slice(11, 19)}Z${t.rep > 1 ? " · " + (rescanName(fr, t).startsWith("SAILS") ? "SAILS / MESO-SAILS extra low-level scan" : "MRLE mid-volume rescan") : ""}">${t.el.toFixed(1)}°${t.rep > 1 ? "<small>" + rescanName(fr, t) + "</small>" : ""}</button>`).join("");
+        $("rdTilt").innerHTML = tiltsByEl(fr).map(i => [fr.tilts[i], i]).map(([t, i]) => `<button data-t="${i}" class="${i === cur && !noTilt(S.prod) ? "on" : ""}" ${tiltAvail(t) ? "" : "disabled"} title="${new Date(t.time).toISOString().slice(11, 19)}Z${t.rep > 1 ? " · " + (rescanName(fr, t).startsWith("SAILS") ? "SAILS / MESO-SAILS extra low-level scan" : "MRLE mid-volume rescan") : ""}">${t.el.toFixed(1)}°${t.rep > 1 ? "<small>" + rescanName(fr, t) + "</small>" : ""}</button>`).join("");
     }
     function renderCtabs() {
         const f = fam(S.prod), list = tablesFor(f), cur = LS.get("rdCtab:" + f, list[0].id);
@@ -9803,8 +9857,14 @@ const RADARV = (() => {
         if (!S.frames.length) return;
         const fr = frame(), resc = $("rdRescan") && $("rdRescan").checked && !noTilt(S.prod);
         const n = resc ? repsAt(fr, S.tiltEl) : 1, cur = resc && fr ? fr.tilts[tiltIndex(fr)].rep : 1;
-        if (resc && dir > 0 && cur < n) { S.tiltRep = cur + 1; return; }
-        if (resc && dir < 0 && cur > 1) { S.tiltRep = cur - 1; return; }
+        if (resc && fr) {                                         // next / previous repeat, if it really is a different scan
+            const was = tiltIndex(fr), keep = S.tiltRep;
+            if (dir > 0 && cur < n) { S.tiltRep = cur + 1; if (tiltIndex(fr) !== was) return; }
+            if (dir < 0 && cur > 1) { S.tiltRep = cur - 1; if (tiltIndex(fr) !== was) return; }
+            S.tiltRep = keep;
+        }
+        // in a sim, stop at the newest and oldest scans instead of wrapping round (so → always ends on the latest scan)
+        if (S.drt && (dir > 0 ? S.fi >= S.frames.length - 1 : S.fi <= 0)) { status(dir > 0 ? "This is the newest scan so far" : "This is the oldest scan loaded (⏱ Sim → frames in loop for more)"); return; }
         S.fi = (S.fi + dir + S.frames.length) % S.frames.length;
         const nf = frame(); S.tiltRep = resc && dir < 0 ? repsAt(nf, S.tiltEl) : 1;
     }
@@ -10283,10 +10343,10 @@ const RADARV = (() => {
             if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
             const fr = frame();
             if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); stop(); if (!S.frames.length) return; stepFrame(e.key === "ArrowRight" ? 1 : -1); renderFrameSlider(); show(); }
-            else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && fr) { e.preventDefault(); const i = Math.max(0, Math.min(fr.tilts.length - 1, tiltIndex(fr) + (e.key === "ArrowUp" ? 1 : -1))); S.tiltEl = fr.tilts[i].el; S.tiltRep = fr.tilts[i].rep; show(); }
+            else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && fr) { e.preventDefault(); if (tiltStep(fr, e.key === "ArrowUp" ? 1 : -1)) show(); }
             else if (e.key === " ") { e.preventDefault(); play(); }
             else if ((e.key === "q" || e.key === "Q") && !e.ctrlKey && !e.metaKey && !e.altKey) { $("rdSampleBtn").click(); }
-            else if ((e.key === "PageUp" || e.key === "PageDown") && fr) { e.preventDefault(); const i = Math.max(0, Math.min(fr.tilts.length - 1, tiltIndex(fr) + (e.key === "PageUp" ? 1 : -1))); S.tiltEl = fr.tilts[i].el; S.tiltRep = fr.tilts[i].rep; show(); }
+            else if ((e.key === "PageUp" || e.key === "PageDown") && fr) { e.preventDefault(); if (tiltStep(fr, e.key === "PageUp" ? 1 : -1)) show(); }
             else if (!e.ctrlKey && !e.metaKey && !e.altKey) { const k = e.key.length === 1 ? e.key.toUpperCase() : e.key; const p = ORDER.find(q => P[q].key === k || P[q].gr === k); if (p && !$("rdProd").querySelector(`button[data-p="${p}"]`)?.disabled) { e.preventDefault(); S.prod = p; show(); } }
         });
         const resize = () => { if (currentView === "radar") { S.size = sizeCanvas(); requestDraw(); } };

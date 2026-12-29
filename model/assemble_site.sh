@@ -4,7 +4,7 @@ set -uo pipefail
 mkdir -p _site
 tar --exclude='./.git' --exclude='./.github' --exclude='./work' --exclude='./_site' --exclude='./_case' --exclude='./_cases_wt' --exclude='./model' -cf - . | tar -xf - -C _site
 if [ -d work/site_data ]; then mkdir -p _site/data && cp -r work/site_data/* _site/data/; fi
-# Live runs of every model + the last 24 RAP runs, from the workflow artifacts (contour-<model>-<cycle>)
+# Live runs of every model + earlier runs of every model (within a size budget), from the workflow artifacts (contour-<model>-<cycle>)
 if [ -n "${GITHUB_REPOSITORY:-}" ] && [ -z "${NO_COLLECT:-}" ]; then
   mkdir -p _site/data/contour && python3 model/collect_runs.py --out _site/data/contour || echo "collecting runs failed"
 fi

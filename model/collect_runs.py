@@ -4,12 +4,15 @@
   python model/collect_runs.py --has contour-euro-2026121312       (exit 0 if that artifact exists; for skipping)
 
 Each model run is uploaded as an artifact named contour-<model>-<YYYYMMDDHH> (kept 2 days). This picks the newest run
-of each model, plus the previous 23 RAP runs, downloads and unpacks them:
+of each model, plus earlier runs of every model (by default the previous 23 RAP, 11 HRRR, 11 RRFS, 4 REFS and 4 Euro
+runs, as long as the total stays under --budget-mb so the Pages site stays under GitHub's 1 GB limit), downloads and
+unpacks them:
 
-  data/contour/latest/            newest RAP run (the page's default; same place as before)
-  data/contour/live/<model>/      newest HRRR, RRFS, Euro, REFS runs
-  data/contour/runs/rap/<cycle>/  earlier RAP runs
-  data/contour/runs.json          what is there (read by the page's Run menu)
+  data/contour/latest/              newest RAP run (the page's default; same place as before)
+  data/contour/live/<model>/        newest HRRR, RRFS, Euro, REFS runs
+  data/contour/runs/<model>/<cycle>/ earlier runs of each model
+  data/contour/runs.json            what is there (read by the page's Run menu): "live", "past" {model: [...]},
+                                    and "rap_past" (the same as past.rap, for older pages)
 """
 import argparse, io, json, os, re, shutil, sys, zipfile
 import requests
@@ -49,8 +52,12 @@ def download(s, art, dest):
     zipfile.ZipFile(io.BytesIO(r.content)).extractall(dest)
 
 
-def pick(arts, keep_rap=24):
-    """Newest artifact per (model, cycle), then newest cycle per model and the latest keep_rap RAP cycles."""
+KEEP = {"rap": 24, "hrrr": 12, "rrfs": 12, "refs": 5, "euro": 5}     # runs per model, newest included
+
+
+def pick(arts, keep=None):
+    """Newest artifact per (model, cycle), then newest cycle per model and the earlier cycles to keep, per model."""
+    keep = keep or KEEP
     best = {}
     for a in arts:
         m = NAME.match(a["name"])
@@ -65,8 +72,25 @@ def pick(arts, keep_rap=24):
     for v in by.values():
         v.sort(key=lambda x: x[0], reverse=True)
     live = {m: v[0] for m, v in by.items()}
-    past = by.get("rap", [])[1:keep_rap]
+    past = {m: v[1:keep.get(m, 1)] for m, v in by.items()}
     return live, past
+
+
+def budget_order(past, budget, used):
+    """Earlier runs to download, newest first across models (so every model keeps its most recent runs), within budget bytes."""
+    lanes = {m: list(v) for m, v in past.items()}
+    out = []
+    while any(lanes.values()):
+        for m in ORDER:
+            if lanes.get(m):
+                cyc, art = lanes[m].pop(0)
+                size = art.get("size_in_bytes") or 0
+                if used + size > budget:
+                    lanes[m] = []                           # this model is full; others may still fit
+                    continue
+                used += size
+                out.append((m, cyc, art))
+    return out, used
 
 
 def label(meta, model):
@@ -78,6 +102,9 @@ def main():
     ap.add_argument("--out", default="_site/data/contour")
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"))
     ap.add_argument("--keep", type=int, default=24, help="RAP runs to keep (newest included)")
+    ap.add_argument("--keep-other", default="", help="runs to keep for other models, e.g. hrrr=12,rrfs=12,refs=5,euro=5")
+    ap.add_argument("--budget-mb", type=float, default=float(os.environ.get("CONTOUR_BUDGET_MB", 700)),
+                    help="most MB of contour runs to put on the site (GitHub Pages sites must stay under 1 GB)")
     ap.add_argument("--has", help="exit 0 if an artifact with this name exists, 1 if not")
     a = ap.parse_args()
     if not a.repo:
@@ -86,8 +113,12 @@ def main():
     arts = list_artifacts(s, a.repo)
     if a.has:
         sys.exit(0 if any(x["name"] == a.has for x in arts) else 1)
-    live, past = pick(arts, a.keep)
-    idx = {"live": [], "rap_past": []}
+    keep = dict(KEEP, rap=a.keep)
+    for kv in filter(None, a.keep_other.split(",")):
+        k, v = kv.split("="); keep[k.strip()] = int(v)
+    live, past = pick(arts, keep)
+    idx = {"live": [], "past": {}, "rap_past": []}
+    used = sum((live[m][1].get("size_in_bytes") or 0) for m in live)
     for model in ORDER:
         if model not in live:
             continue
@@ -103,18 +134,24 @@ def main():
         idx["live"].append({"model": model, "label": label(meta, model), "cycle": meta["cycle"], "path": path,
                             "generated": meta.get("generated"), "hours": len(meta.get("hours", []))})
         print(f"  live {model}: {cyc}")
-    for cyc, art in past:
-        dest = os.path.join(a.out, f"runs/rap/{cyc}")
+    todo, used = budget_order(past, a.budget_mb * 1e6, used)
+    for model, cyc, art in todo:
+        dest = os.path.join(a.out, f"runs/{model}/{cyc}")
         try:
             download(s, art, dest)
             meta = json.load(open(os.path.join(dest, "meta.json")))
         except Exception as e:
-            print(f"  rap {cyc}: skipped ({e})")
+            print(f"  {model} {cyc}: skipped ({e})")
             continue
-        idx["rap_past"].append({"cycle": meta["cycle"], "id": cyc, "path": f"data/contour/runs/rap/{cyc}/"})
+        e = {"cycle": meta["cycle"], "id": cyc, "label": label(meta, model), "path": f"data/contour/runs/{model}/{cyc}/"}
+        idx["past"].setdefault(model, []).append(e)
+    for v in idx["past"].values():
+        v.sort(key=lambda x: x["id"], reverse=True)
+    idx["rap_past"] = idx["past"].get("rap", [])
     os.makedirs(a.out, exist_ok=True)
     json.dump(idx, open(os.path.join(a.out, "runs.json"), "w"), indent=1)
-    print(f"collected {len(idx['live'])} live runs and {len(idx['rap_past'])} earlier RAP runs")
+    n = {m: len(v) for m, v in idx["past"].items()}
+    print(f"collected {len(idx['live'])} live runs and earlier runs {n} ({used / 1e6:.0f} MB of {a.budget_mb:.0f} MB budget)")
 
 
 if __name__ == "__main__":
