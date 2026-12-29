@@ -2,7 +2,7 @@
 # itself (job "next": waits until about :48 past the next hour, when the new RAP/HRRR/RRFS cycles are out, then
 # dispatches this workflow). The cron stays as a backup; overlapping runs just queue (concurrency group below).
 # Hourly: run the contour model on the latest RAP, HRRR and RRFS (in parallel), then publish the site to GitHub Pages
-# with every model's newest run (Euro and REFS come from contour-6h.yml) and the last 24 RAP runs. Each run is kept
+# with every model's newest run (Euro and REFS come from contour-6h.yml) and earlier runs of every model. Each run is kept
 # as an artifact for 2 days (contour-<model>-<cycle>). Once a day the RAP job also saves the Day-1 forecast for the
 # scorecard. Requires Settings → Pages → Source: "GitHub Actions".
 name: Contour model + deploy
@@ -79,7 +79,7 @@ jobs:
         with:
           node-version: "22"
       - run: pip install requests numpy scipy
-      - name: Assemble site (newest runs of every model, last 24 RAP runs, past cases)
+      - name: Assemble site (newest runs of every model, earlier runs of every model, past cases)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
