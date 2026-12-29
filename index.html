@@ -752,6 +752,8 @@ body.rd-full > *:not(#radarHost) { }
 .rd-sim-links .rd-btn { flex: 1; }
 
 .snd-run{display:inline-flex;gap:3px;align-items:center}.snd-run select{min-width:150px}.snd-run button{padding:2px 7px}
+
+.rd-hail-lv{font-size:12px;margin:2px 0 6px 22px;color:#c9d6e3}.rd-hail-lv input{width:58px;margin:0 6px 0 2px}
 </style>
 </head>
 <body class="severe-mode">
@@ -763,7 +765,7 @@ body.rd-full > *:not(#radarHost) { }
     <a href="https://www.weather.gov/" target="_blank" rel="noopener" title="National Weather Service"><img alt="NWS" src="https://www.nhc.noaa.gov/assets/images/NWS_logo.png" data-alt="https://commons.wikimedia.org/wiki/Special:FilePath/US-NationalWeatherService-Logo.svg?width=120" onerror="logoFallback(this)"></a>
     <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener" title="Storm Prediction Center"><img alt="SPC" src="https://commons.wikimedia.org/wiki/Special:FilePath/US-StormPredictionCenter-Logo.svg?width=120" onerror="logoFallback(this)"></a>
   </div>
-  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.10.2 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
+  <div class="brand"><span id="siteTitle">SPC Mesoanalysis Dashboard</span><span class="sub">V5.11 · Maps <span id="last-updated">--</span> · Alerts <span id="alerts-updated">--</span></span></div>
   <nav id="tabs">
     <button id="btn-severe" class="on" title="Severe weather products">Severe</button>
     <button id="btn-winter" title="Winter weather products">Winter</button>
@@ -1094,6 +1096,8 @@ body.rd-full > *:not(#radarHost) { }
       <div id="rdSrmNote" class="rd-note"></div>
       <label title="Storm motion for SRV (direction it comes FROM)">Storm motion <input type="number" id="rdMdir" value="240" min="0" max="360" step="5" style="width:50px">° <input type="number" id="rdMspd" value="30" min="0" max="120" style="width:42px"> kt</label>
           <label title="Show the value of every panel's product right at the cursor, like AWIPS Sample (also the Sample button on the tab bar)"><input type="checkbox" id="rdSample"> Sample values at the cursor</label>
+          <label title="In Sample, also show the 50, 60 and 65 dBZ heights in the column under the cursor against the environment's 0 °C, −20 °C and −30 °C heights (hail discriminators). ▲ = at or above the level."><input type="checkbox" id="rdHail" checked> Hail heights in Sample (50 dBZ, 60 dBZ / −20 °C, 65 dBZ / −30 °C)</label>
+          <div class="rd-hail-lv" title="Leave blank to use the model sounding at the radar for the frame time (Open-Meteo; ERA5 reanalysis for older cases). Type heights (kft MSL) from your own sounding to override.">Levels (kft MSL, blank = model): 0 °C <input id="rdH0" type="number" step="0.1" placeholder="auto"> −20 °C <input id="rdH20" type="number" step="0.1" placeholder="auto"> −30 °C <input id="rdH30" type="number" step="0.1" placeholder="auto"></div>
           <label title="Loop through the extra low-level scans (SAILS / MESO-SAILS) and mid-volume rescans (MRLE) as their own frames"><input type="checkbox" id="rdRescan" checked> Step through SAILS / MRLE rescans</label>
           <div class="rd-keys">← → frames (and SAILS/MRLE rescans) · ↑ ↓ or PgUp/PgDn tilts · space loop · R V S W Z C K P T M E L products (GR2Analyst letters), 1–9 also · click a panel to make it active · drag pan · wheel zoom · Esc dashboard</div>
         </div>
@@ -1474,12 +1478,12 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Changing radars</strong>: pick a site from the list, or click any radar square on the map. In Live mode the new site loads live; in Archive and Events it loads the same time from the new radar, keeping your map view.</li>
 <li><strong>Decoding</strong>: done in a Web Worker by <code>radar_core.js</code>. It handles bzip2-compressed Archive II records, message 31 (2008 on, dual-pol) and legacy message 1 (the 1990s–2008 format), and was checked gate for gate against MetPy's Level II reader on five sample files (1999, 2013, 2015, 2017 and 2020; mean values agree exactly). Values stay as the radar's 8/16-bit words until shown, so about 8 volumes fit in memory for looping.</li>
 <li><strong>Tilts</strong>: every elevation in the volume, with split cuts (surveillance + Doppler at the same angle) shown as one tilt. Repeated scans are listed as their own entries and labelled: <strong>SAILS n</strong> for the extra low-level (0.5°) scans of SAILS / MESO-SAILS, <strong>MRLE n</strong> for the mid-volume rescans of the next few tilts. With <em>Step through SAILS / MRLE rescans</em> on (Radar tab of ⚙ Display, default), ← → and the loop step through those rescans as their own frames when the active panel shows a tilt that has them, so the low-level loop updates every couple of minutes like in AWIPS. Which rescans exist depends on the VCP the radar ran.</li>
-<li><strong>Tabs and panels</strong>: like AWIPS editor tabs, <strong>+</strong> adds a tab (double-click a tab to rename it, ✕ closes it); each tab keeps its own radar site, view and layout. <strong>1 / 2 / 4 / 6 / 9</strong> split the tab into panels showing the same radar, time and place, each with its own product and tilt (defaults: 2 = REF, VEL; 4 = REF, VEL, CC, ZDR; 6 adds SRV and KDP; 9 adds SW, rotation and MRMS reflectivity). Click a panel to make it active (blue outline); the product list, tilt list, hotkeys and colour table then apply to it. Pan, zoom and the loop move all panels together, and a cursor cross shows the same spot in every panel.</li>
+<li><strong>Tabs and panels</strong>: like AWIPS editor tabs, <strong>+</strong> adds a tab (double-click a tab to rename it, ✕ closes it); each tab keeps its own radar site, view and layout. Loading a notable event (or switching to another one) moves every open tab to the event's radar and re-centres it on the case, so all tabs show the same case. <strong>1 / 2 / 4 / 6 / 9</strong> split the tab into panels showing the same radar, time and place, each with its own product and tilt (defaults: 2 = REF, VEL; 4 = REF, VEL, CC, ZDR; 6 adds SRV and KDP; 9 adds SW, rotation and MRMS reflectivity). Click a panel to make it active (blue outline); the product list, hotkeys and colour table then apply to it. Tilting (↑ ↓, Page Up/Down, or a tilt button) moves every panel together, each from its own elevation for ↑ ↓. Pan, zoom and the loop move all panels together, and a cursor cross shows the same spot in every panel.</li>
 <li><strong>MRMS</strong> (Multi-Radar Multi-Sensor, NOAA, from the <code>noaa-mrms-pds</code> archive on AWS, CONUS at about 1 km every 2 minutes, available from October 2020): listed under <strong>MRMS</strong> in the product list so any panel can show them: seamless hybrid-scan reflectivity, reflectivity at lowest altitude (<strong>RALA</strong>), composite reflectivity, 0–2 km and 3–6 km AzShear, 30/60/120-minute rotation tracks, MESH and 60-minute / 24-hour MESH tracks, precipitation rate, radar-only QPE (1, 3, 6, 24 h) and multi-sensor 1 h QPE. Each field is the newest one at or before the frame's time (within 10 minutes, or about an hour for the hourly QPEs). The GRIB2 files (PNG packing) are decoded in the browser's worker and cut to the area around the radar. The MRMS tab of ⚙ Display sets the opacity and can underlay an MRMS field beneath the single-radar data. Older cases (before October 2020) show "MRMS not available". <strong>FLASH</strong>: CREST maximum unit streamflow and hydrophobic CREST maximum unit streamflow (m³/s/km²; about 2 = minor, 5 = moderate, 10+ = significant flash flooding).</li>
 <li><strong>Base products</strong>: reflectivity, velocity, spectrum width, ZDR, CC, PHIDP. Dual-pol fields are hidden where reflectivity &lt; 5 dBZ (<em>Clean dual-pol</em>). Range-folded gates are purple.</li>
 <li><strong>Derived products</strong> (computed in the browser):</li>
 <li><strong>SRV</strong>: velocity minus the storm motion's component along each radial. ⚙ Display → Radar → <strong>SRM source</strong> picks the motion, like AWIPS: <strong>Custom</strong> (typed direction it comes from and speed), the <strong>Hazard Services storm track</strong> (the selected or newest hazard), or <strong>Bunkers right mover</strong>, <strong>Bunkers left mover</strong> or <strong>0–6 km mean wind</strong> computed from the radar's own VAD wind profile (Level 3 NVW) at the frame or sim time, refreshed every 10 minutes.</li>
-<li><strong>KDP</strong>: from PHIDP in echo with CC ≥ 0.9 and REF ≥ 10 dBZ; PHIDP unwrapped across 360°, 5-gate median, least-squares slope over ±1.1 km, halved; −2 to 10 °/km.</li>
+<li><strong>KDP</strong>: from PHIDP, close to the RPG method: in echo ≥ 10 dBZ with CC ≥ 0.9 (≥ 0.85 in cores of 40 dBZ and up, so hail cores keep KDP), PHIDP is unwrapped across 360°, noisy non-weather gates are dropped by their PHIDP texture, short gaps are bridged, a 5-gate median smooths it, and KDP is half the least-squares slope over about 2 km in heavy echo (≥ 40 dBZ) or 6 km in light echo; −2 to 10 °/km.</li>
 <li><strong>Rotation</strong>: azimuthal shear, the velocity difference across ~2° of azimuth divided by the arc length, in echo ≥ 20 dBZ beyond 5 km, 3×5 median filtered. Differences are wrapped into ±Nyquist, so aliasing doesn't break it. A simple stand-in for MRMS's LLSD shear (shown as ×10⁻³ s⁻¹). Ground clutter near the radar can show up.</li>
 <li><strong>Composite reflectivity, echo tops (18 dBZ), VIL</strong>: from all tilts on the lowest tilt's grid with the 4/3-earth beam height; VIL = Σ 3.44×10⁻⁶ Z^(4/7) Δh with Z capped at 56 dBZ; tops and VIL within 230 km.</li>
 <li><strong>Dealiasing</strong> (option, experimental): each radial is unfolded against the previous radial and the gates inside it, starting from the smoothest radial, then gates that disagree with their neighbourhood by more than the Nyquist interval are refolded. It recovers most folded areas but can over-unfold next to very strong couplets, so raw velocity is the default.</li>
@@ -1488,6 +1492,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Cities &amp; towns</strong>: drawn by the page on top of the radar, in bold white with a black halo; bigger towns first, more as you zoom in, and labels never overlap. The GeoNames list (<code>places_us.json</code>, about 17,400 places with populations) is joined at close zoom by about 18,000 smaller towns and communities (<code>towns_us.json</code>). If that file is missing, the basemap's label tiles are used. <strong>Interstates &amp; roads</strong>: interstates in blue with a dark casing and route shields, plus US highways once zoomed in, from Natural Earth (<code>roads_us.json</code>); Esri's transportation tiles are the fallback.</li>
 <li><strong>Layer list</strong>: like AWIPS, the bottom right of each panel lists what is loaded there in the layers' own colours: the radar or MRMS product with tilt, time and site, any MRMS underlay, Hazard Services and CWA lines, warnings, watches, statements, lightning, towns, highways, counties, range rings, radar sites and the basemap. Click a line to hide that layer (it turns grey and stays listed) and click again to show it. ⚙ Display → Map can turn the list off.</li>
 <li><strong>Sample</strong> (tab bar, or <strong>Q</strong>): like AWIPS Sample, every panel shows the value of its product (and any MRMS underlay) right at the cursor, with range, azimuth and beam height. In a multi-panel layout the panel under the mouse shows the normal pointer and the others show a crosshair at the same spot.</li>
+<li><strong>Hail heights in Sample</strong> (⚙ Display → Radar, on by default): Sample also lists, for the column under the cursor, the top of the <strong>50 dBZ</strong> echo against the <strong>−20 °C</strong> height, <strong>60 dBZ</strong> against <strong>−20 °C</strong>, and <strong>65 dBZ</strong> against <strong>−30 °C</strong>, plus how far the 50 dBZ top is above <strong>0 °C</strong>. A ▲ (and colour) marks a height at or above its level — the usual large and very large hail discriminators. The tops come from every elevation of the volume at that point (interpolated between the tilts above and below the threshold; ≥ means the top tilt still has it), in kft MSL. The 0 / −20 / −30 °C heights come from the model sounding at the radar for the frame time (Open-Meteo; ERA5 reanalysis for older cases); type your own (kft MSL, from a sounding or your office's) in <strong>Levels</strong> to use those instead.</li>
 <li><strong>Counties and states</strong>: US Census lines via the <code>us-atlas</code> package (counties appear once zoomed in), drawn with a dark casing so they show over the radar. <strong>Range rings</strong> every 25 nm.</li>
 <li><strong>Radar sites</strong>: every NEXRAD, clickable (above).</li>
 <li><strong>Warnings and watches</strong> (Iowa Environmental Mesonet), each with its own switch:</li>
@@ -1519,7 +1524,7 @@ body.rd-full > *:not(#radarHost) { }
 <p><strong>Clock.</strong> In <strong>Live</strong> mode the clock is real time. For a past case, load it under Events or Archive and press <strong>DRT ▶</strong>; the Console clock shows <code>DRT</code> and new scans arrive as time passes. Without DRT the clock is stopped at the newest scan.</p>
 <p><strong>Office.</strong> The office comes from the radar's location (NWS API), with its name, time zone and WMO header region. Its counties come from IEM. Every office's boundary is drawn in white, with the office you're warning for in yellow; in ⚙ Display → Map you can switch the boundaries or the other offices off, or pick a different warning office. Change it under <strong>Setup</strong>, along with your signature, default durations, clipping to the office's counties, and the outline. <strong>Hide real XXX warnings</strong> (on by default) hides the real warnings and special weather statements from your practice office on the map so they don't give the answer away; neighbouring offices' products still show.</p>
 <p><strong>Workflow.</strong>
-1. <strong>Storm Track</strong> (Console) opens the Storm Track Tool dialog: pick <strong>TO.W</strong> or <strong>SV.W</strong> and <strong>One Storm</strong> or <strong>Line of Storms</strong>. Only the <strong>Drag Me To Storm</strong> dot (or, for a line, three dots: two ends and a middle) appears at the map centre, with no polygon yet.
+1. <strong>Storm Track</strong> (Console) opens the Storm Track Tool dialog: pick <strong>TO.W</strong> or <strong>SV.W</strong> and <strong>One Storm</strong> or <strong>Line of Storms</strong>. Only the <strong>Drag Me To Storm</strong> dot (or, for a line, three dots: two ends and a middle) appears at the map centre, with no polygon yet. A line is first dragged as a whole: grab it anywhere (a dot or the line) and drop it roughly on the storms. After that each dot moves on its own to shape the line, and grabbing the line between the dots still moves the whole line.
 2. Drag the dot onto the storm (for a line, each of the three dots moves on its own like a vertex, so the line can bend; one track runs from the middle dot) on the newest frame and release: the track and first-guess polygon appear, using the radar's storm motion. Step back 2-4 frames (← key) and drag the dot onto the storm there. While you drag only the dot moves; the track and polygon update when you release. The motion comes from those positions, and the track is anchored at the newest one. The map drawing matches HS in D2D:
    - a pending hazard is a thin white outline with hollow triangles at its vertices;
    - the area that will actually be warned (clipped to the office's counties) is stippled, with a white <strong>W</strong> in each county. <strong>Middle-click</strong> inside a county within the polygon to add it to or remove it from the warning, overriding the inclusion rule (the hatching appears or disappears; middle-click again to undo). Then press <strong>Update Hazard Area</strong> (Geometry) to move the polygon's vertices to the new hatched area. (Middle-click on a vertex still deletes it, and on an edge still adds one.) Moving the storm-track dot rebuilds the polygon from the new track, even after manual edits, as in AWIPS. A county is dropped when the polygon covers less than 5% of it or less than 10 km² of it (both set in <strong>Setup</strong>), as HS's inclusion thresholds do, and edges of the warned area that follow your polygon stay as your straight edges; edges along county or CWA lines follow those lines;
@@ -1560,7 +1565,7 @@ body.rd-full > *:not(#radarHost) { }
    - <strong>End This</strong> opens HS's Ending Options and Ending Remarks:
      - Options: weakened; moved out; weakened and moved out; tornado ended with severe still in effect; reissued; SVR upgraded to TOR; or custom framed text.
      - Remarks: small hail, gusty winds or heavy rain still possible; report to law enforcement; another warning still in effect.
-   - <strong>Let It Expire (EXP)</strong>: from 10 minutes before the end time the HID (and the right-click menu) offers <strong>Let It Expire</strong>, which works like End This: the hazard goes to ENDING (expire) with the Ending Options, <strong>Preview Expiration (EXP)</strong> writes the statement, and <strong>Revert This</strong> goes back (until the last 5 minutes). EXP is the default anyway within 5 minutes of the end time and up to 10 minutes after it (ENDING, then ELAPSING).
+   - <strong>Let It Expire (EXP)</strong>: from 10 minutes before the end time the HID (and the right-click menu) offers <strong>Let It Expire</strong>, which works like End This: the hazard goes to ENDING (expire) with the Ending Options, <strong>Preview Expiration (EXP)</strong> writes the statement, and <strong>Revert This</strong> goes back (until the last 5 minutes). Sending the EXP early does not end the warning: it stays in effect and on the map (Console: ENDING (EXP sent)) until its scheduled end time, then it expires. EXP is the default anyway within 5 minutes of the end time and up to 10 minutes after it (ENDING, then ELAPSING).
    - <strong>Correct This</strong> re-issues the last product as COR (CCA, ...CORRECTED).
    - Right-click a row or polygon for the Console menu: Preview, Propose, Issue, Delete, End This, Revert This, Correct This, View Products.</p>
 <p><strong>Statuses</strong>: PENDING → (PROPOSED) → ISSUED → ENDING → ELAPSING → ENDED. Console columns: Lock Status, Event ID, ETNs, Hazard Type, IBW Type, End Time, Expiration Time, Time to Expiration, VTEC Actions, Status, Site ID, and a timeline (30 min back to 90 min ahead, hour and 10-minute marks, a now line). Colours: TOR red, SVR yellow; thicker for considerable; purple for a tornado emergency and orange for destructive SVR; pending hazards are a white outline with a stippled warned area.</p>
@@ -2022,6 +2027,7 @@ body.rd-full > *:not(#radarHost) { }
 <li><strong>Events</strong>: May 16 2025 relabelled for the London/Somerset EF4; Jun 17 2026 relabelled (Effingham IL / Stinesville IN); Jun 21 2026 southern Illinois / southwest Indiana tornadoes added; hindcasts of Apr 27 2011, Nov 6 2005 and May 3 1999 from RUC and NARR analyses.</li>
 <li><strong>Dec 14 2026</strong>: <strong>Radar</strong> tab: NEXRAD Level II viewer (live, archive, notable events, local files) with every tilt, base and dual-pol moments, SRV, KDP, rotation, composite reflectivity, echo tops and VIL. Skew-T now leans left as on Pivotal/SHARPpy.</li>
 <li><strong>Dec 14 2026 (V5.6)</strong>: Radar becomes a full-screen GR2/AWIPS-style workspace on a Web Mercator map: choice of basemap, city/town labels, interstates, clickable radar sites, live and archived warnings/watches/special statements with details, GOES GLM lightning, more colour tables plus .pal import, and radar opacity.</li>
+<li><strong>Dec 29 2026 (V5.11)</strong>: hail heights in Sample (50 dBZ, 60 dBZ vs −20 °C, 65 dBZ vs −30 °C); loading a notable event moves every tab to the case; all panels tilt together; KDP closer to the RPG method (less noise, kept in hail cores) and an empty product is no longer remembered for a tilt; the line of storms is first dragged as a whole, and the line between the dots drags the whole line; an early EXP keeps the warning in effect until its end time.</li>
 <li><strong>Dec 22 2026 (V5.10.2)</strong>: radar: tilt buttons in elevation order (SAILS / MRLE repeats right after their elevation) and ↑ ↓ step through the elevations of the volume instead of the scan order (which jumped back to 0.5° at each SAILS cut); repeat scans are numbered per elevation without duplicates, which could leave → stuck on a frame; in a sim → stops at the newest scan. Contour model: earlier runs of every model (HRRR, RRFS, REFS and Euro too, not just RAP) in the Run menu, with ◀ ▶ to step between runs at the same valid time.</li>
 <li><strong>Dec 22 2026 (V5.10.1)</strong>: the 📈 Mesoanalysis button follows the case now loaded (loading a new case stops the old sim); <strong>Let It Expire (EXP)</strong> from 10 minutes before the end; the scorecard copes with real warnings or reports with missing or zone-less times and with hazards missing times ("Invalid time value"); dashboard maps load a few at a time, retry twice before showing "Image unavailable", try both of SPC's past-hour naming schemes, show "Loading…" first and can be clicked to retry; soundings <strong>Run</strong> menu with ◀ ▶.</li>
 <li><strong>Dec 17 2026 (V5.10)</strong>: MRMS FLASH CREST and hydrophobic CREST unit streamflow; 📈 archived SPC mesoanalysis tab and 📄 NWS event page links for cases; Sample (values at the cursor, Q); normal mouse pointer in the hovered panel with crosshairs in the others; SRM source (custom, Hazard Services storm track, or Bunkers right/left mover or 0–6 km mean wind from the radar's VAD); middle-click a county to add/remove it (no browser menu), one Update Hazard Area button; moving the storm-track dot always rebuilds the polygon; the scorecard no longer hangs on hazards saved by older versions and times out slow downloads.</li>
@@ -4943,27 +4949,50 @@ const RADAR = (() => {
     const gateMap = (A, B, g) => Math.round((A.first + g * A.gw - B.first) / B.gw);
     const median = (a) => { const b = a.filter(Number.isFinite).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : NaN; };
 
-    // KDP (°/km) from differential phase: in meteorological echo (CC ≥ 0.9, REF ≥ 10), PHI is unwrapped across 360°,
+    // KDP (°/km) from differential phase (see below),
     // median-filtered over 5 gates, then the least-squares slope over ±1.125 km is halved (two-way). Clipped to −2…10.
     function kdp(sw) {
+        // Close to the RPG method: in meteorological echo PHI is unwrapped, short gaps are bridged, noisy (non-met) gates
+        // are dropped by their PHI texture, and KDP is half the least-squares slope of PHI over a window that is short in
+        // heavy echo (9 gates of 250 m, about 2 km, Z >= 40) and long in light echo (25 gates, about 6 km), as the RPG does.
+        // Hail cores often have CC 0.85-0.9, so there CC >= 0.85 is accepted (Z >= 40); elsewhere CC >= 0.9.
         const P = sw.moments.PHI, C = sw.moments.RHO, Z = sw.moments.REF; if (!P) return null;
-        const ng = P.ng, out = new Float32Array(P.data.length).fill(NaN), half = Math.max(2, Math.round(1125 / P.gw));
-        const phi = new Float32Array(ng), sm = new Float32Array(ng);
+        const ng = P.ng, out = new Float32Array(P.data.length).fill(NaN), g250 = 250 / P.gw;
+        const hS = Math.max(2, Math.round(4 * g250)), hL = Math.max(4, Math.round(12 * g250)), gapMax = Math.max(2, Math.round(4 * g250));
+        const phi = new Float32Array(ng), zr = new Float32Array(ng), ok = new Uint8Array(ng);
         for (let i = 0; i < sw.nrad; i++) {
             let prev = NaN, wrap = 0;
             for (let g = 0; g < ng; g++) {
                 let x = P.data[i * ng + g];
                 const gc = C ? gateMap(P, C, g) : -1, gz = Z ? gateMap(P, Z, g) : -1;
                 const cc = C && gc >= 0 && gc < C.ng ? C.data[i * C.ng + gc] : 1, z = Z && gz >= 0 && gz < Z.ng ? Z.data[i * Z.ng + gz] : 99;
-                if (!isFinite(x) || !(cc >= 0.9) || !(z >= 10)) { phi[g] = NaN; continue; }
+                zr[g] = isFinite(z) ? z : NaN;
+                if (!isFinite(x) || !(z >= 10) || !(cc >= (z >= 40 ? 0.85 : 0.9))) { phi[g] = NaN; ok[g] = 0; continue; }
                 if (isFinite(prev)) { const d = x + wrap - prev; if (d < -180) wrap += 360; else if (d > 180) wrap -= 360; }
-                x += wrap; phi[g] = x; prev = x;
+                x += wrap; phi[g] = x; prev = x; ok[g] = 1;
             }
-            for (let g = 0; g < ng; g++) { const w = []; for (let d = -2; d <= 2; d++) if (g + d >= 0 && g + d < ng) w.push(phi[g + d]); sm[g] = isFinite(phi[g]) ? median(w) : NaN; }
-            for (let g = half; g < ng - half; g++) {
-                if (!isFinite(sm[g])) continue;
+            // texture: PHI scatter over 9 gates; non-met (ground clutter, biota, side lobes) is very noisy
+            for (let g = 0; g < ng; g++) {
+                if (!ok[g]) continue; let n = 0, s = 0, ss = 0;
+                for (let d = -4; d <= 4; d++) { const y = phi[g + d]; if (g + d < 0 || g + d >= ng || !isFinite(y)) continue; n++; s += y; ss += y * y; }
+                if (n < 5 || Math.sqrt(Math.max(0, ss / n - (s / n) * (s / n))) > 15) ok[g] = 2;
+            }
+            for (let g = 0; g < ng; g++) if (ok[g] === 2) { phi[g] = NaN; ok[g] = 0; }
+            // bridge short gaps (a brief CC dip in a core) linearly
+            for (let g = 0, last = -1; g < ng; g++) {
+                if (!ok[g]) continue;
+                if (last >= 0 && g - last > 1 && g - last <= gapMax + 1) for (let k = last + 1; k < g; k++) phi[k] = phi[last] + (phi[g] - phi[last]) * (k - last) / (g - last);
+                last = g;
+            }
+            // 5-gate median of the (bridged) PHI takes out the gate-to-gate scatter before the slope
+            const sm = new Float32Array(ng), w = [];
+            for (let g = 0; g < ng; g++) { if (!isFinite(phi[g])) { sm[g] = NaN; continue; } w.length = 0; for (let d = -2; d <= 2; d++) { const y = phi[g + d]; if (g + d >= 0 && g + d < ng && isFinite(y)) w.push(y); } w.sort((x, y) => x - y); sm[g] = w[w.length >> 1]; }
+            phi.set(sm);
+            for (let g = 0; g < ng; g++) {
+                if (!ok[g]) continue;
+                const half = zr[g] >= 40 ? hS : hL;
                 let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
-                for (let d = -half; d <= half; d++) { const y = sm[g + d]; if (!isFinite(y)) continue; const x = d * P.gw / 1000; n++; sx += x; sy += y; sxx += x * x; sxy += x * y; }
+                for (let d = -half; d <= half; d++) { const y = phi[g + d]; if (g + d < 0 || g + d >= ng || !isFinite(y)) continue; const x = d * P.gw / 1000; n++; sx += x; sy += y; sxx += x * x; sxy += x * y; }
                 if (n >= half + 1) { const den = n * sxx - sx * sx; if (den > 0) out[i * ng + g] = Math.max(-2, Math.min(10, 0.5 * (n * sxy - sx * sy) / den)); }
             }
         }
@@ -5196,7 +5225,27 @@ const RADAR = (() => {
         return { nx, ny, lat0: lat0 - j0 * G.dj, lon0: lon0 + i0 * G.di, dlat: G.dj * st, dlon: G.di * st, data: out, time: rt, vmax };
     }
 
-    return { grib2, bunzip2, parse, mergeChunks, srv, dealias, kdp, azShear, volumeProducts, beamHeight, groundRange, MOMENTS, values, withData, tilts, field, available };
+    // Reflectivity in the column over one ground point (ground range gr in m, azimuth az): for each elevation (split cuts
+    // and repeat scans: the first), the max REF within ±1 radial and ±1 gate, and the beam-centre height (m MSL).
+    // Used for hail heights (50 dBZ top, 60 dBZ vs −20 °C, 65 dBZ vs −30 °C).
+    function column(vol, gr, az) {
+        const siteM = vol.elevM || 0, out = [], seen = [];
+        vol.sweeps.forEach(sw0 => {
+            if (!sw0.moments.REF || seen.some(e => Math.abs(e - sw0.el) < 0.2)) return;
+            seen.push(sw0.el);
+            const sw = withData(sw0, ["REF"]), R = sw.moments.REF;
+            let sr = gr; for (let k = 0; k < 4; k++) sr = sr * gr / Math.max(1, groundRange(sr, sw.el));        // slant range
+            const g0 = Math.round((sr - R.first) / R.gw); if (g0 < 0 || g0 >= R.ng) return;
+            let i0 = 0, bd = 1e9; for (let i = 0; i < sw.nrad; i++) { let d = Math.abs(sw.az[i] - az); if (d > 180) d = 360 - d; if (d < bd) { bd = d; i0 = i; } }
+            if (bd > 2) return;
+            let z = -Infinity;
+            for (let di = -1; di <= 1; di++) for (let dg = -1; dg <= 1; dg++) { const i = (i0 + di + sw.nrad) % sw.nrad, g = g0 + dg; if (g < 0 || g >= R.ng) continue; const v = R.data[i * R.ng + g]; if (isFinite(v) && v > z) z = v; }
+            out.push({ el: sw.el, h: beamHeight(sr, sw.el, siteM), z: z > -Infinity ? z : null });
+        });
+        return { siteM, col: out.sort((a, b) => a.el - b.el) };
+    }
+
+    return { grib2, bunzip2, parse, mergeChunks, srv, dealias, kdp, azShear, volumeProducts, beamHeight, groundRange, MOMENTS, values, withData, tilts, field, available, column };
 })();
 if (typeof module !== "undefined") module.exports = RADAR;
 
@@ -5541,27 +5590,50 @@ const RADAR = (() => {
     const gateMap = (A, B, g) => Math.round((A.first + g * A.gw - B.first) / B.gw);
     const median = (a) => { const b = a.filter(Number.isFinite).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : NaN; };
 
-    // KDP (°/km) from differential phase: in meteorological echo (CC ≥ 0.9, REF ≥ 10), PHI is unwrapped across 360°,
+    // KDP (°/km) from differential phase (see below),
     // median-filtered over 5 gates, then the least-squares slope over ±1.125 km is halved (two-way). Clipped to −2…10.
     function kdp(sw) {
+        // Close to the RPG method: in meteorological echo PHI is unwrapped, short gaps are bridged, noisy (non-met) gates
+        // are dropped by their PHI texture, and KDP is half the least-squares slope of PHI over a window that is short in
+        // heavy echo (9 gates of 250 m, about 2 km, Z >= 40) and long in light echo (25 gates, about 6 km), as the RPG does.
+        // Hail cores often have CC 0.85-0.9, so there CC >= 0.85 is accepted (Z >= 40); elsewhere CC >= 0.9.
         const P = sw.moments.PHI, C = sw.moments.RHO, Z = sw.moments.REF; if (!P) return null;
-        const ng = P.ng, out = new Float32Array(P.data.length).fill(NaN), half = Math.max(2, Math.round(1125 / P.gw));
-        const phi = new Float32Array(ng), sm = new Float32Array(ng);
+        const ng = P.ng, out = new Float32Array(P.data.length).fill(NaN), g250 = 250 / P.gw;
+        const hS = Math.max(2, Math.round(4 * g250)), hL = Math.max(4, Math.round(12 * g250)), gapMax = Math.max(2, Math.round(4 * g250));
+        const phi = new Float32Array(ng), zr = new Float32Array(ng), ok = new Uint8Array(ng);
         for (let i = 0; i < sw.nrad; i++) {
             let prev = NaN, wrap = 0;
             for (let g = 0; g < ng; g++) {
                 let x = P.data[i * ng + g];
                 const gc = C ? gateMap(P, C, g) : -1, gz = Z ? gateMap(P, Z, g) : -1;
                 const cc = C && gc >= 0 && gc < C.ng ? C.data[i * C.ng + gc] : 1, z = Z && gz >= 0 && gz < Z.ng ? Z.data[i * Z.ng + gz] : 99;
-                if (!isFinite(x) || !(cc >= 0.9) || !(z >= 10)) { phi[g] = NaN; continue; }
+                zr[g] = isFinite(z) ? z : NaN;
+                if (!isFinite(x) || !(z >= 10) || !(cc >= (z >= 40 ? 0.85 : 0.9))) { phi[g] = NaN; ok[g] = 0; continue; }
                 if (isFinite(prev)) { const d = x + wrap - prev; if (d < -180) wrap += 360; else if (d > 180) wrap -= 360; }
-                x += wrap; phi[g] = x; prev = x;
+                x += wrap; phi[g] = x; prev = x; ok[g] = 1;
             }
-            for (let g = 0; g < ng; g++) { const w = []; for (let d = -2; d <= 2; d++) if (g + d >= 0 && g + d < ng) w.push(phi[g + d]); sm[g] = isFinite(phi[g]) ? median(w) : NaN; }
-            for (let g = half; g < ng - half; g++) {
-                if (!isFinite(sm[g])) continue;
+            // texture: PHI scatter over 9 gates; non-met (ground clutter, biota, side lobes) is very noisy
+            for (let g = 0; g < ng; g++) {
+                if (!ok[g]) continue; let n = 0, s = 0, ss = 0;
+                for (let d = -4; d <= 4; d++) { const y = phi[g + d]; if (g + d < 0 || g + d >= ng || !isFinite(y)) continue; n++; s += y; ss += y * y; }
+                if (n < 5 || Math.sqrt(Math.max(0, ss / n - (s / n) * (s / n))) > 15) ok[g] = 2;
+            }
+            for (let g = 0; g < ng; g++) if (ok[g] === 2) { phi[g] = NaN; ok[g] = 0; }
+            // bridge short gaps (a brief CC dip in a core) linearly
+            for (let g = 0, last = -1; g < ng; g++) {
+                if (!ok[g]) continue;
+                if (last >= 0 && g - last > 1 && g - last <= gapMax + 1) for (let k = last + 1; k < g; k++) phi[k] = phi[last] + (phi[g] - phi[last]) * (k - last) / (g - last);
+                last = g;
+            }
+            // 5-gate median of the (bridged) PHI takes out the gate-to-gate scatter before the slope
+            const sm = new Float32Array(ng), w = [];
+            for (let g = 0; g < ng; g++) { if (!isFinite(phi[g])) { sm[g] = NaN; continue; } w.length = 0; for (let d = -2; d <= 2; d++) { const y = phi[g + d]; if (g + d >= 0 && g + d < ng && isFinite(y)) w.push(y); } w.sort((x, y) => x - y); sm[g] = w[w.length >> 1]; }
+            phi.set(sm);
+            for (let g = 0; g < ng; g++) {
+                if (!ok[g]) continue;
+                const half = zr[g] >= 40 ? hS : hL;
                 let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
-                for (let d = -half; d <= half; d++) { const y = sm[g + d]; if (!isFinite(y)) continue; const x = d * P.gw / 1000; n++; sx += x; sy += y; sxx += x * x; sxy += x * y; }
+                for (let d = -half; d <= half; d++) { const y = phi[g + d]; if (g + d < 0 || g + d >= ng || !isFinite(y)) continue; const x = d * P.gw / 1000; n++; sx += x; sy += y; sxx += x * x; sxy += x * y; }
                 if (n >= half + 1) { const den = n * sxx - sx * sx; if (den > 0) out[i * ng + g] = Math.max(-2, Math.min(10, 0.5 * (n * sxy - sx * sy) / den)); }
             }
         }
@@ -5794,7 +5866,27 @@ const RADAR = (() => {
         return { nx, ny, lat0: lat0 - j0 * G.dj, lon0: lon0 + i0 * G.di, dlat: G.dj * st, dlon: G.di * st, data: out, time: rt, vmax };
     }
 
-    return { grib2, bunzip2, parse, mergeChunks, srv, dealias, kdp, azShear, volumeProducts, beamHeight, groundRange, MOMENTS, values, withData, tilts, field, available };
+    // Reflectivity in the column over one ground point (ground range gr in m, azimuth az): for each elevation (split cuts
+    // and repeat scans: the first), the max REF within ±1 radial and ±1 gate, and the beam-centre height (m MSL).
+    // Used for hail heights (50 dBZ top, 60 dBZ vs −20 °C, 65 dBZ vs −30 °C).
+    function column(vol, gr, az) {
+        const siteM = vol.elevM || 0, out = [], seen = [];
+        vol.sweeps.forEach(sw0 => {
+            if (!sw0.moments.REF || seen.some(e => Math.abs(e - sw0.el) < 0.2)) return;
+            seen.push(sw0.el);
+            const sw = withData(sw0, ["REF"]), R = sw.moments.REF;
+            let sr = gr; for (let k = 0; k < 4; k++) sr = sr * gr / Math.max(1, groundRange(sr, sw.el));        // slant range
+            const g0 = Math.round((sr - R.first) / R.gw); if (g0 < 0 || g0 >= R.ng) return;
+            let i0 = 0, bd = 1e9; for (let i = 0; i < sw.nrad; i++) { let d = Math.abs(sw.az[i] - az); if (d > 180) d = 360 - d; if (d < bd) { bd = d; i0 = i; } }
+            if (bd > 2) return;
+            let z = -Infinity;
+            for (let di = -1; di <= 1; di++) for (let dg = -1; dg <= 1; dg++) { const i = (i0 + di + sw.nrad) % sw.nrad, g = g0 + dg; if (g < 0 || g >= R.ng) continue; const v = R.data[i * R.ng + g]; if (isFinite(v) && v > z) z = v; }
+            out.push({ el: sw.el, h: beamHeight(sr, sw.el, siteM), z: z > -Infinity ? z : null });
+        });
+        return { siteM, col: out.sort((a, b) => a.el - b.el) };
+    }
+
+    return { grib2, bunzip2, parse, mergeChunks, srv, dealias, kdp, azShear, volumeProducts, beamHeight, groundRange, MOMENTS, values, withData, tilts, field, available, column };
 })();
 if (typeof module !== "undefined") module.exports = RADAR;
 
@@ -8921,6 +9013,9 @@ const RADARV = (() => {
                         if (!gz) { gz = await get(url); mrmsRaw.set(url, gz); if (mrmsRaw.size > 24) mrmsRaw.delete(mrmsRaw.keys().next().value); }
                         const g = await RADAR.grib2(await gunzip(gz), box, maxN || 1600);
                         self.postMessage({ id, ok: true, grid: g }, g.data ? [g.data.buffer] : []);
+                    } else if (cmd === "column") {
+                        const v = vols.get(e.data.key); if (!v) throw new Error("volume no longer cached");
+                        self.postMessage({ id, ok: true, ...RADAR.column(v, e.data.gr, e.data.az) });
                     } else if (cmd === "field") {
                         const { key, ti, product, opts } = e.data, v = vols.get(key);
                         if (!v) throw new Error("volume no longer cached");
@@ -9066,13 +9161,19 @@ const RADARV = (() => {
     }
     // Up / Down: the next higher / lower elevation of the same volume (SAILS / MRLE repeats are skipped; they're the
     // same elevation later in the volume — reach them with the repeat buttons or ← → "Step through rescans")
-    function tiltStep(fr, dir) {
-        const cur = fr.tilts[tiltIndex(fr)]; if (!cur) return false;
+    function stepEl(fr, el, dir) {                        // the next distinct elevation above / below el, or null
+        const ti = tiltIndex(fr, el, 1), cur = fr.tilts[ti]; if (!cur) return null;
         const els = []; fr.tilts.forEach(t => { if (tiltAvail(t) && !els.some(e => sameEl(e, t.el))) els.push(t.el); });
         els.sort((a, b) => a - b);
         const i = els.findIndex(e => sameEl(e, cur.el)), j = i + dir;
-        if (i < 0 || j < 0 || j >= els.length) return false;
-        S.tiltEl = els[j]; S.tiltRep = 1; return true;
+        return i < 0 || j < 0 || j >= els.length ? null : els[j];
+    }
+    // all panels of a multi-panel layout tilt together (each from its own elevation), like AWIPS
+    function tiltStep(fr, dir) {
+        const ne = stepEl(fr, S.tiltEl, dir);
+        if (ne == null) return false;
+        S.panels.forEach((p, i) => { if (i === S.ap || noTilt(p.prod) || isM(p.prod)) return; const e = stepEl(fr, p.el != null ? p.el : S.tiltEl, dir); if (e != null) p.el = e; });
+        S.tiltEl = ne; S.tiltRep = 1; return true;
     }
     // SAILS = extra scans of the lowest tilt; MRLE = mid-volume rescans of the next few tilts
     const rescanName = (fr, t) => !t || t.rep < 2 ? "" : (Math.abs(t.el - Math.min(...fr.tilts.map(x => x.el))) < 0.15 ? "SAILS " : "MRLE ") + t.rep;
@@ -9134,7 +9235,7 @@ const RADARV = (() => {
         if (fcache.has(k)) { const f = fcache.get(k); fcache.delete(k); fcache.set(k, f); return f; }
         const r = await call({ cmd: "field", key: fr.key, ti, product: prod, opts: o });
         const f = r.field ? { ...r.field, tex: null } : null;
-        fcache.set(k, f);
+        if (f) fcache.set(k, f);                 // an empty result (e.g. KDP before the tilt's dual-pol sweep is in) is asked for again next time
         while (fcache.size > 60) { const [k0, f0] = fcache.entries().next().value; if (f0 && f0.tex) { gl.deleteTexture(f0.tex); if (f0.lutTex) gl.deleteTexture(f0.lutTex); } fcache.delete(k0); }
         return f;
     }
@@ -9715,6 +9816,87 @@ const RADARV = (() => {
     }
     const sampleOn = () => !!($("rdSample") && $("rdSample").checked);
     function valText(prod, s) { return s && s.v != null ? (s.v === "RF" ? "range folded" : `${(+s.v).toFixed(Math.abs(s.v) < 10 ? 2 : 1)} ${P[prod].unit}`) : "no data"; }
+    // ---- hail heights for Sample: the 50 / 60 / 65 dBZ heights in the column under the cursor against the environment's
+    // 0 °C, −20 °C and −30 °C heights (model sounding at the radar for the frame time, or typed in Display → Radar)
+    const HAIL = { env: new Map(), col: null, colKey: "", busy: false, want: null };
+    const hailOn = () => sampleOn() && $("rdHail") && $("rdHail").checked;
+    const ftK = (m) => m * 3.28084 / 1000;
+    function manualEnv() {
+        const v = ["rdH0", "rdH20", "rdH30"].map(id => parseFloat($(id).value));
+        return v.some(isFinite) ? { h0: v[0], h20: v[1], h30: v[2], src: "typed in" } : null;
+    }
+    async function envHeights(t) {
+        const man = manualEnv(); if (man) return man;
+        if (!S.radar) return null;
+        const hr = Math.round(t / 3600e3) * 3600e3, k = `${S.radar.id}|${hr}`;
+        if (HAIL.env.has(k)) return HAIL.env.get(k);
+        HAIL.env.set(k, null);                                          // one request at a time per hour
+        const L = [1000, 975, 950, 925, 900, 850, 800, 750, 700, 650, 600, 550, 500, 450, 400, 350, 300, 250, 200];
+        const vars = L.flatMap(p => [`temperature_${p}hPa`, `geopotential_height_${p}hPa`]).join(",");
+        const day = new Date(hr).toISOString().slice(0, 10), live = Date.now() - hr < 3 * 86400e3;
+        const urls = [
+            live ? `https://api.open-meteo.com/v1/forecast?past_days=3&forecast_days=2` : `https://historical-forecast-api.open-meteo.com/v1/forecast?start_date=${day}&end_date=${day}`,
+            `https://archive-api.open-meteo.com/v1/archive?start_date=${day}&end_date=${day}&models=era5`];
+        let res = null, err = "";
+        for (const u of urls) {
+            try {
+                const j = await (await fetch(`${u}&latitude=${S.radar.lat.toFixed(3)}&longitude=${S.radar.lon.toFixed(3)}&hourly=${vars}&timezone=GMT`)).json();
+                if (j.error || !j.hourly) throw new Error(j.reason || "no data");
+                const ti = j.hourly.time.indexOf(new Date(hr).toISOString().slice(0, 13) + ":00"); if (ti < 0) throw new Error("hour not there");
+                const prof = L.map(p => [j.hourly[`temperature_${p}hPa`][ti], j.hourly[`geopotential_height_${p}hPa`][ti]]).filter(([T, Z]) => T != null && Z != null);
+                if (prof.length < 6) throw new Error("profile incomplete");
+                const at = (tc) => { for (let k = 1; k < prof.length; k++) { const [T0, Z0] = prof[k - 1], [T1, Z1] = prof[k]; if (T0 >= tc && T1 < tc) return ftK(Z0 + (tc - T0) / (T1 - T0) * (Z1 - Z0)); } return NaN; };
+                res = { h0: at(0), h20: at(-20), h30: at(-30), src: u.includes("archive") ? "ERA5 reanalysis" : "model sounding", t: hr }; break;
+            } catch (e) { err = e.message; }
+        }
+        if (!res) res = { h0: NaN, h20: NaN, h30: NaN, src: "unavailable (" + err + ") — type the heights in ⚙ Display → Radar", t: hr };
+        HAIL.env.set(k, res); requestDraw(); return res;
+    }
+    // column under the cursor (worker), throttled; drawn from the last result
+    function hailColumn(la, lo) {
+        const fr = frame(); if (!fr || !S.radar) return null;
+        const [rng, az] = rangeAz(la, lo), key = `${fr.key}|${Math.round(rng * 2)}|${Math.round(az * 2)}`;
+        if (HAIL.colKey === key) return HAIL.col;
+        HAIL.want = { key, fr, rng, az };
+        if (!HAIL.busy) {
+            HAIL.busy = true;
+            (async () => {
+                while (HAIL.want) {
+                    const w = HAIL.want; HAIL.want = null;
+                    try { const r = await call({ cmd: "column", key: w.fr.key, gr: w.rng * 1000, az: w.az }); HAIL.col = r.col; HAIL.colKey = w.key; } catch (e) { HAIL.col = null; HAIL.colKey = w.key; }
+                }
+                HAIL.busy = false; requestDraw();
+            })();
+        }
+        return HAIL.colKey === key ? HAIL.col : null;
+    }
+    // height (kft MSL) where the column falls below thr dBZ: between the highest tilt at or above thr and the one above it
+    function dbzTop(col, thr) {
+        let k = -1; col.forEach((c, i) => { if (c.z != null && c.z >= thr) k = i; });
+        if (k < 0) return null;
+        const a = col[k], b = col[k + 1];
+        if (!b) return { h: ftK(a.h), open: true };
+        const zb = b.z == null ? thr - 20 : b.z;
+        return { h: ftK(a.h + (a.z - thr) / Math.max(0.1, a.z - zb) * (b.h - a.h)), open: false };
+    }
+    function hailLines(la, lo) {
+        const fr = frame(); if (!fr || isM(S.prod)) return [];
+        const col = hailColumn(la, lo), ek = `${S.radar.id}|${Math.round(fr.time / 3600e3) * 3600e3}`, man = manualEnv();
+        if (!man && !HAIL.env.has(ek)) envHeights(fr.time);
+        const env = man || HAIL.env.get(ek);
+        if (!col) return [["Hail heights: …", "#9aa7b4"]];
+        const E = env || {}, f1 = (x) => isFinite(x) ? x.toFixed(1) : "?", out = [];
+        const row = (thr, lvl, lab) => {
+            const t = dbzTop(col, thr); if (!t) return [`${thr} dBZ: none in column`, "#7d8a97"];
+            const ok = isFinite(lvl) && t.h >= lvl;
+            return [`${thr} dBZ top ${t.open ? "≥" : ""}${t.h.toFixed(1)} kft ${isFinite(lvl) ? (ok ? "≥" : "<") + ` ${lab} ${lvl.toFixed(1)}` : `(${lab} ?)`}${ok ? "  ▲" : ""}`, ok ? (thr >= 65 ? "#ff5cf0" : thr >= 60 ? "#ff4040" : "#ffd23f") : "#c9d6e3"];
+        };
+        out.push(row(50, E.h20, "−20°C"), row(60, E.h20, "−20°C"), row(65, E.h30, "−30°C"));
+        const t50 = dbzTop(col, 50);
+        if (t50 && isFinite(E.h0)) out.push([`50 dBZ ${(t50.h - E.h0).toFixed(1)} kft above 0°C (${f1(E.h0)})`, "#9fd8ff"]);
+        out.push([`levels: ${E.src || "…"}`, "#7d8a97"]);
+        return out;
+    }
     function drawSample(c, p, i, r) {
         if (!sampleOn() || !S.cursor || !S.radar) return;
         const [x, y] = toScr(S.cursor[0], S.cursor[1]); if (x < 0 || y < 0 || x > r.w || y > r.h) return;
@@ -9723,9 +9905,10 @@ const RADARV = (() => {
         if (p.under && !p.hideUnder) L.push([`${P[p.under.product].short}: ${valText(p.under.product, sampleLL(p.under, la, lo))}`, "#9fd8ff"]);
         const beam = f && !f.ll && !VOLPROD.has(f.product) ? RADAR.beamHeight(rng * 1000 / Math.cos(f.el * D2R), f.el) * 3.28084 / 1000 : null;
         L.push([`${(rng / 1.852).toFixed(1)} nm ${az.toFixed(0)}°${beam != null ? ` · ${beam.toFixed(1)} kft` : ""}`, "#c9d6e3"]);
+        if (hailOn() && i === S.hoverPanel) L.push(...hailLines(la, lo));             // once, in the panel under the mouse
         c.font = "600 12px system-ui, sans-serif"; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
         const w = Math.max(...L.map(l => c.measureText(l[0]).width)), lh = 15, bx = Math.min(x + 14, r.w - w - 10), by = Math.min(y + 14, r.h - L.length * lh - 8);
-        c.fillStyle = "rgba(6,10,16,.72)"; c.fillRect(bx - 5, by - 2, w + 10, L.length * lh + 6);
+        c.fillStyle = "rgba(6,10,16,.88)"; c.fillRect(bx - 5, by - 2, w + 10, L.length * lh + 6);
         L.forEach((l, k) => { c.fillStyle = l[1]; c.fillText(l[0], bx, by + 11 + k * lh); });
     }
     function drawLegendList(c, p, i, r) {
@@ -9894,6 +10077,8 @@ const RADARV = (() => {
         info(""); WX.sel = null; stopDRT();                       // a sim from the previous case must not keep running (or feed the 📈 button)
         const e = EVENTS[+$("rdEvent").value || 0]; if (!e) return;
         S.site = e.site; $("rdSite").value = e.site; S.centered = null;
+        // every open tab follows the case: its radar becomes the case's radar and its map re-centres on the case
+        if (S.tabs.length > 1) { S.tabs.forEach((t, i) => { if (i !== S.tab) { t.site = e.site; delete t.view; } }); LS.set("rdTabs", { tabs: S.tabs, tab: S.tab }); renderTabs(); }
         loadArchive(e.site, Date.parse(e.t));
     }
     async function openFiles(files) {
@@ -10175,7 +10360,7 @@ const RADARV = (() => {
         } catch (e) { $("rdProfNote").textContent = `Couldn't import: ${e.message}`; }
     }
     function savePrefs() { const o = {}; for (const id of PREF_IDS) { const e = $(id); o[id] = e.type === "checkbox" ? e.checked : e.value; } LS.set("rdPrefs", o); }
-    const PREF_IDS = ["rdSample", "rdSrmSrc", "rdLegendOn", "rdBasemap", "rdOpacity", "rdWarn", "rdWatch", "rdSps", "rdLtg", "rdCities", "rdRoads", "rdCounties", "rdSites", "rdRings", "rdSmooth", "rdDpMask", "rdFrames", "rdRescan", "rdMrmsOp", "rdMrmsUnder", "rdMrmsUnderP"];
+    const PREF_IDS = ["rdSample", "rdHail", "rdH0", "rdH20", "rdH30", "rdSrmSrc", "rdLegendOn", "rdBasemap", "rdOpacity", "rdWarn", "rdWatch", "rdSps", "rdLtg", "rdCities", "rdRoads", "rdCounties", "rdSites", "rdRings", "rdSmooth", "rdDpMask", "rdFrames", "rdRescan", "rdMrmsOp", "rdMrmsUnder", "rdMrmsUnderP"];
 
     function wire() {
         NEX.forEach(s => { s._m = merc(s[1], s[2]); });
@@ -10211,6 +10396,7 @@ const RADARV = (() => {
         $("rdSimNws").onclick = openNws;
         const syncSample = () => { $("rdSampleBtn").classList.toggle("on", sampleOn()); requestDraw(); };
         $("rdSample").addEventListener("change", () => { syncSample(); savePrefs(); });
+        ["rdHail", "rdH0", "rdH20", "rdH30"].forEach(id => $(id).addEventListener("change", () => { savePrefs(); requestDraw(); }));
         $("rdSampleBtn").onclick = () => { $("rdSample").checked = !$("rdSample").checked; syncSample(); savePrefs(); };
         setTimeout(syncSample, 0);
         $("rdSrmSrc").onchange = () => { savePrefs(); SRM.key = ""; srmUpdate(true).then(() => show()); };
@@ -10232,7 +10418,7 @@ const RADARV = (() => {
         $("rdEvent").addEventListener("change", () => { delete $("rdSimReveal").dataset.shown; if (simOpen()) simShow(true); });
         $("rdFrame").oninput = () => { stop(); S.fi = +$("rdFrame").value; S.tiltRep = 1; show(); };
         $("rdProd").onclick = (e) => { const b = e.target.closest("button[data-p]"); if (b && !b.disabled) { S.prod = b.dataset.p; show(); } };
-        $("rdTilt").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (!b || b.disabled) return; const t = frame().tilts[+b.dataset.t]; S.tiltEl = t.el; S.tiltRep = t.rep; if (noTilt(S.prod)) S.prod = "REF"; show(); };
+        $("rdTilt").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (!b || b.disabled) return; const t = frame().tilts[+b.dataset.t]; S.tiltEl = t.el; S.tiltRep = t.rep; if (noTilt(S.prod)) S.prod = "REF"; S.panels.forEach((p, i) => { if (i !== S.ap && !noTilt(p.prod) && !isM(p.prod)) p.el = t.el; }); show(); };
         for (const id of ["rdDealias", "rdDpMask", "rdMdir", "rdMspd"]) $(id).onchange = () => { savePrefs(); show(); };
         for (const id of ["rdCounties", "rdRings", "rdSmooth", "rdBasemap", "rdCities", "rdRoads", "rdSites"]) $(id).onchange = () => { savePrefs(); requestDraw(); };
         const syncCarto = () => { const k = !!cartoKey(); document.querySelectorAll("#rdBasemap option[data-carto]").forEach(o => o.disabled = !k); $("rdCartoKey").value = cartoKey(); };
@@ -10374,7 +10560,7 @@ const RADARV = (() => {
     }
     const api = { S, HOOK, $, toScr, fromScr, merc, unmerc, ll2scr: (lat, lon) => toScr(...merc(lat, lon)), kpx, requestDraw, clockNow, frame: () => S.fr, frames: () => S.frames,
         loadTopo, startDRT, stopDRT, status, esc, renderWxList, syncWx: () => syncWx(true), IEM, siteInfo, showFrame: (i) => { S.fi = Math.max(0, Math.min(S.frames.length - 1, i)); renderFrameSlider(); show(); } };
-    return { show: openView, api, _S: S, _MR: MR, _setLayout: (n) => setLayout(n), _openFiles: openFiles, _WX: WX, _parsePal: parsePal, _switch: switchSite, _simStart: () => simStartTime() };
+    return { show: openView, api, _S: S, _MR: MR, _setLayout: (n) => setLayout(n), _openFiles: openFiles, _WX: WX, _parsePal: parsePal, _switch: switchSite, _simStart: () => simStartTime(), _hail: () => { if (!S.cursor) return null; const [la, lo] = unmerc(S.cursor[0], S.cursor[1]); return hailLines(la, lo).map(l => l[0]); } };
 })();
 
 // =====================================================================================================
@@ -11478,10 +11664,12 @@ const HSUI = (() => {
 
     // ------------------------------------------------------------------ status logic (HS statuses)
     const EXP_WIN = 10 * 60e3;                                   // an EXP may be issued from 10 minutes before the end
-    const expOK = (h, t) => !isSPS(h) && h.issued && !h.ended && t >= h.end - EXP_WIN && t < h.end;
+    const expOK = (h, t) => !isSPS(h) && h.issued && !h.ended && !h.expSent && t >= h.end - EXP_WIN && t < h.end;
     function statusOf(h, t) {
         if (h.status === "PENDING" || h.status === "PROPOSED") return h.status;
         if (h.ended) return "ENDED";
+        // an EXP sent early: the warning stays in effect (and on the map) until its end time, then it is over
+        if (h.expSent) { if (t >= h.end) { h.ended = "EXP"; h.endedAt = h.end; return "ENDED"; } return "ENDING"; }
         if (t >= h.end + 10 * 60e3) return "ENDED";
         if (t >= h.end) return "ELAPSING";
         if (h.userEnding || h.userExpiring && t >= h.end - EXP_WIN || t >= h.end - 5 * 60e3) return "ENDING";
@@ -11748,6 +11936,7 @@ const HSUI = (() => {
         const s = statusOf(h, now());
         if (s === "PENDING" || s === "PROPOSED") return "NEW";
         if (s === "ISSUED") return isSPS(h) ? null : isHydro(h) && h.extEnd && h.extEnd !== h.end ? "EXT" : "CON";
+        if (h.expSent) return null;                              // the EXP is out: nothing more to send
         if (s === "ENDING") return h.userEnding ? "CAN" : "EXP";
         if (s === "ELAPSING") return "EXP";
         return null;
@@ -11772,7 +11961,8 @@ const HSUI = (() => {
             h.status = "ISSUED";
         }
         if (act === "EXT") { h.end = h.extEnd; h.extEnd = null; }
-        if (act === "CAN" || act === "EXP") { h.ended = act; h.endedAt = t; }
+        if (act === "EXP" && t < h.end) { h.expSent = t; h.userExpiring = false; }   // still in effect until h.end
+        else if (act === "CAN" || act === "EXP") { h.ended = act; h.endedAt = t; }
         if (act !== "COR") { if (act !== "CAN" && act !== "EXP") { h.issued = { t, clipPoly: h.clipPoly, counties: h.counties.slice(), track: h.track ? trackAt(h, t) : null, motion: Object.assign({}, h.motion) }; h.history.push({ t, poly: h.clipPoly, counties: h.counties.slice() }); } }
         h.products.push({ t, act, text }); h._corr = false; h.userEnding = h.ended ? false : h.userEnding;
         if (h.issued && h.issued.clipPoly && act !== "CAN" && act !== "EXP") h.poly = h.issued.clipPoly.map(q => q.slice());
@@ -11934,7 +12124,7 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
               <td>${h.details.ibw || (h.phen === "SV" ? (C.svrIbw ? C.svrIbw(h.details) : "svrBase") : "")}</td>
               <td>${zd(en)}</td><td>${sn ? "" : zd(h.end)}</td>
               <td>${sn || s === "ENDED" ? "" : fmtLeft(h.end - t)}</td><td>${acts}</td>
-              <td class="hs-st">${s}${h.userEnding && s === "ENDING" ? " (cancel)" : h.userExpiring && s === "ENDING" ? " (expire)" : ""}${h._corr ? " · CORRECTING" : ""}</td><td>${ST.wfo || ""}</td>
+              <td class="hs-st">${s}${h.userEnding && s === "ENDING" ? " (cancel)" : h.expSent && s === "ENDING" ? " (EXP sent)" : h.userExpiring && s === "ENDING" ? " (expire)" : ""}${h._corr ? " · CORRECTING" : ""}</td><td>${ST.wfo || ""}</td>
               <td class="hs-tl"><div class="hs-tlbar" style="left:${X(st)}%;width:${Math.max(0.6, X(en) - X(st))}%"></div><div class="hs-tlnow" style="left:${X(t)}%"></div></td></tr>`;
         }).join("") : `<tr><td colspan="12" class="hs-empty">${ST.persp === "hydro" ? "No hydro hazards. Press <b>✏ Draw Polygon</b>, pick FF.W, FA.Y or FA.W, then click the vertices on the map (double-click to finish)." : "No hazards. Press <b>🌪 Storm Track</b> to start a warning or SPS."}</td></tr>`;
         clockText();
@@ -12052,6 +12242,7 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         else if (act === "CAN") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Cancel (CAN)</button><button class="hs-btn" data-a="revert">Revert This</button>`;
         else if (act === "EXP") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Expiration (EXP)</button>${h.userExpiring && t < h.end - 5 * 60e3 ? `<button class="hs-btn" data-a="revertexp">Revert This</button>` : ""}`;
         else if (act === "COR") html += `<button class="hs-btn hs-pri" data-a="issue">Preview Correction</button><button class="hs-btn" data-a="nocorr">Cancel Correction</button>`;
+        if (h.expSent && !h.ended) html += `<span class="hs-note">Expiration statement sent at ${zt(h.expSent)}; the warning stays in effect until it expires at ${zt(h.end)}.</span>`;
         if (h.products.length) html += `<button class="hs-btn" data-a="products">View Products (${h.products.length})</button>`;
         html += `</div>`;
         if (h.counties && h.counties.length) html += `<div class="hs-note">Counties: ${h.counties.map(c => `${c.portion ? c.portion + " " : ""}${esc(c.name)} ${c.st}`).join(", ")} · ${Math.round(C.areaKm2(h.clipPoly || h.poly) / 2.59)} sq mi</div>`;
@@ -12264,7 +12455,12 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         const t = now(), cand = ST.sel.map(byId).filter(h => h && editable(h));
         for (const h of cand) {
             const cur = h.track ? (() => { const tr = trackAt(h, frameT()); return tr.line || [tr.point]; })() : [];
+            // line of storms: before it is first placed, grabbing it anywhere drags the whole line; after that a point
+            // moves only that point and grabbing the line between the points drags the whole line
+            const segHit = () => { for (let i = 0; i + 1 < cur.length; i++) { const a = ll2s(cur[i]), b = ll2s(cur[i + 1]), L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1, u = Math.max(0, Math.min(1, ((p.px - a[0]) * (b[0] - a[0]) + (p.py - a[1]) * (b[1] - a[1])) / L2)); if (Math.hypot(a[0] + u * (b[0] - a[0]) - p.px, a[1] + u * (b[1] - a[1]) - p.py) < 9) return true; } return false; };
+            if (cur.length > 1 && !h.placed && (cur.some(q => { const [x, y] = ll2s(q); return Math.hypot(x - p.px, y - p.py) < 11; }) || segHit())) return { h, kind: "linemid" };
             for (let i = 0; i < cur.length; i++) { const [x, y] = ll2s(cur[i]); if (Math.hypot(x - p.px, y - p.py) < 11) return { h, kind: cur.length > 1 ? "pivot" : "dot", i }; }
+            if (cur.length > 1 && segHit()) return { h, kind: "linemid" };
             if (h.poly) for (let i = 0; i < h.poly.length; i++) { const [x, y] = ll2s(h.poly[i]); if (Math.hypot(x - p.px, y - p.py) < 8) return { h, kind: "vertex", i }; }
             if (h.poly && p.e && p.e.shiftKey && C.inRing(h.poly, p.lat, p.lon)) return { h, kind: "move" };
         }
@@ -12400,7 +12596,7 @@ const HS_ICON = `<svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="tr
         if (ST.opts.notify === false) return;
         ST.toasted = ST.toasted || {};
         for (const h of ST.hz) {
-            if (!h.issued || h.ended || !inTime(h)) continue;
+            if (!h.issued || h.ended || h.expSent || !inTime(h)) continue;
             const left = h.end - t, key = `${h.id}:${h.end}`;
             if (left > 0 && left <= 10 * 60e3 && !ST.toasted[key]) { ST.toasted[key] = 1; toast(h, Math.round(left / 60e3)); }
         }
